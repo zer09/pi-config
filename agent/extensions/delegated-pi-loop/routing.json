@@ -63,7 +63,7 @@
         }
       }
     },
-    "gpt-6-astra": {
+    "gpt-6.2-astra": {
       "providers": {
         "openai-codex": {
           "thinking": ["medium", "high", "max"],
@@ -123,6 +123,70 @@
         },
         "openai-codex-cgpt14": {
           "thinking": ["medium", "high", "max"],
+          "default": "high"
+        }
+      }
+    },
+    "gpt-6.2-sol": {
+      "providers": {
+        "openai-codex": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt1": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt2": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt3": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt4": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt5": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt6": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt7": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt8": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt9": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt10": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt11": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt12": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt13": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        },
+        "openai-codex-cgpt14": {
+          "thinking": ["minimal", "medium", "high", "xhigh", "max"],
           "default": "high"
         }
       }
@@ -187,70 +251,6 @@
         },
         "openai-codex-cgpt14": {
           "thinking": ["minimal", "medium", "high", "xhigh", "max"],
-          "default": "high"
-        }
-      }
-    },
-    "gpt-5.5": {
-      "providers": {
-        "openai-codex": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt1": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt2": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt3": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt4": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt5": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt6": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt7": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt8": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt9": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt10": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt11": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt12": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt13": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
-          "default": "high"
-        },
-        "openai-codex-cgpt14": {
-          "thinking": ["off", "minimal", "low", "medium", "high", "xhigh"],
           "default": "high"
         }
       }
@@ -385,7 +385,7 @@
     "gate-a": {
       "tiers": [
         {
-          "model": "gpt-6.1-sol",
+          "model": "gpt-6.2-sol",
           "thinking": "high",
           "providers": [
             "openai-codex",
@@ -410,7 +410,7 @@
     "gate-b": {
       "tiers": [
         {
-          "model": "gpt-5.6-sol",
+          "model": "gpt-6.1-sol",
           "thinking": "high",
           "providers": [
             "openai-codex",
@@ -440,7 +440,7 @@
           "providers": ["claude-bridge"]
         },
         {
-          "model": "gpt-6-astra",
+          "model": "gpt-6.2-astra",
           "thinking": "max",
           "providers": [
             "openai-codex",
@@ -493,7 +493,7 @@
       "overridePolicy": "allowed",
       "tiers": [
         {
-          "model": "gpt-6-astra",
+          "model": "gpt-6.2-astra",
           "thinking": "max",
           "providers": [
             "openai-codex",
@@ -518,7 +518,7 @@
     "implementation": {
       "tiers": [
         {
-          "model": "gpt-6.1-sol",
+          "model": "gpt-6.2-sol",
           "thinking": "xhigh",
           "providers": [
             "openai-codex",
@@ -548,7 +548,7 @@
     "verification": {
       "tiers": [
         {
-          "model": "gpt-6.1-sol",
+          "model": "gpt-6.2-sol",
           "thinking": "xhigh",
           "providers": [
             "openai-codex",
