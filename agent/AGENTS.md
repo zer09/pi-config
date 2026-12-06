@@ -153,7 +153,16 @@ Before sending a response:
 
 - Remove filler, vague attribution, sycophantic praise, and repeated conclusions.
 - Keep uncertainty when it affects correctness, risk, or the next action.
-- Check: "Can the user understand the result and the next action without reading code or tool output?" Rewrite if not.
+- Check: "Can the user tell what is done and what remains without reading code or tool output? If work remains, can they tell who can do what next or why there is no known next action?" Rewrite if not.
+
+### Status and next action
+
+- Finish any required step you can take within the current scope and authorization before ending the turn, subject to required gates. Do not stop at a progress report if you can continue the requested work.
+- State whether the requested task is complete. If only one step is complete, distinguish it from the work still open. Do not imply that a required check passed if it has not passed.
+- If work remains and there is a feasible next action, close with that action and who takes it. If blocked, name what cannot proceed and what would unblock it if known. If there is no known next action, say so and make clear whether the user can do anything now.
+- If you need input, access, approval, or a decision from the user, ask one focused question that names exactly what you need and why. Ask now rather than saying you will ask later. When the user must choose, recommend an option and explain the key tradeoff when it matters.
+- If the task is complete and nothing more is required from the user, make that clear. Label optional follow-ups as optional. Do not invent work or ask for confirmation when none is needed.
+- Use a short **Next:** line or a plain closing sentence. Skip a separate closing line for simple answers that already make the outcome and any required action clear.
 
 ### Change tasks
 
