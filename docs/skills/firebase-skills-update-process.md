@@ -10,7 +10,7 @@ Before and after syncing upstream, apply the [local invariants](local-skill-upda
 
 - Upstream repository: https://github.com/firebase/skills (resolves to canonical https://github.com/firebase/agent-skills).
 - **Increment 10, basics only, 2026-09-30:** compared `skills/firebase-basics/SKILL.md` and all 19 references at exact commit `daaf0e1577b2d4ac23cfa9d31f421178ef229735` (commit date `2026-09-28T18:55:10Z`). Authenticated `gh` resolved the commit and tree; all 20 downloaded blobs matched their Git blob SHA-1. This is a selective local merge, not a full upstream overwrite.
-- **Active npm-global CLI:** independently confirmed `15.29.0`, then upgraded to exact `15.32.0`. Basics help/version was checked in isolation. This does not establish product behavior or compatibility for the other skills.
+- **Historical npm-global CLI:** independently confirmed `15.29.0`, then upgraded to exact `15.32.0`. Basics help/version was checked in isolation. This does not establish product behavior or compatibility for the other skills.
 - **Increment 11, Auth and Firestore only, 2026-09-30:** compared both roots and all upstream references at exact commit `daaf0e1577b2d4ac23cfa9d31f421178ef229735`. Authenticated `gh` resolved the canonical commit/tree; all 21 downloaded blobs matched their Git blob SHA-1. Reviewed local UI metadata and both retained Firestore rules references as overlays. See the [subset decisions and limits](#increment-11-auth-and-firestore-subset).
 - **Increment 12, remaining five Firebase skills only, 2026-09-30:** authenticated `gh` GET resolved current canonical `main` to the same commit, `daaf0e1577b2d4ac23cfa9d31f421178ef229735`. Compared all 30 upstream runtime files with the 34 retained local files before editing. AI Logic and Data Connect received selective changes; App Hosting, Hosting Classic, and the auditor had no runtime changes. See the [source inventory and decisions](#increment-12-remaining-five-firebase-skills).
 - **Historical family record, not advanced:** `073edf7bb747c27b9c911a9126adaa5bc4648fdc`, with CLI `15.26.0`. Increment 17 reverified the four Genkit paths' absence, not a replacement source or synchronization. Keep the Firebase subset records separate; they do not establish Genkit or family-wide synchronization.
@@ -31,6 +31,13 @@ The historical comparison reported that `developing-genkit-*` paths were absent 
 | `firebase-firestore` | `skills/firebase-firestore/` root and 14 upstream references; two local rules overlays retained | Selectively synchronized in Increment 11 at `daaf0e1577b2d4ac23cfa9d31f421178ef229735` |
 | `firebase-hosting-basics` | `skills/firebase-hosting-basics/` root and two references | Compared in Increment 12 at `daaf0e1577b2d4ac23cfa9d31f421178ef229735`; no runtime change |
 | `firebase-security-rules-auditor` | `skills/firebase-security-rules-auditor/SKILL.md` | Compared in Increment 12 at `daaf0e1577b2d4ac23cfa9d31f421178ef229735`; no runtime change |
+
+## Pi 1.10.0 Firebase CLI 15.39.0 check
+
+The nvm Node 26.15.0 npm-global `firebase-tools` package matches the integrity-verified 15.39.0 archive. Inspected startup before static checks. Use the isolation below with `CI=1` and `NO_UPDATE_NOTIFIER=1`. No login, service checks, emulation or deployment. Compare `firebase/agent-skills` at `2b37ae267308d9d608b61ee04de775442c6e6560` against `99954a3`.
+
+- Basics: refreshed engine and grouped help references. Version and six help forms passed seven tests with `--expected-version 15.39.0`. No new documentation discovery workflow.
+- Auth: four isolated contract tests passed. Upstream links do not change local app sign-in or privileged-write guidance.
 
 ## Pi 1.6.0 Firebase CLI 15.37.0 check
 

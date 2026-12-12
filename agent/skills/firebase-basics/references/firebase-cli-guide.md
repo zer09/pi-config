@@ -6,7 +6,7 @@ Dependency-only and existing-config tasks do not require CLI authentication or l
 
 ## Discover only the needed commands
 
-Firebase CLI 15.32.0 uses grouped help. Root help lists namespaces; expand the relevant namespace, then the leaf command:
+Firebase CLI 15.39.0 uses grouped help. Root help lists namespaces; expand the relevant namespace, then the leaf command:
 
 ```bash
 firebase --version

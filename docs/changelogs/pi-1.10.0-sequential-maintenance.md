@@ -38,10 +38,25 @@ Retain existing classifications, metadata and local gates. No CLI updates. Struc
 | nlm-skill | uv 0.19.2: 147 files, 224 help schemas, 14 tests. Stop on unconfirmed import and reconcile sources. | `c7addbd` |
 | playwright-cli | npm 0.1.26: stable raw snapshot keys, inline and file paths. Version, root and 39 help pages, 8 tests and Ruff passed. | `b5a80da` |
 | convert-documents-to-markdown | npx AnyDoc 0.2.5 cache matches the exact archive. Wrapper and OCR safety tests 41/41. | No change |
-| outpour-mcp | Updated the tested Node version. All 229 offline endpoint, authorization and helper tests passed on 26.15.0. | Small batch |
-| uv | Cargo uv/uvx 0.13.14. Clarified environment pre-check after reproducing `.venv` creation with `--no-sync`. | Small batch |
+| outpour-mcp | Updated the tested Node version. All 229 offline endpoint, authorization and helper tests passed on 26.15.0. | `9eadd9a` |
+| uv | Cargo uv/uvx 0.13.14. Clarified environment pre-check after reproducing `.venv` creation with `--no-sync`. | `9eadd9a` |
 | ruff | uv tool 0.17.7. Upstream guidance unchanged. Lint, format check, E501 and scoped fix flags verified. | No runtime change |
 | ty | uv tool 1.4.0. All four rules and scoped flags passed. Installed uv meets the integration minimum. | No runtime change |
+| pi-browser-harness | Package skill matches 0.19.2 and remains excluded. Reviewed local setup confirmation, profile, login and recipe gates. | No change |
+| directus-browser | Local guide retains per-task browser consent, manual login and exact API write scope. Static checks only. | No change |
+| figma | OpenAI `49f948fa` unchanged. Context and setup only. | No change |
+| figma-implement-design | Same pin. Checked node evidence, screenshot and no canvas writes. | No change |
+| figma-create-design-system-rules | Same pin. Checked project rules versus implementation routing. | No change |
+| mysql | PlanetScale `f6ed002d` unchanged subtree. Local `mysql` is MariaDB 13.1.2, not evidence of server dialect. Reviewed execution and write gates offline. | No change |
+| postgres | Same pin, unchanged subtree. psql 18.7, destructive-operation gates preserved. No connections. | No change |
+| grill-with-docs | Matt Pocock `26fa27ad` unchanged subtree. One question at a time, no automatic documentation. | No change |
+| improve-codebase-architecture | Same pin. Rejected automatic delegation, extra skill calls and implicit edits. Kept deletion test and read-only exploration. | No change |
+| intent-layer | Documented path still absent at `f0fe474d`. Kept `24d77ce6`, not the similarly named alternative. Three scripts passed disposable directory checks. | Snapshot retained |
+| session-handoff | Agent Toolkit `3027f20f` unchanged. Created and listed a synthetic handoff. Validator flagged the incomplete scaffold. | No change |
+| skill-creator | OpenAI pin unchanged and Anthropic subtree unchanged at `c82f95bc`. All 14 offline tests passed. | No change |
+| impeccable | Explicit policy exclusion. Structural check only. | Excluded |
+| firebase-basics | npm 15.39.0. Refreshed grouped help and engine facts. Six help forms, version, seven tests and Ruff passed. | This unit |
+| firebase-auth-basics | App authentication and privileged-write boundaries unchanged. Four tests passed. | No change |
 
 ## Pending package cutover
 
