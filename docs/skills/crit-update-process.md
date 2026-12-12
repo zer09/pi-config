@@ -5,10 +5,18 @@
 Crit is installed with Go, one of upstream's documented methods, pinned to a release tag:
 
 ```bash
-GOBIN="$HOME/.local/bin" go install github.com/tomasz-tomczyk/crit/cmd/crit@v0.24.0
+GOBIN="$HOME/.local/bin" go install github.com/tomasz-tomczyk/crit/cmd/crit@v0.25.1
 ```
 
 `GOBIN` must stay `~/.local/bin`: `/usr/bin/crit` is CRIU's unrelated `crit` and precedes `~/go/bin` on `PATH`, so a default `go install` would be shadowed. A `go install` build prints `crit dev` as its version; check the module version with `go version -m ~/.local/bin/crit`. Homebrew is the other official option but its formula lagged at 0.23.3. The earlier hand-copied binary and a stale `~/go/bin/crit` 0.23.2 were removed. The binary-download and copy steps below are historical.
+
+## Pi 1.10.0 follow-up: v0.25.1 installed on 2026-12-12
+
+Pinned [v0.25.1](https://github.com/tomasz-tomczyk/crit/releases/tag/v0.25.1) to `a8e071071ca52cc2e8c70e08b22c3380ab709713`. The Go module origin and selected source hashes matched GitHub. Verified modules and ran the versioned Go install offline with a private staging `GOBIN` before replacing only the user-local executable. Go 1.26.12 build SHA-256: `a9a49b4c4ab79151523c68bd3bb51bcb70607af5ad881fb2923c2e2ee825c6b1`. The separate CRIU tool was unchanged.
+
+The official Linux amd64 executable (`6dd709c99ede6d832b0f554649aa6f6643530f4d3f36755f14a7ec2e75bc41b0`) and `checksums.txt` (`9bf45438b63831093b4f39e85182c8b1b3a9060708584febfc0cd0069ae6a241`) matched release digests and the manifest. Used that binary only for comparison. After checking early dispatch in `cmd/crit/cli_dispatch.go:250-279`, verified version and identical root plus eleven subcommand help pages in network-denied sandboxes before and after installation. No review, daemon, share, login or state migration ran.
+
+Compared the Pi `crit-cli` source (`b6f17d8c7e59735ba2f6d6b81f691df966897d67`) and local overlays. Account for repository names in shares, plan state locations, returned comment IDs and commit-specific review targets. The upstream foreground and story skills did not change. Retain explicit-only foreground review and the existing reply, resolution, sync and publication gates. No story installation or automatic migration. See the [maintenance record](../changelogs/pi-1.10.0-sequential-maintenance.md) for rollback.
 
 ## Pi 1.5.2 installation
 
@@ -146,7 +154,7 @@ Preserve output relay, terminal-only QR output, organization visibility defaults
 1. Read `docs/skills/README.md`, `local-skill-update-invariants.md`, and `skill-slimming-process.md`.
 2. Inspect `command -v crit`, the resolved path/owner and original binary hash without running a live product action. Use accepted installed-version evidence or a private verified copy for version/help checks. Confirm the selected binary is inline code review; some Linux systems install an unrelated CRIU Image Tool at `/usr/bin/crit`. Record unrelated working-tree changes without copying secrets.
 3. Use the `gh-cli` skill and authenticated `gh` for read-only release metadata, tag resolution, and exact-commit source retrieval. Compare `integrations/pi/skills/crit*`, release notes, CLI help, both local roots, and linked references. Pin the approved tag/commit, not `main` or `latest`.
-4. When a binary upgrade is authorized, download only the official platform artifact and checksum manifest into a temporary directory. Verify GitHub's asset digests and the manifest entry before executing the candidate. Check Linux amd64 architecture. Do not use a pipe-to-shell installer or `crit install`, which could replace local overlays.
+4. For an authorized upgrade, verify the official Linux amd64 binary and checksum manifest against GitHub's asset digests and the manifest entry. Use them as a comparison, not a replacement for the Go installation. Verify the Go module's origin and dependencies, then build the pinned command with `GOBIN` set to a private staging directory. Check `go version -m` and compare help against the official binary. Do not use a pipe-to-shell installer or `crit install`, which could replace local overlays.
 5. Inspect startup/init and early help dispatch before executing any candidate check. In v0.23.2, [cmd/crit/cli_dispatch.go:223-253](https://github.com/tomasz-tomczyk/crit/blob/4458cced170c23dde92070c12758f5942048359a/cmd/crit/cli_dispatch.go#L223-L253) handles root `--help`, `--version`, and immediate subcommand `--help` before product handlers. Recheck that dispatch for every selected release. Use an empty HOME/cwd, cleared environment and OS network denial, with source/native inputs read-only and no real review/config/keyring/browser access. Never call a product action merely for validation.
 6. For preparation, stage the verified executable with mode 0755 only under the isolated RUN prefix and verify the copy. Do not replace or rename over the live binary. Any later deployment requires separate explicit authorization and must preserve the `~/.local/bin/crit` user-local owner/path and untouched system Crit. Do not restart/stop daemons or migrate review state during maintenance.
 7. Apply only runtime-relevant skill changes. Reapply routing, concise-root, correctness, completion, and action-gate overlays. Update source provenance only after an actual upstream review. For next-round details, compare [session_reconnect.go:24-53](https://github.com/tomasz-tomczyk/crit/blob/4458cced170c23dde92070c12758f5942048359a/internal/session/session_reconnect.go#L24-L53) with [plan_cli.go:75-105](https://github.com/tomasz-tomczyk/crit/blob/4458cced170c23dde92070c12758f5942048359a/internal/session/plan_cli.go#L75-L105).

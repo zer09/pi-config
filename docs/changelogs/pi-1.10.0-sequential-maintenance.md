@@ -24,7 +24,7 @@ The Bun 1.4.5 installation runs Pi's bundled CLI with Node 26.15.0 (minimum 22.1
 
 ## Skills
 
-Twelve local skill directories changed, 26 needed no runtime edits and Impeccable was excluded. No CLI updates or reclassifications. The bundled BTW 0.9.1 skill matches the package, including its registered copy and compact commands. Structural checks used cached PyYAML, excluding dependency trees and a pre-existing ignored validator bytecode file.
+In the initial pass, twelve local skill directories changed, 26 needed no runtime edits and Impeccable was excluded. No CLI upgrades or reclassifications during that pass. The separately authorized CLI updates are below. The bundled BTW 0.9.1 skill matches the package, including its registered copy and compact commands. Structural checks used cached PyYAML, excluding dependency trees and a pre-existing ignored validator bytecode file.
 
 | Unit | Comparison and checks | Commit |
 | --- | --- | --- |
@@ -68,6 +68,14 @@ Twelve local skill directories changed, 26 needed no runtime edits and Impeccabl
 | developing-genkit-go | Metadata only. Go 1.26.12, project modules and existing provider gates. | No change |
 | developing-genkit-js | Metadata only. Node 26.15.0, project package manager and resolved SDK take precedence. | No change |
 | developing-genkit-python | Metadata only. Kept project environment and SDK checks. No global Genkit CLI or consumer SDK assumed for any language. | No change |
+
+## CLI follow-up and rollback
+
+The Linear restoration notes are in `04d2c0b`. The following Go builds were staged privately, tested offline and installed one at a time in `~/.local/bin`. Backups are in `~/.local/state/pi-1.10.0-af802987/rollback/`. Git does not restore executables.
+
+- Crit: replaced v0.24.0 with v0.25.1. All 12 help pages matched the official binary. The CLI skill now accounts for repository names sent with shares, plan locations and pinned review targets. No review or publication ran.
+
+To restore Crit, stop if Crit is running or either hash differs. Check the installed SHA-256 in [Crit maintenance](../skills/crit-update-process.md) and verify backup `crit-0.24.0` against `2f854fbdd793a28577d58e71292dfe9f1007e5be1b6ed6900e3e1877abb7510f`. Run `rsync -pc "$HOME/.local/state/pi-1.10.0-af802987/rollback/crit-0.24.0" "$HOME/.local/bin/crit"` and confirm the backup hash and module v0.24.0 with `go version -m`.
 
 ## Discovery follow-up
 

@@ -16,7 +16,7 @@ Reading a review does not authorize changing it. Classify the requested action b
 | Resolution with `--resolve` or JSON `resolve` | Mutates local review state. Never resolve without an explicit user request, even after fixing the issue. |
 | `crit pull` | Reads GitHub/GitLab but updates the local review file. Require a user request for that sync and its PR/MR and local review target. |
 | `crit push` | Posts to GitHub/GitLab. Require explicit user instruction for that exact hosted action, PR/MR target, and review event; `--viewed` also changes GitHub viewed marks and needs its own request. |
-| `crit share` | Publishes files and included comments. Require explicit user instruction for that publication, exact files/comments, destination, and visibility. |
+| `crit share` | Require explicit authorization for the exact files, included comments, any repository name sent, destination, and visibility. Check the [sharing scope](references/commands-and-review-data.md#sharing) before publishing. |
 | `crit unpublish` | Deletes remote shared state. Require explicit user instruction to unpublish the exact shared review/files at the intended destination. |
 
 `crit push --dry-run` previews a push; it does not authorize a later push. A request to pull does not authorize posting back to GitHub/GitLab. Clarify missing targets or visibility before hosted writes. Do not expose credentials or persisted delete tokens.

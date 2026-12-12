@@ -85,7 +85,7 @@ crit comment --reply-to <id> --author 'Pi' '<body>'
 
 - Pass `--author 'Pi'` so comments are attributed correctly.
 - Single-quote the body. Double quotes break on backticks and shell metacharacters.
-- Line numbers reference the file on disk (1-indexed), not diff line numbers.
+- Line numbers reference the file on disk (1-indexed), not diff line numbers. If the reviewed file changed, check the current text before posting. Use the ID printed for a new comment when confirming it.
 - Reply bodies support Markdown. Use code fences and inline code where helpful.
 - Only pass `--resolve` when the user explicitly asks. Never resolve proactively. The same rule applies to the `resolve` field in `--json` mode.
 
@@ -140,7 +140,7 @@ In `--json` mode, set the `file` field on the entry. Review-level IDs (`r_…`) 
 
 ## Plan-mode comments
 
-Plan reviews (via `crit plan` or the ExitPlanMode hook) store the review file in `~/.crit/plans/<slug>/`. Pass `--plan <slug>` for plan-mode comments. Without it, `crit comment` looks in the project root and will not find the comments. The slug is shown in the review feedback prompt.
+Pass `--plan <slug>` from the review feedback prompt. Without it, `crit comment` targets the project review. Plans live under `plans/<slug>/` in Crit's state directory. On Linux, check `$XDG_STATE_HOME/crit` (default `~/.local/state/crit`) and the legacy `~/.crit` location. Do not migrate state to find a review.
 
 ```bash
 crit comment --plan my-plan-2026-03-23 --reply-to c_a1b2c3 --author 'Pi' 'Updated the plan'
@@ -167,9 +167,13 @@ Crit auto-detects the provider and PR/MR when omitted. Verify the host, reposito
 
 `--event` values: `comment` (default), `approve`, `request-changes`. `-m` / `--message` adds a review-level body message and is required for `request-changes`. Approval and change-request events must match the user's explicit instruction.
 
+When the user specifies a reviewed commit, preserve it with `push --commit <sha>` using the reviewed head, not a synthetic merge commit. GitHub records the review on that commit. GitLab refuses approval if it is no longer the merge request head. Stop on a mismatch rather than dropping the pin.
+
 ## Sharing
 
 Publishing and unpublishing are separate hosted actions. Apply the root's exact-action and target gates before either operation.
+
+Crit can send the repository root's directory name as `repo_name`, including on updates and HTML preview shares. Check the review's recorded working directory, not just the shell's current directory. Older reviews without a recorded directory and HTML previews use the current directory. Plan reviews and folders outside a repository omit the name. If the name is sensitive or outside the approved scope, stop before sharing.
 
 ```bash
 crit share <file> [file...]                          # Upload and print URL
