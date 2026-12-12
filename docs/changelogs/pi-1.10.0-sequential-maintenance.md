@@ -64,6 +64,7 @@ In the initial pass, twelve local skill directories changed, 26 needed no runtim
 | firebase-data-connect | Gated SQL diff and service listing. Four help forms and mocked enablement branches passed. | `0d9fd19` |
 | firebase-hosting-basics | Gated service activation, scoped deployments and prevented implicit Auth domain sync. Static help and mocked helper passed. | `0c5e1bb` |
 | firebase-data-connect follow-up | Deploy help exposed a full-service selector in a connector example. Installed parser passed four scoped examples and two negative controls. Removed floating emulator invocations. | `064f5a3` |
+| firebase-data-connect final review | Clarified separate API approval for migrations, dry runs and deployments, including Vertex AI outside connector scope. All 12 mocked checks passed. | `fix(skill/firebase-data-connect): check API enablement before migration and deployment` |
 | firebase-ai-logic-basics | Firebase `2b37ae26`. Kept scoped client SDK references, project pins and no live calls rather than importing the new capability catalog. | No change |
 | firebase-security-rules-auditor | Same pin. Read-only Firestore scope and evidence-based JSON report retained. | No change |
 | developing-genkit-dart | Genkit `20ca3bed` versus `d12c988`: metadata only. Kept project SDK checks and the 1.0 migration hold. Flutter 3.44.1, Dart 3.12.1. | No change |

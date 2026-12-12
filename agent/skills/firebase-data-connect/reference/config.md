@@ -197,7 +197,7 @@ firebase emulators:start --only dataconnect --import=./seed-data
 
 Deployment and Cloud SQL migration require explicit user instruction for each exact action. Confirm the project, service, connector, database, and requested scope. A schema comparison does not authorize migration. Local implementation can finish with deployment deferred.
 
-Firebase CLI 15.39.0 can enable `firebasedataconnect.googleapis.com` and `sqladmin.googleapis.com` before `dataconnect:sql:diff` or `dataconnect:services:list`. Verify both services are already enabled on the target project using independent read-only evidence. Otherwise stop unless the user explicitly authorizes the necessary enablement. Do not run either command as a service probe.
+Firebase CLI 15.39.0 can enable `firebasedataconnect.googleapis.com` and `sqladmin.googleapis.com` before `dataconnect:sql:diff`, `dataconnect:services:list`, `dataconnect:sql:migrate` or deployment (including `--dry-run`). A deployment can also enable `aiplatform.googleapis.com` if any configured service requires `vector`, even outside the selected connector. Verify required APIs are already enabled on the target project using independent read-only evidence. Otherwise stop unless the user explicitly authorizes the necessary enablement. Do not use these commands as service probes.
 
 Test locally and review the production SQL diff for breaking changes before any authorized deployment. Verify the service ID and location. A bare `dataconnect` selector includes every service. A single suffix selects a whole service, not a connector. Use both IDs for a connector; `schema` in the last position selects the schema instead. Filtering the release does not bypass preparation or authorize service enablement.
 
@@ -214,7 +214,7 @@ firebase deploy --only dataconnect:<service-id>:<connector-id> --project <projec
 
 ### Schema Migrations
 
-SQL Connect generates PostgreSQL migrations. Apply a migration only after explicit user instruction for that exact migration and review of its SQL diff:
+Apply a migration only after reviewing the SQL diff and obtaining approval for that exact migration. Check API enablement separately as above, even with `--force`:
 
 ```bash
 firebase dataconnect:sql:migrate --project <project-id> --service <service-id> --location <location>
