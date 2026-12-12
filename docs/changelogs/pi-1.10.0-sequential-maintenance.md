@@ -9,7 +9,7 @@ The Bun 1.4.5 installation runs Pi's bundled CLI with Node 26.15.0 (minimum 22.1
 | Unit | Result and checks | Activation | Commit |
 | --- | --- | --- | --- |
 | Blackhole 0.5.20 | Ported all three guards and transformations. Stock failed 3 percentage, 8 projection and 6 nullable type cases. Candidate passed 50 tests, strict production and 6 type cases. | Stock `bf85d55e` loads dist. Prepared `6bd0e41b` loads source. | `181b714` |
-| BTW 0.9.1 | Ported signal propagation. Stock remained pending. Seven tests and strict checks passed, including in-memory restore. Bundled skill remains upstream. | Stock `3d13b389` loads `extensions/btw.ts`. Prepared `ec6d7faf27f913e78fc2d5f6912ec43c5421e1dbfcdacdfcf22afca65b99efc9`. | `db54b00` |
+| BTW 0.9.1 | Ported signal propagation. Stock remained pending. Seven tests and strict checks passed, including in-memory restore. | Stock `3d13b389` and prepared `ec6d7faf` load `extensions/btw.ts`. | `db54b00` |
 | Harness 0.19.2 | Retained snapshot repair. Stock reproduced all three races. Guards 7/7, mocked suites 52/52 including origin parameters and zero actions on rejection. Both trees lack base/page tsconfigs and report the same strict `network.ts` and `tabs.ts` diagnostics on direct entry checks. | Installed `f6922a55`, `src/index.ts`, no cache change. | `15f1617` |
 | Claude Bridge 0.13.3 | Stock. Ten lifecycle and contract tests passed with 21 fake handles closed. Temporary 0.12 fixture adaptation used the current inline transcript continuation, user-only summary sources and full prompt. | Installed `src/index.ts`, SDK/Linux 0.3.321, cc-session-io 0.4.1. | No change |
 | Provider-only child entry | All 17 wrapper tests passed, including project refusal, rollback and tool isolation. | No registration or routing change. | No change |
@@ -24,7 +24,7 @@ The Bun 1.4.5 installation runs Pi's bundled CLI with Node 26.15.0 (minimum 22.1
 
 ## Skills
 
-Retain existing classifications, metadata and local gates. No CLI updates. Structural checks use the cached PyYAML environment, excluding dependency trees and a pre-existing ignored validator bytecode file.
+Twelve local skill directories changed, 26 needed no runtime edits and Impeccable was excluded. No CLI updates or reclassifications. The bundled BTW 0.9.1 skill matches the package, including its registered copy and compact commands. Structural checks used cached PyYAML, excluding dependency trees and a pre-existing ignored validator bytecode file.
 
 | Unit | Comparison and checks | Commit |
 | --- | --- | --- |
@@ -71,8 +71,35 @@ Retain existing classifications, metadata and local gates. No CLI updates. Struc
 
 ## Discovery follow-up
 
-Removed the two obsolete installation telemetry settings from the current discovery fixture and asserted that linked `AGENTS.md` files load once. All nine retirement, session and routing tests passed with the committed settings. The exact seven-extension assertion intentionally does not match the extra exclusion in the local settings. The local inventory is checked separately. Historical version fixtures remain unchanged.
+Commit `464b270` removed the two obsolete installation telemetry settings from the current discovery fixture and asserted that linked `AGENTS.md` files load once. All nine retirement, session and routing tests passed with the committed settings. The exact seven-extension assertion intentionally does not match the extra exclusion in the local settings. The local inventory is checked separately. Historical version fixtures remain unchanged.
+
+## Combined offline checks
+
+The real Pi 1.10.0 SDK, wrapped CLI and RPC passed with three configurations. The prepared packages were mounted read-only over the exact package paths in the sandbox, not installed. A separate unbundled CLI run also passed with the full branch configuration.
+
+| Settings and packages | Extensions | Active tools | Skills | RPC commands |
+| --- | ---: | ---: | ---: | ---: |
+| Existing local settings, installed packages | 10 | 52 | 40 | 68 |
+| Existing local settings, prepared packages | 10 | 52 | 40 | 68 |
+| Committed settings, prepared packages | 11 | 54 | 40 | 70 |
+
+Verified the actual entrypoints, four package sources, nine Codex aliases, Bridge provider, 43 parent browser tools, three prompts, symlink deduplication and no duplicate registrations or retired resources. The catalog loaded only the two provider entries and four built-in tools. The five-entry runtime added only the three search tools. Tested empty and explicitly selected skill sets. RPC `new_session` changed session IDs without extension errors or command drift. Shutdown left no session files. Settings bytes, mode and modification time were unchanged. All 39 local skills passed structural validation, including 804 local links.
+
+The empty authentication and model fixture produced three configured-model warnings. It does not prove live account or model availability. No paid calls, live delegation, browser automation, visual TUI checks, sign-in, remote writes, independent model review or real-session migrations ran. Harness's direct typecheck limitations and Linear's missing binary remain open. Nine superseded helper/test names were replaced in the Blackhole and BTW commits, not copied forward alongside the new versions. Their prior contents remain at `628e5f6`.
 
 ## Pending package cutover
 
-Pi processes are active. No live cache writes. `~/.local/state/pi-1.10.0-af802987/` contains the two candidates and private `rollback/pi-blackhole` and `rollback/pi-btw` copies. Both originals match their official archives and live package contents. Git does not restore the cache.
+Two Pi processes remained active. No live cache writes. The private directory `~/.local/state/pi-1.10.0-af802987/` contains both candidates and verified stock copies under `rollback/`. Both originals match their official archives and the live packages. No old backups are needed. A Git revert cannot restore this cache.
+
+| Package | Installed and rollback identity | Candidate identity |
+| --- | --- | --- |
+| pi-blackhole | `bf85d55ec9d78f1ca93c94cacb50aaf60e912cd2dfa4eab3ec71ef9533160b16` | `6bd0e41b250cfac9b9b575ae42aeaa58ed1e932fecce484af0dcaf9424813024` |
+| pi-btw | `3d13b38945e6debc4336a44994c0e6769a51dae833a2581631593cb1565c90c0` | `ec6d7faf27f913e78fc2d5f6912ec43c5421e1dbfcdacdfcf22afca65b99efc9` |
+
+Identities are SHA-256 of compact JSON containing `[relativePath, fileSHA256]` pairs sorted by relative path using JavaScript string order. Use lowercase hexadecimal file hashes. Installed Harness remains `f6922a55860d243be1888d4d94c799042180a95159973a074ef2c19cc69fa41f`; stock Bridge remains `4d57f2aa8519bad816cfee4cb7f3eed73f66126ee4862bdf5ecc65ec2b3f9b7e`.
+
+1. Exit all Pi sessions and owned workers. Verify quiescence from a separate normal-user shell. A restart alone does not apply the candidates.
+2. From the checkout, set `state="$HOME/.local/state/pi-1.10.0-af802987"`. Set `p=pi-blackhole` first, then `p=pi-btw` only after verifying the first package. Check canonical owner-controlled paths, no symlinks or multiply linked files, identical path lists and all three identities. Before installation, `diff -qr --no-dereference "$state/rollback/$p" "agent/npm/node_modules/$p"` must be clean. Stop on drift.
+3. Preview `rsync -rcni "$state/$p/" "agent/npm/node_modules/$p/"`. Expect ten changed Blackhole files or only `extensions/btw.ts` for BTW. Run `rsync -rc "$state/$p/" "agent/npm/node_modules/$p/"` for that package only. This leaves unchanged files' timestamps alone. Verify the full candidate identity and matching bytes. Keep the backups.
+4. Rerun the offline loader and RPC checks in fresh processes. Confirm Blackhole loads `index.ts`, not `dist/index.js`, and BTW loads the repaired `extensions/btw.ts`. Start a fresh interactive session only after verification.
+5. To roll back a component, stop Pi and workers again, verify the same paths and identities, set `p` to that package and run `rsync -ac "$state/rollback/$p/" "agent/npm/node_modules/$p/"`. Verify the stock digest, compare against the backup and repeat the offline checks. Do not replace the whole npm cache.
