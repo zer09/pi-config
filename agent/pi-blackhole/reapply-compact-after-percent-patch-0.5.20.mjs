@@ -6,8 +6,8 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Candidate only: no default target, live install, dependency loading, or subprocesses.
-// Usage: node reapply-compact-after-percent-patch-0.5.19.mjs "$TMPDIR/isolated-package"
-// Fingerprints come from the registry-SRI-verified pi-blackhole@0.5.19 tarball.
+// Usage: node reapply-compact-after-percent-patch-0.5.20.mjs "$TMPDIR/isolated-package"
+// Fingerprints come from the registry-SRI-verified pi-blackhole@0.5.20 tarball.
 const patches = [
   {
     rel: "src/core/unified-config.ts",
@@ -65,7 +65,7 @@ const patches = [
   },
   {
     rel: "package.json",
-    sha256: "72db9431870578fa18906fe504626b105df925b6e1827ccd9b1744a9d3229200",
+    sha256: "b80e13a9d1067cdbfd1996270bd5d003049bae090f0b7d2131b515281166705f",
     edits: [
       [
         `  "pi": {\n    "extensions": [\n      "./dist/index.js"\n    ]\n  }`,
@@ -129,7 +129,7 @@ function planPatch(patch, content) {
 
 export function reapplyCompactAfterPercentPatch(target) {
   if (typeof target !== "string" || target.trim() === "") {
-    throw new Error("Supply an explicit isolated pi-blackhole@0.5.19 package directory under the OS temp directory.");
+    throw new Error("Supply an explicit isolated pi-blackhole@0.5.20 package directory under the OS temp directory.");
   }
   if (!process.env.TMPDIR || !isAbsolute(process.env.TMPDIR) || realpathSync(process.env.TMPDIR) !== process.env.TMPDIR) {
     throw new Error("Supply an explicit canonical TMPDIR for disposable extractions.");
@@ -147,8 +147,8 @@ export function reapplyCompactAfterPercentPatch(target) {
 
   const manifest = readIsolatedFile(root, "package.json");
   const pkg = JSON.parse(manifest);
-  if (pkg.name !== "pi-blackhole" || pkg.version !== "0.5.19") {
-    throw new Error("Expected exactly pi-blackhole@0.5.19; no files changed.");
+  if (pkg.name !== "pi-blackhole" || pkg.version !== "0.5.20") {
+    throw new Error("Expected exactly pi-blackhole@0.5.20; no files changed.");
   }
 
   // Preflight every file and anchor before the first write. Partial patch sets are not repaired.
@@ -162,7 +162,7 @@ export function reapplyCompactAfterPercentPatch(target) {
   if (new Set(plans.map((plan) => plan.stock)).size !== 1) {
     throw new Error("Mixed stock and patched files; no files changed.");
   }
-  if (!plans[0].stock) return "already patched: isolated pi-blackhole@0.5.19";
+  if (!plans[0].stock) return "already patched: isolated pi-blackhole@0.5.20";
 
   // Open every destination before writing so a permission failure cannot leave
   // earlier files patched. This does not make the multi-file write atomic.
@@ -185,10 +185,10 @@ export function reapplyCompactAfterPercentPatch(target) {
   } finally {
     for (const { fd } of opened) closeSync(fd);
   }
-  return "patched: isolated pi-blackhole@0.5.19 compactAfterPercent candidate";
+  return "patched: isolated pi-blackhole@0.5.20 compactAfterPercent candidate";
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.length !== 3) throw new Error("Usage: helper $TMPDIR/isolated-pi-blackhole-0.5.19-package");
+  if (process.argv.length !== 3) throw new Error("Usage: helper $TMPDIR/isolated-pi-blackhole-0.5.20-package");
   console.log(reapplyCompactAfterPercentPatch(process.argv[2]));
 }

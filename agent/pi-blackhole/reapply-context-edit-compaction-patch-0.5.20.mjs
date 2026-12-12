@@ -6,11 +6,11 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Isolated preparation only. Apply the accepted percentage and header helpers first.
-// Usage: node reapply-context-edit-compaction-patch-0.5.19.mjs "$TMPDIR/isolated-package"
+// Usage: node reapply-context-edit-compaction-patch-0.5.20.mjs "$TMPDIR/isolated-package"
 // No default target, live install, dependency loading, or subprocesses.
 const rel = "src/hooks/before-compact.ts";
-const stockHash = "004bc2517c10a313565aeaf7e0f7b3c06667f38cda2fb0d40f51be4e23524a41";
-const patchedHash = "4dd21fd89c984a0af16b1073c39233fee60782612e127c3389d04527b7c92640";
+const stockHash = "f0ceead1f5ce47c0c1c4bfb6f925e9b091a556dba1d912c9cbbabb4c7b8a2b1a";
+const patchedHash = "f0d3bad645eae0d78dd55b562e49d068f83998204b99ba38da94f4e92b624c54";
 const patches = [
   [
     'import { convertToLlm, estimateTokens } from "@earendil-works/pi-coding-agent";',
@@ -68,6 +68,11 @@ export type OwnCutCancelReason =`,
   [
     '!isToolSafeCut(branchEntries, branchEntries.indexOf(messages[cut])))',
     '!isToolSafeCut(branchEntries, branchEntries.indexOf(messages[cut].entry)))',
+  ],
+  // Overflow can back up to an earlier cut. Check the raw entry, not its projection wrapper.
+  [
+    'branchEntries.indexOf(messages[alt])',
+    'branchEntries.indexOf(messages[alt].entry)',
   ],
   [
     `      selectedIds: messages.slice(0, cut).map((entry) => entry.id),`,
@@ -175,7 +180,7 @@ export type OwnCutCancelReason =`,
 
 // Pin both complete prerequisites, including their unchanged entry/trigger guards.
 const prerequisites = [
-  ["package.json", "28ceecff6d948f4b275dc060490bbf1e96779ad3ce72bd524d1e275ec790151d"],
+  ["package.json", "36dc7303c6991d9eb3d9f8b43e9760bbdc780e819139c01aef9cc3019d381dcc"],
   ["src/core/unified-config.ts", "391940aa5dac66fce9a316b6a2478146af2bd81a0302b0c55d370539c46cd527"],
   ["src/om/model-budget.ts", "1e57492d628669ea602b822388b3486a27b11a0cb549eba6efaf8cdc54eb8cac"],
   ["src/commands/memory.ts", "992d30725b044b4021d2589fd29767bdff4ef1abeb6a81d325e91e87e4b409f6"],
@@ -183,9 +188,9 @@ const prerequisites = [
   ["src/om/compaction-trigger.ts", "e5259536c5409465da11b04a98ce81d2c76a6095acb6591f4dfeb56ff954025a"],
   ["src/om/runtime.ts", "a12eb371dd322a9959359d48fc1fabe844e5d3cf2fd9717f74e7b71da5d854bf"],
   ["src/om/provider-stream.ts", "a8ac21e75f7ab08d77acbde8ed431bed0ad2a7dad3deee90119709f9fc6ed0c3"],
-  ["src/om/agents/observer/agent.ts", "52040416b3d459a18e1298b108a2eb2e257f5471ae56e2f154dfba3a5f408ae5"],
-  ["src/om/agents/reflector/agent.ts", "b79b149ed91d6f6837dbb6ce29ed24b550645f5439770daa0d6ed7e8ea07c077"],
-  ["src/om/agents/dropper/agent.ts", "8beab0c5cc7c134c8c17af2a983f9b39b4ae3d832b73989b99a10fe93d1f7dec"],
+  ["src/om/agents/observer/agent.ts", "9a32d990048a34d57121770d309c41d9e328f60c4793324516ad1773a0edbe38"],
+  ["src/om/agents/reflector/agent.ts", "1b9e8d399cdf0287bd27fd8396eee2ebb656c4964687db7759962f554ddffdb4"],
+  ["src/om/agents/dropper/agent.ts", "70f2289708cfacfed79b9f18f10ad0b3061f7967c9aee21b9ef463163735c51b"],
 ];
 
 function sha256(content) {
@@ -211,7 +216,7 @@ function replaceUnique(content, oldText, newText, count = 1) {
 }
 export function reapplyContextEditCompactionPatch(target) {
   if (typeof target !== "string" || target.trim() === "") {
-    throw new Error("Supply an explicit isolated pi-blackhole@0.5.19 package directory under the OS temp directory.");
+    throw new Error("Supply an explicit isolated pi-blackhole@0.5.20 package directory under the OS temp directory.");
   }
   if (!process.env.TMPDIR || !isAbsolute(process.env.TMPDIR) || realpathSync(process.env.TMPDIR) !== process.env.TMPDIR) {
     throw new Error("Supply an explicit canonical TMPDIR for disposable extractions.");
@@ -228,11 +233,11 @@ export function reapplyContextEditCompactionPatch(target) {
   }
   const manifest = readIsolatedFile(root, "package.json");
   const pkg = JSON.parse(manifest);
-  if (pkg.name !== "pi-blackhole" || pkg.version !== "0.5.19") {
-    throw new Error("Expected exactly pi-blackhole@0.5.19; no files changed.");
+  if (pkg.name !== "pi-blackhole" || pkg.version !== "0.5.20") {
+    throw new Error("Expected exactly pi-blackhole@0.5.20; no files changed.");
   }
   if (!Array.isArray(pkg.pi?.extensions) || pkg.pi.extensions.length !== 1 || pkg.pi.extensions[0] !== "./index.ts") {
-    throw new Error("Apply the accepted 0.5.19 percentage candidate first (pi.extensions must be ['./index.ts']); no files changed.");
+    throw new Error("Apply the accepted 0.5.20 percentage candidate first (pi.extensions must be ['./index.ts']); no files changed.");
   }
   // Preflight all prerequisites and hook bytes before the only write.
   for (const [file, expected] of prerequisites) {
@@ -251,7 +256,7 @@ export function reapplyContextEditCompactionPatch(target) {
   if (sha256(patched) !== patchedHash || (!stock && patched !== source)) {
     throw new Error(`Mixed or drifted patch state: ${rel}`);
   }
-  if (!stock) return `already patched: isolated pi-blackhole@0.5.19 ${rel}`;
+  if (!stock) return `already patched: isolated pi-blackhole@0.5.20 ${rel}`;
   const path = join(root, rel), fd = openSync(path, "r+");
   try {
     const actual = fstatSync(fd), current = lstatSync(path);
@@ -263,9 +268,9 @@ export function reapplyContextEditCompactionPatch(target) {
   } finally {
     closeSync(fd);
   }
-  return `patched: isolated pi-blackhole@0.5.19 context-edit compaction candidate (${rel})`;
+  return `patched: isolated pi-blackhole@0.5.20 context-edit compaction candidate (${rel})`;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.length !== 3) throw new Error("Usage: helper $TMPDIR/isolated-pi-blackhole-0.5.19-package");
+  if (process.argv.length !== 3) throw new Error("Usage: helper $TMPDIR/isolated-pi-blackhole-0.5.20-package");
   console.log(reapplyContextEditCompactionPatch(process.argv[2]));
 }
