@@ -2,7 +2,7 @@
 
 Use this index when the command family, exact flags, or output fields are not obvious. Each command reference was generated from local `gh help` output and includes the manual URL, summary, subcommand links, and full help text.
 
-Verified against the prepared `gh version 2.105.0 (2026-11-17)` candidate: 243 command/alias pages, eight help topics, and [root help](gh.md). Unchanged pages retain their earlier generator attribution after a complete normalized help comparison.
+Verified against the installed `gh version 2.107.0 (2026-12-10)`: 243 command/alias pages, eight help topics, and [root help](gh.md). Unchanged pages retain their earlier generator attribution after a complete normalized help comparison.
 
 Runtime route: identify the repository as `OWNER/REPO`; convert obvious GitHub HTTPS or SSH URLs directly to the matching `gh` command; use `../scripts/normalize_github_url.py` only when conversion is unclear, the URL is complex, or deterministic JSON output is useful. Keep read-only command output bounded with filters or temp files when output may be large.
 

@@ -1,7 +1,7 @@
 # gh auth login
 
 Source: https://cli.github.com/manual/gh_auth_login
-Generated from: `gh version 2.105.0 (2026-11-17)` via `gh help auth login`.
+Generated from: `gh version 2.107.0 (2026-12-10)` via `gh help auth login`.
 
 ## Summary
 
@@ -47,8 +47,9 @@ prompting to create and upload a new key if one is not found. This can be skippe
 
 Use `--expiring` to prefer expiring credentials that gh refreshes automatically.
 This is a preference, not a guarantee: whether expiring tokens are issued depends on the
-host and the OAuth app configuration. A host without support issues a non-expiring token
-instead, and a host configured for them may issue expiring tokens even without the flag.
+host and the OAuth app configuration. GitHub Enterprise Server requires version 3.23 or
+later; earlier versions receive a non-expiring token instead. A host configured for them
+may issue expiring tokens even without the flag.
 Enable the `expiring_credentials` configuration to prefer expiring credentials
 without passing `--expiring` every time, and pass `--expiring=false` to request a
 non-expiring token even when that configuration is enabled.

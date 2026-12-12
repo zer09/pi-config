@@ -1,7 +1,7 @@
 # gh skill install
 
 Source: https://cli.github.com/manual/gh_skill_install
-Generated from: `gh version 2.105.0 (2026-11-17)` via `gh help skill install`.
+Generated from: `gh version 2.107.0 (2026-12-10)` via `gh help skill install`.
 
 ## Summary
 
@@ -72,6 +72,7 @@ Supported `--agent` values:
   - Trae CN (trae-cn)
   - Universal (universal)
   - Warp (warp)
+  - WordPress Studio (wp-studio)
   - Zencoder (zencoder)
 
 Use `--agent` and `--scope` to control placement, or `--dir` for a

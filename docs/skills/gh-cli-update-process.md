@@ -1,6 +1,10 @@
 # Updating the gh-cli skill
 
-## Installation method (since 2026-11-21)
+## Pi 1.10.0: installed 2.107.0
+
+Check `type -a gh`, the resolved path and `gh --version` before generating references. Homebrew 2.107.0 currently precedes the openSUSE 2.106.0 package at `/usr/bin/gh`. Do not change managers or credentials during a skill refresh. Compared all 252 isolated help pages and updated 13. Logout now revokes a GitHub CLI OAuth token by default. Partial attachment failure can still submit a review. Verify both safety gates when updating.
+
+## Historical openSUSE switch (2026-11-21)
 
 `gh` comes from the openSUSE package (`zypper`, package `gh`, repository openSUSE-Tumbleweed-Oss) at `/usr/bin/gh`. It was 2.105.0 when the switch was made. The earlier hand-copied `~/.local/bin/gh` was removed (its backup was later deleted), and `gh auth status` still succeeds because authentication lives in `~/.config/gh`. Update the CLI with the system (`sudo zypper up gh`), then regenerate references from the installed `gh`. Do not copy release binaries into `~/.local/bin` again: that directory precedes `/usr/bin` on `PATH` and would shadow the package. The binary-download and copy steps below are historical.
 
@@ -26,7 +30,7 @@ Preserve the local GitHub URL normalization rule: when a user supplies a GitHub 
 
 - Manual root: https://cli.github.com/manual/
 - Command index: https://cli.github.com/manual/gh
-- Local generator source: built-in `gh help` output from the verified official GitHub CLI. The current comparison used the prepared `gh version 2.105.0 (2026-11-17)` candidate, not the live binary. Earlier generation used 2.95.0, 2.96.0, 2.97.0, 2.101.0, and 2.103.3; unchanged pages retain their earlier attribution after a complete command-tree comparison found identical normalized help text.
+- Local generator source: built-in `gh help` output from the verified official GitHub CLI. The current comparison used the installed `gh version 2.107.0 (2026-12-10)`. Earlier generation used 2.95.0, 2.96.0, 2.97.0, 2.101.0, and 2.103.3; unchanged pages retain their earlier attribution after a complete command-tree comparison found identical normalized help text.
 
 ## Prepared candidate and provenance (S3)
 
@@ -96,7 +100,7 @@ Keep extension-generated help out of the core references and comprehensive `gh h
 11. Run `uv run python -B ~/.pi/agent/skills/gh-cli/scripts/test_normalize_github_url.py`. The suite covers HTTPS and both SSH repo forms, PRs, issues, discussions, comments/reviews, commits, action runs, releases, comparisons, blobs, trees, fallback routes, and slash-ref ambiguity. Valid results have exactly top-level `references` and `gh.argv`, with no `gh.references` or `clone_argv`. Invalid results use unsupported JSON and exit 2. Tests block network/process calls and cover every ASCII control character, raw and percent-decoded, including HTTPS path parameters and SSH query/fragment inputs. Malformed authorities must not raise parser exceptions. Compile Python files with `PYTHONPYCACHEPREFIX` set to a temporary directory, not the skill folder.
 12. Verify exact set equality between the recursively discovered pages, reference files, and inventory below. Check index families, subcommand links, source/version attribution, `git diff --check`, and artifact/secret/home-path scans. Compare protected binary/config/extension and unrelated-file fingerprints to the pre-update state. Do not stage, commit, push, or mutate hosted services as part of validation.
 
-## Current inventory (prepared 2.105.0)
+## Current inventory (installed 2.107.0)
 
 The core snapshot contains 252 help pages: root help, 243 command/alias pages, and eight help topics. The 2.103.3 to 2.105.0 comparison changed 241 existing pages, preserved four help topics, and added seven `event` pages. The 2.103.3 record follows.
 

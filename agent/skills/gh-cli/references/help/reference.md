@@ -1,7 +1,7 @@
 # gh help reference
 
 Source: https://cli.github.com/manual/gh_help_reference
-Generated from: `gh version 2.105.0 (2026-11-17)` via `gh help reference`.
+Generated from: `gh version 2.107.0 (2026-12-10)` via `gh help reference`.
 
 ## Summary
 
@@ -184,8 +184,9 @@ Log in to a GitHub account
 
 Log out of a GitHub account
 
-  -h, --hostname string   The hostname of the GitHub instance to log out of
-  -u, --user string       The account to log out of
+  -h, --hostname string          The hostname of the GitHub instance to log out of
+      --no-revoke[=true|false]   Remove local credentials without revoking the GitHub CLI OAuth token
+  -u, --user string              The account to log out of
 
 ### gh auth refresh [flags]
 
@@ -634,7 +635,8 @@ Enter a UI for browsing, adding, and removing extensions
 
 Create a new extension
 
-  --precompiled string   Create a precompiled extension. Possible values: go, other
+  --hash-algorithm string   Git object hash algorithm for the extension repository: {sha1|sha256}
+  --precompiled string      Create a precompiled extension. Possible values: go, other
 
 ### gh extension exec <name> [args]
 
@@ -1260,6 +1262,7 @@ Revert a pull request
 Add a review to a pull request
 
   -a, --approve[=true|false]           Approve pull request
+      --attach file                    Attach an image or video file, in '<file>#<image alt text>' format
   -b, --body string                    Specify the body of a review
   -F, --body-file file                 Read body text from file (use "-" to read from standard input)
   -c, --comment[=true|false]           Comment on a pull request
@@ -1702,6 +1705,7 @@ Create a new repository
       --disable-issues[=true|false]         Disable issues in the new repository
       --disable-wiki[=true|false]           Disable wiki in the new repository
   -g, --gitignore string                    Specify a gitignore template for the repository
+      --hash-algorithm string               Git object hash algorithm for the new repository: {sha1|sha256}
   -h, --homepage URL                        Repository home page URL
       --include-all-branches[=true|false]   Include all branches from template repository
       --internal[=true|false]               Make the new repository internal
@@ -2259,7 +2263,7 @@ gh skill add, gh skills add
 
 List installed skills (preview)
 
-      --agent string      Filter by target agent: {github-copilot|claude-code|cursor|codex|gemini-cli|antigravity|antigravity-cli|antigravity2.0|adal|amp|augment|bob|cline|codebuddy|command-code|continue|cortex|crush|deepagents|devin|droid|firebender|goose|grok|iflow-cli|junie|kilo|kimi-cli|kiro-cli|kode|mcpjam|mistral-vibe|mux|neovate|openclaw|opencode|openhands|pi|pochi|qoder|qwen-code|replit|roo|trae|trae-cn|universal|warp|zencoder}
+      --agent string      Filter by target agent: {github-copilot|claude-code|cursor|codex|gemini-cli|antigravity|antigravity-cli|antigravity2.0|adal|amp|augment|bob|cline|codebuddy|command-code|continue|cortex|crush|deepagents|devin|droid|firebender|goose|grok|iflow-cli|junie|kilo|kimi-cli|kiro-cli|kode|mcpjam|mistral-vibe|mux|neovate|openclaw|opencode|openhands|pi|pochi|qoder|qwen-code|replit|roo|trae|trae-cn|universal|warp|wp-studio|zencoder}
       --dir string        Scan a custom directory for installed skills
   -q, --jq expression     Filter JSON output using a jq expression
       --json fields       Output JSON with the specified fields

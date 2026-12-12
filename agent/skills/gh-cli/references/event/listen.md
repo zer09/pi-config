@@ -1,7 +1,7 @@
 # gh event listen
 
 Source: https://cli.github.com/manual/gh_event_listen
-Generated from: `gh version 2.105.0 (2026-11-17)` via `gh help event listen`.
+Generated from: `gh version 2.107.0 (2026-12-10)` via `gh help event listen`.
 
 ## Summary
 
@@ -34,6 +34,9 @@ or separating types with commas:
 
 Events are thin single line JSON objects with their `data.api_url` pointing at the object that changed,
 such as the review, the pull request, or the check suite. Fetch it to learn what changed.
+
+An event can occasionally be delivered more than once. Reading the current state after each event, as above,
+keeps a repeated event harmless.
 
 A pull request usually has several check suites, and each one sends its own event when it completes, with
 its `data.conclusion`, such as `success` or `failure`. To wait for all checks,

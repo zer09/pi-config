@@ -1,7 +1,7 @@
 # gh skill update
 
 Source: https://cli.github.com/manual/gh_skill_update
-Generated from: `gh version 2.105.0 (2026-11-17)` via `gh help skill update`.
+Generated from: `gh version 2.107.0 (2026-12-10)` via `gh help skill update`.
 
 ## Summary
 
@@ -26,6 +26,13 @@ checks only those specific skills.
 Pinned skills (installed with `--pin`) are skipped with a notice.
 Use `--unpin` to clear the pinned version and include those skills
 in the update.
+
+A skill is only updated from the repository it was installed from. If
+its owner and name now belong to a different repository, for example
+after the original owner was renamed and someone else took the old name,
+the skill is not updated. Reinstall it to use the new repository.
+Skills installed by an earlier version of GitHub CLI have no recorded
+repository, so they are updated with a warning.
 
 Skills without GitHub metadata (e.g. installed manually or by another
 tool) are prompted for their source repository in interactive mode.

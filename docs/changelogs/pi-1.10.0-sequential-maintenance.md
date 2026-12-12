@@ -20,7 +20,15 @@ The Bun 1.4.5 installation runs Pi's bundled CLI with Node 26.15.0 (minimum 22.1
 | Fastlane | Request and strict checks passed. Existing tiers remain untouched. | Default off; no catalog expansion. | No change |
 | Theme and launcher | Wrapper 9/9, Bun extension 16/16, strict check and real wrapped version passed. Node cannot run `bun:test`; used Bun. | Regular TUI, write-free theme selection, hyperlinks off. | No change |
 | GitHub CI | Mocked subprocess tests 78/78 and strict check of 12 files passed. | No workflow queries. | No change |
-| Settings | Recorded only existing user-upgraded versions and the existing Blackhole changelog record. | No write to live settings. | This change |
+| Settings | Recorded only existing user-upgraded versions and the existing Blackhole changelog record. | No write to live settings. | `df3b360` |
+
+## Skills
+
+Retain existing classifications, metadata and local gates. No CLI updates. Structural checks use the cached PyYAML environment, excluding dependency trees and a pre-existing ignored validator bytecode file.
+
+| Unit | Comparison and checks | Commit |
+| --- | --- | --- |
+| gh-cli | Homebrew 2.107.0 precedes openSUSE 2.106.0. Updated 13 manuals, logout and partial-review warnings. All 252 normalized pages match; 8 URL tests passed. | This change |
 
 ## Pending package cutover
 

@@ -13,6 +13,8 @@ Use `gh` for authenticated GitHub repository, issue, pull request, discussion, r
 - Normalize HTTPS or SSH GitHub links to `gh` commands from memory when the route is obvious; use `uv run python ~/.pi/agent/skills/gh-cli/scripts/normalize_github_url.py <url>` only when the URL shape is ambiguous or deterministic JSON output is useful.
 - For read-only shell operations in Pi, keep `gh` output bounded with `--json`, `--jq`, `--template`, pagination limits, or temp files; print only the fields needed.
 - Treat GitHub writes as external hosted service mutations. Do not create, update, delete, comment, review, label, merge, dispatch workflows, publish releases, set secrets, or push unless the user explicitly asked for that exact write.
+- `gh auth logout` now revokes the selected GitHub CLI OAuth token by default. Require explicit revocation approval. For an explicitly requested local-only logout, use `--no-revoke`. Both modes remove saved credentials.
+- Upload only explicitly approved files. A nonzero `gh pr review --attach` exit can still mean the review was submitted with some attachments. Verify the result before considering a retry.
 - Do not expose tokens. Refer to token environment variables by name only, for example `GITHUB_TOKEN` or `GH_ENTERPRISE_TOKEN`.
 - Prefer `--json`, `--jq`, `--template`, `--repo OWNER/REPO`, and `--hostname HOST` for scriptable output.
 

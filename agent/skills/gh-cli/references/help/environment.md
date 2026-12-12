@@ -1,7 +1,7 @@
 # gh help environment
 
 Source: https://cli.github.com/manual/gh_help_environment
-Generated from: `gh version 2.105.0 (2026-11-17)` via `gh help environment`.
+Generated from: `gh version 2.107.0 (2026-12-10)` via `gh help environment`.
 
 ## Summary
 
@@ -98,4 +98,9 @@ Set to `false` or `0` to disable telemetry. Takes precedence over `DO_NOT_TRACK`
 
 `GH_SPINNER_DISABLED`: set to a truthy value to replace the spinner animation with
 a textual progress indicator.
+
+`GH_REFRESH_LOG_PATH`: the file, or the directory to hold `refresh.log`, where gh keeps
+a local log of token refresh attempts to share when reporting sign-in problems. A path that is not an
+existing directory is used as the log file. Takes precedence over the `refresh_log_path`
+configuration. The log is off when neither is set.
 ```
