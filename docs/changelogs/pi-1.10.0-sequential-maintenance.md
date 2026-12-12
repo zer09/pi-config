@@ -31,7 +31,7 @@ Twelve local skill directories changed, 26 needed no runtime edits and Impeccabl
 | gh-cli | Homebrew 2.107.0 precedes openSUSE 2.106.0. Updated 13 manuals, logout and partial-review warnings. All 252 normalized pages match; 8 URL tests passed. | `b2f0eef` |
 | crit-cli | Go v0.24.0 (`crit dev` banner). Module source and isolated help confirm JSON/session selection and separately gated `push --viewed`. | No change |
 | crit | Same Go module. Plan input and explicit-only foreground boundary match. | No change |
-| linear-cli | Bun wrapper 4.1.0 lacks its native binary. Live use blocked. Exact release fixture: 18 families, 121 usage blocks, 12 tests, Deno checks. Updated issue grammar, JSON, GitHub and OAuth gates. | `1abfc6d` |
+| linear-cli | Updated issue grammar, JSON, GitHub and OAuth gates. Verified 18 families, 121 usage blocks, 12 tests and Deno checks. Later restored the missing 4.1.0 executable under Bun. Offline version and four help checks matched the native release. | `1abfc6d` |
 | pp-klaviyo | Go 2026.11.7, module `d86680f` matches release. Help and both preflight tests passed with synthetic profiles. | No change |
 | pp-posthog | Go 2026.10.1 `986b1df`. Corrected installer advice, implicit first-project selection and stale flag fields. Help and extracted Go selector passed offline. | `761996f` |
 | notion | Bun ntn 0.23.38: matched all ten files, compared eleven help pages. Version only. | `f0dbdb5` |
@@ -85,7 +85,7 @@ Before installation, the Pi 1.10.0 SDK, wrapped CLI and RPC passed with stock Bl
 
 Verified the actual entrypoints, four package sources, nine Codex aliases, Bridge provider, 43 parent browser tools, three prompts, symlink deduplication and no duplicate registrations or retired resources. The catalog loaded only the two provider entries and four built-in tools. The five-entry runtime added only the three search tools. Tested empty and explicitly selected skill sets. RPC `new_session` changed session IDs without extension errors or command drift. Shutdown left no session files. Settings bytes, mode and modification time were unchanged. All 39 local skills passed structural validation, including 804 local links.
 
-The empty authentication and model fixture produced three configured-model warnings. It does not prove live account or model availability. No paid calls, live delegation, browser automation, visual TUI checks, sign-in, remote writes, independent model review or real-session migrations ran. Harness's direct typecheck limitations and Linear's missing binary remain open. Nine superseded helper/test names were replaced in the Blackhole and BTW commits, not copied forward alongside the new versions. Their prior contents remain at `628e5f6`.
+The empty authentication and model fixture produced three configured-model warnings. It does not prove live account or model availability. No paid calls, live delegation, browser automation, visual TUI checks, sign-in, remote writes, independent model review or real-session migrations ran. Harness's direct typecheck errors also occur in the stock package. Await an upstream fix. Nine superseded helper/test names were replaced in the Blackhole and BTW commits, not copied forward alongside the new versions. Their prior contents remain at `628e5f6`.
 
 ## Package cutover and rollback
 

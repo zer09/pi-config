@@ -12,11 +12,13 @@ The description and `agents/openai.yaml` remain unchanged. Linear resource reque
 
 ## Current 4.1.0 alignment
 
-The Bun installation contains `@schpet/linear-cli@4.1.0` but lacks `node_modules/.bin_real/linear` inside that package. Do not probe the live wrapper: `binary-install.js` installs a missing binary even for help. This check did not deploy the CLI. Live use remains blocked until the owner restores the executable.
+The Bun installation of `@schpet/linear-cli@4.1.0` initially lacked `node_modules/.bin_real/linear` inside the package. Check that path before invoking the launcher. If the executable is missing, stop and report it: `binary-install.js` attempts a download even for help.
 
 Used authenticated `gh` to retrieve [v4.1.0](https://github.com/schpet/linear-cli/releases/tag/v4.1.0) (`da42f569a842b7cba29198d544dfc5349f6e48df`). Verified the release SHA-256 values for `source.tar.gz` (`78898330a59d635d2e564a5069950e91847f59c1ef40d26c3fa6e1762b27f24f`) and `linear-x86_64-unknown-linux-gnu.tar.xz` (`adef06a1bd7735f964561ac74a3a53f2478d82af7302c45e47f871821a347d9a`). The Rust parser handles help before application startup. Used only that native fixture and cached Deno 2.9.4 in the offline sandbox described below.
 
 The upstream skill is a stub for `linear skill show`. Keep the local router and organization guide. Regenerated 18 families (121 usage blocks) and the command index. Verified the removed list command and missing view argument both exit 2, multi-issue JSON, OAuth revocation, explicit repository operations and gh passthrough. Deno check and format, 12 Bun tests and local structural checks passed. No login, hooks, skill setup, live request or installer ran.
+
+With approval, restored only the missing executable from the verified 4.1.0 archive above. Its SHA-256 is `9c0c47b5b352a1e464118f75c4795b7dad3d5378820d7f6b17903b40b019f821`. With networking disabled and a temporary home, the installed Bun launcher and native executable both reported `linear 4.1.0` and produced identical help for the root, `issue`, `issue mine` and `issue query`. The launcher returned exit 2 for `issue list --help`. No account or workspace access was tested.
 
 ## Historical 3.1.0 alignment, prepared but not deployed
 

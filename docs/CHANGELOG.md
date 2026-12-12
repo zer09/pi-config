@@ -4,7 +4,7 @@
 
 Verified the user-installed Pi 1.10.0 and package cache. Ported and installed three Blackhole 0.5.20 repairs and the BTW 0.9.1 cancellation repair. Verified both installed packages against the tested copies and retained private backups of the originals. Browser Harness 0.19.2 already has the recipe fix. Claude Bridge 0.13.3 remains stock.
 
-Updated delegated session and discovery tests and aligned 12 local skills without upgrading any CLI. Linear 4.1.0 has a launcher but no native binary. Fresh offline SDK, CLI and RPC checks passed against the repaired cache with both local and committed settings. See the [unit ledger, test limits and cutover instructions](changelogs/pi-1.10.0-sequential-maintenance.md).
+Updated delegated session and discovery tests and aligned 12 local skills without upgrading any CLI. Restored the missing Linear 4.1.0 executable under the existing Bun launcher and verified version and help offline. Fresh offline SDK, CLI and RPC checks passed against the repaired cache with both local and committed settings. See the [unit ledger, test limits and cutover instructions](changelogs/pi-1.10.0-sequential-maintenance.md).
 
 ## Pi 1.6.0 post-upgrade repairs installed
 
