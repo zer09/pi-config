@@ -199,17 +199,17 @@ Deployment and Cloud SQL migration require explicit user instruction for each ex
 
 Firebase CLI 15.39.0 can enable `firebasedataconnect.googleapis.com` and `sqladmin.googleapis.com` before `dataconnect:sql:diff` or `dataconnect:services:list`. Verify both services are already enabled on the target project using independent read-only evidence. Otherwise stop unless the user explicitly authorizes the necessary enablement. Do not run either command as a service probe.
 
-Test locally and review the production SQL diff for breaking changes before any authorized deployment:
+Test locally and review the production SQL diff for breaking changes before any authorized deployment. Verify the service ID and location. A bare `dataconnect` selector includes every service. A single suffix selects a whole service, not a connector. Use both IDs for a connector; `schema` in the last position selects the schema instead. Filtering the release does not bypass preparation or authorize service enablement.
 
 ```bash
 # Only after satisfying the service-enablement gate above
-firebase dataconnect:sql:diff --project <project-id>
+firebase dataconnect:sql:diff --project <project-id> --service <service-id> --location <location>
 
 # Deploy the service only when that exact deployment is authorized
-firebase deploy --only dataconnect --project <project-id>
+firebase deploy --only dataconnect:<service-id> --project <project-id>
 
 # Or deploy only the authorized connector
-firebase deploy --only dataconnect:connector-id --project <project-id>
+firebase deploy --only dataconnect:<service-id>:<connector-id> --project <project-id>
 ```
 
 ### Schema Migrations
@@ -217,7 +217,7 @@ firebase deploy --only dataconnect:connector-id --project <project-id>
 SQL Connect generates PostgreSQL migrations. Apply a migration only after explicit user instruction for that exact migration and review of its SQL diff:
 
 ```bash
-firebase dataconnect:sql:migrate --project <project-id>
+firebase dataconnect:sql:migrate --project <project-id> --service <service-id> --location <location>
 ```
 
 ### Breaking Changes
@@ -230,9 +230,9 @@ Some schema changes require special handling:
 Do not use `--force` as a validation fix or default. It bypasses confirmation of breaking changes. Only when the user explicitly authorizes the exact breaking migration or deployment and its consequences, the selected command can include `--force`:
 
 ```bash
-firebase dataconnect:sql:migrate --project <project-id> --force
+firebase dataconnect:sql:migrate --project <project-id> --service <service-id> --location <location> --force
 # Alternative for an explicitly authorized deployment with breaking changes
-firebase deploy --only dataconnect --project <project-id> --force
+firebase deploy --only dataconnect:<service-id> --project <project-id> --force
 ```
 
 ### CI/CD Integration
@@ -242,7 +242,7 @@ Adding or running a deployment job requires explicit user instruction for that e
 ```yaml
 # GitHub Actions example for an authorized deployment job
 - name: Deploy SQL Connect
-  run: firebase deploy --only dataconnect --project <project-id>
+  run: firebase deploy --only dataconnect:<service-id> --project <project-id>
 ```
 
 ---

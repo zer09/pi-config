@@ -60,7 +60,8 @@ Retain existing classifications, metadata and local gates. No CLI updates. Struc
 | firebase-firestore | Corrected 15.39.0 filter order. Creation still reads the original first entry. Synthetic selector checks and 18 contracts on each of 15.37.0 and 15.39.0 passed. | `dd006cc` |
 | firebase-app-hosting-basics | Backend API gates match 15.39.0. Static list/get help passed. Rollout listing still returns root help. | No change |
 | firebase-data-connect | Gated SQL diff and service listing. Four help forms and mocked enablement branches passed. | `0d9fd19` |
-| firebase-hosting-basics | Gated service activation, scoped deployments and prevented implicit Auth domain sync. Static help and mocked helper passed. | This unit |
+| firebase-hosting-basics | Gated service activation, scoped deployments and prevented implicit Auth domain sync. Static help and mocked helper passed. | `0c5e1bb` |
+| firebase-data-connect follow-up | Deploy help exposed a full-service selector in a connector example. Installed parser passed four scoped examples and two negative controls. Removed floating emulator invocations. | This unit |
 
 ## Pending package cutover
 
