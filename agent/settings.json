@@ -1,17 +1,17 @@
 {
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.10.0",
   "tuiMode": "regular",
   "terminal": {
     "hyperlinks": false
   },
   "packages": [
-    "npm:pi-blackhole@0.5.19",
-    "npm:pi-btw@0.8.1",
+    "npm:pi-blackhole@0.5.20",
+    "npm:pi-btw@0.9.1",
     {
       "source": "npm:pi-browser-harness@0.19.2",
       "skills": []
     },
-    "npm:pi-claude-bridge@0.13.0"
+    "npm:pi-claude-bridge@0.13.3"
   ],
   "extensions": [
     "-builtin:mcp",
@@ -38,6 +38,7 @@
   "transport": "websocket-cached",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-blackhole@0.5.19\",\"scope\":\"user\"}": "0.5.19",
-    "{\"source\":\"npm:pi-browser-harness@0.19.2\",\"scope\":\"user\"}": "0.19.2"
+    "{\"source\":\"npm:pi-browser-harness@0.19.2\",\"scope\":\"user\"}": "0.19.2",
+    "{\"source\":\"npm:pi-blackhole@0.5.20\",\"scope\":\"user\"}": "0.5.20"
   }
 }

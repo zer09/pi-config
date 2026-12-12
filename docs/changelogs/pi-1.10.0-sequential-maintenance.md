@@ -13,7 +13,14 @@ The Bun 1.4.5 installation runs Pi's bundled CLI with Node 26.15.0 (minimum 22.1
 | Harness 0.19.2 | Retained snapshot repair. Stock reproduced all three races. Guards 7/7, mocked suites 52/52 including origin parameters and zero actions on rejection. Both trees lack base/page tsconfigs and report the same strict `network.ts` and `tabs.ts` diagnostics on direct entry checks. | Installed `f6922a55`, `src/index.ts`, no cache change. | `15f1617` |
 | Claude Bridge 0.13.3 | Stock. Ten lifecycle and contract tests passed with 21 fake handles closed. Temporary 0.12 fixture adaptation used the current inline transcript continuation, user-only summary sources and full prompt. | Installed `src/index.ts`, SDK/Linux 0.3.321, cc-session-io 0.4.1. | No change |
 | Provider-only child entry | All 17 wrapper tests passed, including project refusal, rollback and tool isolation. | No registration or routing change. | No change |
-| Delegated runtime | Explicit directory already reaches the CLI. Rebound projection and monitor tests; checked effective new, branch and fork paths. All 1,651 tests passed serially; 59 strict roots clean. One initial privacy failure did not recur with longer sandbox process IDs. | Test-only. Local exclusion remains. | This change |
+| Delegated runtime | Explicit directory already reaches the CLI. Rebound projection and monitor tests; checked effective new, branch and fork paths. All 1,651 tests passed serially; 59 strict roots clean. One initial privacy failure did not recur with longer sandbox process IDs. | Test-only. Local exclusion remains. | `efc9030` |
+| Codex aliases | Fake streams, normalized system/tool history, signatures, terminal events, auth and strict checks passed. Pi still keys WebSocket reuse by session and account. | No live socket or login. | No change |
+| Web search | All 444 mocked routing, safety, retry, output and privacy tests passed. | Three tools, no live search. | No change |
+| Footer | Renderer suite and strict check passed. Real SDK `appendUsage` plus one standalone record produced exactly twice one record's totals and no assistant hit rate. | No accounting or UI change. | No change |
+| Fastlane | Request and strict checks passed. Existing tiers remain untouched. | Default off; no catalog expansion. | No change |
+| Theme and launcher | Wrapper 9/9, Bun extension 16/16, strict check and real wrapped version passed. Node cannot run `bun:test`; used Bun. | Regular TUI, write-free theme selection, hyperlinks off. | No change |
+| GitHub CI | Mocked subprocess tests 78/78 and strict check of 12 files passed. | No workflow queries. | No change |
+| Settings | Recorded only existing user-upgraded versions and the existing Blackhole changelog record. | No write to live settings. | This change |
 
 ## Pending package cutover
 

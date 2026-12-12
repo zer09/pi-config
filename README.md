@@ -27,7 +27,7 @@ The tracked config root is `agent/`, which maps to the local Pi agent config dir
 
 ## Current settings snapshot
 
-**Pi 1.6.0 core and the repaired package set are installed.** The user upgraded the core; on 2026-11-21 the verified candidate graph replaced `agent/npm`: repaired Blackhole 0.5.19, repaired Harness 0.19.2, patched BTW 0.8.1 and stock Bridge 0.13.0. See the [post-upgrade record](docs/changelogs/pi-1.6.0-post-upgrade-compatibility-and-skills.md). Pi installs a mismatched exact pin as a **stock** package at startup, so change a pin only together with its verified repaired package. Earlier installation records remain historical.
+**Pi 1.10.0 is installed. Blackhole and BTW repairs await a stopped Pi process.** The user upgraded core and the package cache. Harness retains the recipe repair and Bridge is stock. See the [maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) for verified identities and cutover instructions. Pi can replace a mismatched exact pin with a **stock** package at startup. A matching version alone does not verify local repairs.
 
 `agent/settings.json` is the main tracked settings file. The snapshot below describes the pinned selection; accounts remain unchanged.
 
@@ -45,10 +45,10 @@ The existing `enabledModels` selection and provider/account aliases remain autho
 
 Package pins:
 
-- `npm:pi-blackhole@0.5.19`
-- `npm:pi-btw@0.8.1`
+- `npm:pi-blackhole@0.5.20`
+- `npm:pi-btw@0.9.1`
 - object-form `npm:pi-browser-harness@0.19.2` with `skills: []`
-- `npm:pi-claude-bridge@0.13.0`
+- `npm:pi-claude-bridge@0.13.3`
 
 Cursor is not configured. OpenAI Codex account aliases are configured separately under `agent/extensions/openai-codex-aliases/`; the canonical provider and every alias keep independent stored credentials. Cache warming is explicitly `off` to avoid automatic provider requests.
 
@@ -215,13 +215,13 @@ Active patch notes currently cover:
 - Pi 0.84.1+ nullable provider-header preservation for Blackhole workers
 - Pi 0.87.1 active `context_edit` projection for fresh Blackhole compaction input
 
-`pi-blackhole@0.5.19` still needs all three guarded repairs; the helpers are ported to 0.5.19 and the repaired package is installed. Compaction/budget/quiet settings are unchanged. Raw recall, history and prior summaries remain unchanged. 0.5.19 now honors the config file's `showPreCompactionMessage`; no fourth repair is added. Earlier public-provider and OM-auth repairs stay retired.
+`pi-blackhole@0.5.20` still needs all three guarded repairs. The candidate keeps compaction, budget and quiet settings unchanged. Raw recall, history and prior summaries remain unchanged. Earlier public-provider and OM-auth repairs stay retired.
 
-Installed `pi-btw@0.8.1` retains only cancellation-aware runtime credential propagation and is verified on Pi 1.6.0. Its version-specific helper targets verified disposable TMPDIR source, never live `node_modules`. Optional SSH remains inactive.
+The `pi-btw@0.9.1` candidate restores cancellation-aware runtime credential propagation. Its version-specific helper targets verified disposable TMPDIR source, never live `node_modules`. Optional SSH remains inactive.
 
 `pi-browser-harness@0.19.2` still needs the guarded recipe-snapshot repair; the helper is rebased to 0.19.2 and the repaired package is installed. Upstream supplies per-receiving-API registration, so the old registration repair is retired. No live browser was tested. For the separately confirmed Windows connection, see [Use Windows Chrome from Pi in WSL](docs/windows-chrome-from-wsl.md).
 
-`pi-claude-bridge@0.13.0` is installed stock. It removes AskClaude and forwards Pi's whole system prompt as the Claude Code preset's append. Its old prompt-ordering repair remains retired; do not reapply a historical helper. User-only Claude settings remain. Trusted-repository delegation remains required.
+`pi-claude-bridge@0.13.3` is installed stock. It removes AskClaude and forwards Pi's whole system prompt as the Claude Code preset's append. Its old prompt-ordering repair remains retired; do not reapply a historical helper. User-only Claude settings remain. Trusted-repository delegation remains required.
 
 Package reinstalls can overwrite Blackhole, BTW and Harness repairs. Review their `LOCAL_PATCHES.md` records, prepare verified private repaired copies, and recheck every sibling after a transaction. These preparation notes authorize no live helper or deployment.
 
@@ -229,7 +229,7 @@ Package reinstalls can overwrite Blackhole, BTW and Harness repairs. Review thei
 
 From the repository root, run `node --test agent/tests/retired-*.test.mjs` for local discovery and an offline smoke test of the configured npm packages. The smoke test uses a disposable session to check reload, tree navigation and resume. It checks package identities and expected tools, not an exact tool count. It needs the installed packages, Node and Linux bubblewrap. Extension-owned suites stay with their extensions; the delegated loop discovers `tests/*.test.ts` through its `npm test` script.
 
-Use the five current patch helpers only on disposable, verified package extractions. On upgrade, test the required behavior against the **unmodified** package first. If upstream now provides it, retire the helper and keep the relevant behavior check. Otherwise port the helper, verify the repaired bytes and rerun its behavior, refusal and repeated-application checks before copying anything. The [Pi 1.6.0 post-upgrade record](docs/changelogs/pi-1.6.0-post-upgrade-compatibility-and-skills.md) identifies the reviewed package versions and candidate identities.
+Use the five current patch helpers only on disposable, verified package extractions. On upgrade, test the required behavior against the **unmodified** package first. If upstream now provides it, retire the helper and keep the relevant behavior check. Otherwise port the helper, verify the repaired bytes and rerun its behavior, refusal and repeated-application checks before copying anything. The [Pi 1.10.0 maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) identifies the reviewed package versions and candidate identities.
 
 Because Pi installs a mismatched exact pin automatically at startup, change a package pin in `agent/settings.json` only together with installing its verified repaired candidate. Otherwise the next fresh start installs the stock package.
 
