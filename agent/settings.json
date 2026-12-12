@@ -1,6 +1,9 @@
 {
   "lastChangelogVersion": "1.6.0",
   "tuiMode": "regular",
+  "terminal": {
+    "hyperlinks": false
+  },
   "packages": [
     "npm:pi-blackhole@0.5.19",
     "npm:pi-btw@0.8.1",
