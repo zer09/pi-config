@@ -38,13 +38,14 @@ const jiti = createJiti(import.meta.url, { alias, fsCache: false, moduleCache: t
 const { Runtime } = await jiti.import(join(root, "src/om/runtime.ts"));
 const { loadUnifiedConfig } = await jiti.import(join(root, "src/core/unified-config.ts"));
 const { autoCompactThreshold } = await jiti.import(join(root, "src/om/model-budget.ts"));
+const { makeModelResolver, stageThinkingLevel } = await jiti.import(join(root, "src/om/consolidation.ts"));
 const workers = {};
 for (const stage of ["observer", "reflector", "dropper"]) {
   const module = await jiti.import(join(root, `src/om/agents/${stage}/agent.ts`));
   workers[stage] = module[`run${stage[0].toUpperCase()}${stage.slice(1)}`];
 }
 const sourceConfigPath = new URL("./pi-blackhole-config.json", import.meta.url);
-assert.equal(hash(sourceConfigPath), "06e5afebfd1bdd0e66a3e85dbb5bd24576b688da9da8eba35b85e550cc9d11f8");
+assert.equal(hash(sourceConfigPath), "de809e405c2bd32c24e0b15c43d2d7b046aaf7a818ce2fd741974e61d7370f00");
 const sourceConfig = json(sourceConfigPath);
 const configDir = join(process.env.PI_CODING_AGENT_DIR, "pi-blackhole");
 assert.ok(!existsSync(join(configDir, "pi-blackhole-config.json")), "use a fresh disposable agent directory");
@@ -89,7 +90,7 @@ function response(stage, turn) {
   return new Response(`data: ${JSON.stringify(chunk)}\n\ndata: ${JSON.stringify(end)}\n\ndata: [DONE]\n\n`, { headers: { "content-type": "text/event-stream" } });
 }
 
-test("configured selection, fixed budgets, quiet settings and percentage precedence remain unchanged", () => {
+test("worker configuration loads without changing budgets, quiet settings or percentage precedence", () => {
   for (const key of ["observerModel", "observerFallbackModels", "reflectorModel", "reflectorFallbackModels", "dropperModel", "dropperFallbackModels"]) {
     const withoutComments = (value) => Array.isArray(value) ? value.map(withoutComments) : Object.fromEntries(Object.entries(value).filter(([key]) => key !== "_comment"));
     assert.deepEqual(config[key], withoutComments(sourceConfig[key]), key);
@@ -112,6 +113,44 @@ test("configured selection, fixed budgets, quiet settings and percentage precede
 });
 
 for (const stage of ["observer", "reflector", "dropper"]) {
+  test(`${stage}: retry the same model on Codex before Google and the session model`, async () => {
+    const modelRuntime = await pi.ModelRuntime.create({ credentials: new ai.InMemoryCredentialStore(), modelsPath: null, allowModelNetwork: false, refreshOnCreate: false });
+    const registry = new pi.ModelRegistry(modelRuntime);
+    const modelRegistry = {
+      find: (provider, id) => registry.find(provider, id),
+      getApiKeyAndHeaders: async ({ provider }) => ({ ok: true, apiKey: `fixture-${provider}` }),
+    };
+    const blackhole = new Runtime();
+    blackhole.ensureConfig(process.cwd());
+    const model = { provider: "fixture", id: "session" };
+    const resolve = makeModelResolver(blackhole, { modelRegistry, model, hasUI: false }, blackhole.captureGeneration());
+    const id = stage === "dropper" ? "gpt-6-luna" : "gpt-6.1-terra";
+    const thinking = stage === "dropper" ? "max" : "high";
+    for (const [provider, expectedId, level] of [
+      ["openai", id, thinking],
+      ["openai-codex", id, thinking],
+      ["google", "gemini-3.5-flash-lite", stage === "reflector" ? "medium" : "low"],
+    ]) {
+      const resolved = await resolve(stage);
+      assert.equal(resolved.source, "candidate");
+      assert.equal(resolved.model.provider, provider);
+      assert.equal(resolved.model.id, expectedId);
+      assert.equal(resolved.apiKey, `fixture-${provider}`);
+      assert.equal(stageThinkingLevel(blackhole, stage, resolved.candidateConfig), level);
+      assert.equal(resolved.model.thinkingLevelMap[level], level);
+      if (provider === "google") {
+        // Skip Google for this stage without writing its one-hour cooldown to disk.
+        blackhole.skipFailedForCycle(resolved.candidateConfig);
+      } else {
+        assert.equal(resolved.candidateConfig.contextWindow, resolved.model.contextWindow);
+        blackhole.recordRetryableError(resolved.candidateConfig, new Error("429 rate limit"), stage);
+      }
+    }
+    const last = await resolve(stage);
+    assert.equal(last.source, "session");
+    assert.deepEqual(last.model, model);
+  });
+
   for (const [source, outcome] of ["candidate", "session"].flatMap(source => ["success", "cancel", "refusal", "stream-refusal"].map(outcome => [source, outcome]))) {
     test(`${stage}: ${source} auth survives attribution and final dispatch (${outcome})`, { timeout: 10_000 }, async () => {
       const controller = new AbortController();
