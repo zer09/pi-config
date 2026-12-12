@@ -10,7 +10,10 @@ The Bun 1.4.5 installation runs Pi's bundled CLI with Node 26.15.0 (minimum 22.1
 | --- | --- | --- | --- |
 | Blackhole 0.5.20 | Ported all three guards and transformations. Stock failed 3 percentage, 8 projection and 6 nullable type cases. Candidate passed 50 tests, strict production and 6 type cases. | Stock `bf85d55e` loads dist. Prepared `6bd0e41b` loads source. | `181b714` |
 | BTW 0.9.1 | Ported signal propagation. Stock remained pending. Seven tests and strict checks passed, including in-memory restore. Bundled skill remains upstream. | Stock `3d13b389` loads `extensions/btw.ts`. Prepared `ec6d7faf27f913e78fc2d5f6912ec43c5421e1dbfcdacdfcf22afca65b99efc9`. | `db54b00` |
-| Harness 0.19.2 | Retained snapshot repair. Stock reproduced all three races. Guards 7/7, mocked suites 52/52 including origin parameters and zero actions on rejection. Both trees lack base/page tsconfigs and report the same strict `network.ts` and `tabs.ts` diagnostics on direct entry checks. | Installed `f6922a55`, `src/index.ts`, no cache change. | This change |
+| Harness 0.19.2 | Retained snapshot repair. Stock reproduced all three races. Guards 7/7, mocked suites 52/52 including origin parameters and zero actions on rejection. Both trees lack base/page tsconfigs and report the same strict `network.ts` and `tabs.ts` diagnostics on direct entry checks. | Installed `f6922a55`, `src/index.ts`, no cache change. | `15f1617` |
+| Claude Bridge 0.13.3 | Stock. Ten lifecycle and contract tests passed with 21 fake handles closed. Temporary 0.12 fixture adaptation used the current inline transcript continuation, user-only summary sources and full prompt. | Installed `src/index.ts`, SDK/Linux 0.3.321, cc-session-io 0.4.1. | No change |
+| Provider-only child entry | All 17 wrapper tests passed, including project refusal, rollback and tool isolation. | No registration or routing change. | No change |
+| Delegated runtime | Explicit directory already reaches the CLI. Rebound projection and monitor tests; checked effective new, branch and fork paths. All 1,651 tests passed serially; 59 strict roots clean. One initial privacy failure did not recur with longer sandbox process IDs. | Test-only. Local exclusion remains. | This change |
 
 ## Pending package cutover
 
