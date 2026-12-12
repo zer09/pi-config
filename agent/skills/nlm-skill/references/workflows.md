@@ -115,10 +115,10 @@ nlm research start "agentic AI and autonomous systems trends 2026" --notebook-id
 # Capture: TASK_ID=<task_id>
 
 # Step 4: Monitor progress (polls until complete or timeout)
-nlm research status research --max-wait 900
+nlm research status research --task-id <task-id> --max-wait 900
 
 # Step 5: View discovered sources
-nlm research status research --full
+nlm research status research --task-id <task-id> --full
 
 # Step 6: Import all discovered sources
 nlm research import research <task-id>
@@ -135,8 +135,7 @@ nlm studio status research
 # Step 9: Get podcast URL from studio status output
 ```
 
-For automation, `nlm research start ... --auto-import` combines polling and
-importing, using a 15-minute wait and 30-second polling cadence.
+Only use `--auto-import` when import is also requested. It polls every 30 seconds for up to 15 minutes. If the import is unconfirmed or blocked, check existing sources before considering a retry. Do not run the manual import after a confirmed automatic import.
 
 ---
 
@@ -428,18 +427,13 @@ NOTEBOOK_ID="abc123..."
 QUERY="latest AI news $(date +%Y-%m-%d)"
 
 # Check authentication. Run nlm login only for setup or confirmed stale credentials.
-nlm login --check
+nlm login --check || exit 1
 
-# Research and import automatically. Use --json and a JSON parser when IDs or
-# fields must be captured; do not grep human-formatted output.
-nlm research start "$QUERY" --notebook-id $NOTEBOOK_ID --mode fast --auto-import
-
-# Generate brief audio summary
-nlm audio create $NOTEBOOK_ID --format brief --length short --confirm
-
-# Check status
-nlm studio status $NOTEBOOK_ID
+# An unconfirmed import can still have changed the notebook. Stop on failure.
+nlm research start "$QUERY" --notebook-id "$NOTEBOOK_ID" --mode fast --auto-import || exit 1
 ```
+
+Verify the expected sources before any separately authorized audio generation. Research does not grant permission to generate audio.
 
 ---
 

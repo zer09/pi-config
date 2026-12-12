@@ -1,6 +1,6 @@
 # Gemini Notebook (formerly Google NotebookLM) CLI - Command Reference
 
-Runtime command guidance for `nlm 0.16.5`. Use installed command help for options not listed here.
+Runtime command guidance for `nlm 0.19.2`. Use installed command help for options not listed here.
 
 Apply the [root authorization rules](../SKILL.md#safety-and-authorization) before executing examples. Reads do not authorize writes. Setup, auth recovery, exports, uploads, and configuration each retain their own scope; delete always needs explicit target confirmation. Batch and pipeline generation must not bypass Studio confirmation.
 
@@ -403,9 +403,11 @@ nlm research start <query> [OPTIONS]
 | `--auto-import` | Poll every 30 seconds for up to 900 seconds, then import completed results (alias: `--wait-and-import`) |
 | `--profile` | Use specific profile |
 
+Use `--auto-import` only with explicit authorization to import. Exit 1 can mean the import was not confirmed, not that nothing changed. Stop and compare the notebook's sources with the intended task before any retry. Do not repeat a confirmed import.
+
 ### nlm research status
 
-Check research task progress.
+Check research task progress. Completion does not prove import. Status alone does not authorize import, retry or generation.
 
 ```bash
 nlm research status <notebook-id> [OPTIONS]
@@ -415,6 +417,7 @@ nlm research status <notebook-id> [OPTIONS]
 |--------|-------------|
 | `--task-id` | Check specific task (auto-detected if omitted) |
 | `--max-wait` | Max seconds to wait (default: 300, 0=single check) |
+| `--poll-interval` | Seconds between checks (default: 30, minimum: 1) |
 | `--full` | Show full details |
 | `--profile` | Use specific profile |
 
@@ -1106,7 +1109,7 @@ Run `nlm <family> <command> --help` for selector and profile options.
 
 ## Setup, Skill, and Diagnostics
 
-The distribution remains `notebooklm-mcp-cli` at 0.16.5, with executables `nlm` and `notebooklm-mcp`. New MCP connections use `gemini-notebook-mcp`. An old connection name is not a package rename or permission to replace a working configuration.
+The distribution remains `notebooklm-mcp-cli` at 0.19.2, with executables `nlm` and `notebooklm-mcp`. New MCP connections use `gemini-notebook-mcp`. An old connection name is not a package rename or permission to replace a working configuration.
 
 ```bash
 nlm setup                      # Interactive wizard for a human in a terminal
