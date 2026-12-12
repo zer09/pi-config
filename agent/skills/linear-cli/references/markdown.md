@@ -1,11 +1,11 @@
 # markdown
 
-> Linear-flavored Markdown: mentions and collapsible sections
+> Linear-flavored Markdown: mentions, issue references and collapsible sections
 
 ## Usage
 
 ```
-Linear-flavored Markdown: mentions and collapsible sections
+Linear-flavored Markdown: mentions, issue references and collapsible sections
 
 These rules apply to comment bodies, issue descriptions, document content,
 project overviews, and status update bodies.
@@ -18,6 +18,19 @@ plain text and notifies nobody. Put the bare URL in the body:
 
 https://linear.app/acme/profiles/someuser can you take a look?
 
+REFERENCING ISSUES
+
+In comments and other Markdown bodies, reference another issue by its full URL,
+not a bare ID such as `ENG-123` or `@ENG-123`. Get the URL from the CLI instead
+of constructing it:
+
+linear issue url ENG-123
+
+Paste the returned URL verbatim into the body, without Markdown link syntax
+or backticks. For example:
+
+Blocked by https://linear.app/acme/issue/ENG-123/fix-the-login until that fix lands.
+
 RESOLVING PEOPLE
 
 Look the person up in the relevant team first. The team can usually be
@@ -29,10 +42,6 @@ Paste the selected member's `url` field verbatim. If the intended person is
 not a member of that team, stop and confirm before searching the whole
 workspace with `linear user list --json`; mentioning someone outside the team
 is likely accidental.
-
-To mention an issue, use its URL the same way:
-
-linear issue url ENG-123
 
 COLLAPSIBLE SECTIONS
 
@@ -58,4 +67,18 @@ Global options:
 
       --no-input
           Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```

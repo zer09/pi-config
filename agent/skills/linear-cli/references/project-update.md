@@ -15,11 +15,29 @@ Commands:
   help    Print this message or the help of the given subcommand(s)
 
 Options:
-  -h, --help  Print help
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ## Subcommands
@@ -65,9 +83,24 @@ Global options:
       --no-input
           Never prompt; fail instead when a required value is missing
 
-Linear Markdown: a plain Linear URL creates a mention; `@name`, `@[Name](id)`,
-and `[Name](url)` do not. Get a person's URL from the `url` field of
-`linear team members <TEAM> --json`, or an issue's from `linear issue url <ID>`.
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
+
+Linear Markdown: use plain Linear URLs for mentions and issue references, not
+bare issue IDs, `@name`, `@[Name](id)` or `[Name](url)`. Get a person's URL from
+the `url` field of `linear team members <TEAM> --json`, or an issue's from
+`linear issue url <ID>`.
 Run `linear markdown` for collapsible sections and the full reference.
 ```
 
@@ -81,15 +114,39 @@ List a project's status updates
 Usage: linear project-update list [OPTIONS] <PROJECT>
 
 Arguments:
-  <PROJECT>  Project ID, slug, or name
+  <PROJECT>
+          Project ID, slug, or name
 
 Options:
-  -j, --json           Print JSON
-      --limit <LIMIT>  Maximum number of updates to show, newest first (a number or `all`) [default:
-                       10]
-  -h, --help           Print help
+  -j, --json
+          Print JSON
+
+      --limit <LIMIT>
+          Maximum number of updates to show, newest first (a number or `all`)
+
+          [default: 10]
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```

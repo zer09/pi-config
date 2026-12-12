@@ -23,11 +23,29 @@ Commands:
   help            Print this message or the help of the given subcommand(s)
 
 Options:
-  -h, --help  Print help
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ## Subcommands
@@ -42,16 +60,39 @@ Add a project to an initiative
 Usage: linear initiative add-project [OPTIONS] <INITIATIVE> <PROJECT>
 
 Arguments:
-  <INITIATIVE>  Initiative ID, slug, or name
-  <PROJECT>     Project ID, slug, or name
+  <INITIATIVE>
+          Initiative ID, slug, or name
+
+  <PROJECT>
+          Project ID, slug, or name
 
 Options:
-      --sort-order <NUMBER>  Position among the initiative's projects
-  -h, --help                 Print help
+      --sort-order <NUMBER>
+          Position among the initiative's projects
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### archive
@@ -64,18 +105,45 @@ Archive an initiative
 Usage: linear initiative archive [OPTIONS] [INITIATIVE]
 
 Arguments:
-  [INITIATIVE]  Initiative ID, slug, or name
+  [INITIATIVE]
+          Initiative ID, slug, or name
 
 Options:
-  -y, --yes               Do not ask for confirmation
-      --bulk [<IDS>...]   Act on several at once instead of one
-      --bulk-file <FILE>  Read the IDs from a file, one per line
-      --bulk-stdin        Read the IDs from stdin, one per line
-  -h, --help              Print help
+  -y, --yes
+          Do not ask for confirmation
+
+      --bulk [<IDS>...]
+          Act on several at once instead of one
+
+      --bulk-file <FILE>
+          Read the IDs from a file, one per line
+
+      --bulk-stdin
+          Read the IDs from stdin, one per line
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### comment
@@ -93,11 +161,29 @@ Commands:
   help  Print this message or the help of the given subcommand(s)
 
 Options:
-  -h, --help  Print help
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 #### comment subcommands
@@ -138,9 +224,24 @@ Global options:
       --no-input
           Never prompt; fail instead when a required value is missing
 
-Linear Markdown: a plain Linear URL creates a mention; `@name`, `@[Name](id)`,
-and `[Name](url)` do not. Get a person's URL from the `url` field of
-`linear team members <TEAM> --json`, or an issue's from `linear issue url <ID>`.
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
+
+Linear Markdown: use plain Linear URLs for mentions and issue references, not
+bare issue IDs, `@name`, `@[Name](id)` or `[Name](url)`. Get a person's URL from
+the `url` field of `linear team members <TEAM> --json`, or an issue's from
+`linear issue url <ID>`.
 Run `linear markdown` for collapsible sections and the full reference.
 ```
 
@@ -152,17 +253,44 @@ List an initiative's comments
 Usage: linear initiative comment list [OPTIONS] <INITIATIVE>
 
 Arguments:
-  <INITIATIVE>  Initiative ID, slug, or name
+  <INITIATIVE>
+          Initiative ID, slug, or name
 
 Options:
-      --limit <LIMIT>  Maximum number of comments to show (a number or `all`) [default: all]
-  -j, --json           Print JSON
-      --no-pager       Do not page long output
-  -h, --help           Print help
+      --limit <LIMIT>
+          Maximum number of comments to show (a number or `all`)
+
+          [default: all]
+
+  -j, --json
+          Print JSON
+
+      --no-pager
+          Do not page long output
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### create
@@ -175,21 +303,58 @@ Create an initiative
 Usage: linear initiative create [OPTIONS]
 
 Options:
-  -n, --name <NAME>                Initiative name
-  -d, --description <DESCRIPTION>  Initiative description
-  -s, --status <STATUS>            Initiative status [default: planned] [possible values: planned,
-                                   active, completed]
-  -o, --owner <USER>               Owner: a username, email, name, or @me
-      --target-date <DATE>         Target date (YYYY-MM-DD)
-  -c, --color <COLOR>              Color, like #5E6AD2
-      --icon <ICON>                Icon name
-  -i, --interactive                Also prompt for the optional fields
-  -y, --yes                        Do not ask for confirmation
-  -h, --help                       Print help
+  -n, --name <NAME>
+          Initiative name
+
+  -d, --description <DESCRIPTION>
+          Initiative description
+
+  -s, --status <STATUS>
+          Initiative status [default: planned]
+
+          [possible values: planned, active, completed]
+
+  -o, --owner <USER>
+          Owner: a username, email, name, or @me
+
+      --target-date <DATE>
+          Target date (YYYY-MM-DD)
+
+  -c, --color <COLOR>
+          Color, like #5E6AD2
+
+      --icon <ICON>
+          Icon name
+
+  -i, --interactive
+          Also prompt for the optional fields
+
+  -y, --yes
+          Do not ask for confirmation
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### delete
@@ -202,18 +367,45 @@ Delete an initiative permanently
 Usage: linear initiative delete [OPTIONS] [INITIATIVE]
 
 Arguments:
-  [INITIATIVE]  Initiative ID, slug, or name
+  [INITIATIVE]
+          Initiative ID, slug, or name
 
 Options:
-  -y, --yes               Do not ask for confirmation
-      --bulk [<IDS>...]   Act on several at once instead of one
-      --bulk-file <FILE>  Read the IDs from a file, one per line
-      --bulk-stdin        Read the IDs from stdin, one per line
-  -h, --help              Print help
+  -y, --yes
+          Do not ask for confirmation
+
+      --bulk [<IDS>...]
+          Act on several at once instead of one
+
+      --bulk-file <FILE>
+          Read the IDs from a file, one per line
+
+      --bulk-stdin
+          Read the IDs from stdin, one per line
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### list
@@ -226,20 +418,57 @@ List initiatives
 Usage: linear initiative list [OPTIONS]
 
 Options:
-  -s, --status <STATUS>  Show only initiatives with this status [default: active] [possible values:
-                         planned, active, completed]
-      --all-statuses     Show initiatives of every status
-  -o, --owner <USER>     Show only initiatives owned by this user: a username, email, name, or @me
-  -w, --web              Open the initiatives page in the browser
-  -a, --app              Open the initiatives page in the Linear app
-      --limit <LIMIT>    Maximum number of initiatives to show (a number or `all`) [default: all]
-  -j, --json             Print JSON
-      --archived         Include archived initiatives
-  -h, --help             Print help
+  -s, --status <STATUS>
+          Show only initiatives with this status [default: active]
+
+          [possible values: planned, active, completed]
+
+      --all-statuses
+          Show initiatives of every status
+
+  -o, --owner <USER>
+          Show only initiatives owned by this user: a username, email, name, or @me
+
+  -w, --web
+          Open the initiatives page in the browser
+
+  -a, --app
+          Open the initiatives page in the Linear app
+
+      --limit <LIMIT>
+          Maximum number of initiatives to show (a number or `all`)
+
+          [default: all]
+
+  -j, --json
+          Print JSON
+
+      --archived
+          Include archived initiatives
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### remove-project
@@ -252,16 +481,39 @@ Remove a project from an initiative
 Usage: linear initiative remove-project [OPTIONS] <INITIATIVE> <PROJECT>
 
 Arguments:
-  <INITIATIVE>  Initiative ID, slug, or name
-  <PROJECT>     Project ID, slug, or name
+  <INITIATIVE>
+          Initiative ID, slug, or name
+
+  <PROJECT>
+          Project ID, slug, or name
 
 Options:
-  -y, --yes   Do not ask for confirmation
-  -h, --help  Print help
+  -y, --yes
+          Do not ask for confirmation
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### unarchive
@@ -274,15 +526,36 @@ Restore an archived initiative
 Usage: linear initiative unarchive [OPTIONS] <INITIATIVE>
 
 Arguments:
-  <INITIATIVE>  Initiative ID, slug, or name
+  <INITIATIVE>
+          Initiative ID, slug, or name
 
 Options:
-  -y, --yes   Do not ask for confirmation
-  -h, --help  Print help
+  -y, --yes
+          Do not ask for confirmation
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### update
@@ -295,23 +568,62 @@ Update an initiative
 Usage: linear initiative update [OPTIONS] <INITIATIVE>
 
 Arguments:
-  <INITIATIVE>  Initiative ID, slug, or name
+  <INITIATIVE>
+          Initiative ID, slug, or name
 
 Options:
-  -n, --name <NAME>                New name
-  -d, --description <DESCRIPTION>  New description
-      --status <STATUS>            New status [possible values: planned, active, completed]
-      --owner <USER>               New owner: a username, email, name, or @me
-      --target-date <DATE>         New target date (YYYY-MM-DD)
-      --color <COLOR>              New color, like #5E6AD2
-      --icon <ICON>                New icon name
-  -i, --interactive                Prompt for the fields to change
-  -y, --yes                        Do not ask for confirmation
-  -h, --help                       Print help
+  -n, --name <NAME>
+          New name
+
+  -d, --description <DESCRIPTION>
+          New description
+
+      --status <STATUS>
+          New status
+
+          [possible values: planned, active, completed]
+
+      --owner <USER>
+          New owner: a username, email, name, or @me
+
+      --target-date <DATE>
+          New target date (YYYY-MM-DD)
+
+      --color <COLOR>
+          New color, like #5E6AD2
+
+      --icon <ICON>
+          New icon name
+
+  -i, --interactive
+          Prompt for the fields to change
+
+  -y, --yes
+          Do not ask for confirmation
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### view
@@ -324,16 +636,43 @@ Show an initiative
 Usage: linear initiative view [OPTIONS] <INITIATIVE>
 
 Arguments:
-  <INITIATIVE>  Initiative ID, slug, or name
+  <INITIATIVE>
+          Initiative ID, slug, or name
 
 Options:
-  -w, --web       Open the initiative in the browser
-  -a, --app       Open the initiative in the Linear app
-  -j, --json      Print JSON
-      --no-pager  Do not page long output
-  -h, --help      Print help
+  -w, --web
+          Open the initiative in the browser
+
+  -a, --app
+          Open the initiative in the Linear app
+
+  -j, --json
+          Print JSON
+
+      --no-pager
+          Do not page long output
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```

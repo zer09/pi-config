@@ -10,7 +10,15 @@ Classification remains **make it slim**. Keep the root and template as a compact
 
 The description and `agents/openai.yaml` remain unchanged. Linear resource requests belong here; GitHub operations belong to `gh-cli`. An update request authorizes neither hosted mutations nor unrelated package upgrades. The installed-skill inventory decision is unchanged.
 
-## Current 3.1.0 alignment, prepared but not deployed
+## Current 4.1.0 alignment
+
+The Bun installation contains `@schpet/linear-cli@4.1.0` but lacks `node_modules/.bin_real/linear` inside that package. Do not probe the live wrapper: `binary-install.js` installs a missing binary even for help. This check did not deploy the CLI. Live use remains blocked until the owner restores the executable.
+
+Used authenticated `gh` to retrieve [v4.1.0](https://github.com/schpet/linear-cli/releases/tag/v4.1.0) (`da42f569a842b7cba29198d544dfc5349f6e48df`). Verified the release SHA-256 values for `source.tar.gz` (`78898330a59d635d2e564a5069950e91847f59c1ef40d26c3fa6e1762b27f24f`) and `linear-x86_64-unknown-linux-gnu.tar.xz` (`adef06a1bd7735f964561ac74a3a53f2478d82af7302c45e47f871821a347d9a`). The Rust parser handles help before application startup. Used only that native fixture and cached Deno 2.9.4 in the offline sandbox described below.
+
+The upstream skill is a stub for `linear skill show`. Keep the local router and organization guide. Regenerated 18 families (121 usage blocks) and the command index. Verified the removed list command and missing view argument both exit 2, multi-issue JSON, OAuth revocation, explicit repository operations and gh passthrough. Deno check and format, 12 Bun tests and local structural checks passed. No login, hooks, skill setup, live request or installer ran.
+
+## Historical 3.1.0 alignment, prepared but not deployed
 
 The installed and captured latest package is already `@schpet/linear-cli@3.1.0`. This increment updates the skill, not the global installation. Bun remains the deployment owner: `~/.bun/bin/linear` points to the Bun global package's `run-linear.js`, which launches `node_modules/.bin_real/linear`. No global package command, installer, auth/config/keyring operation, or workspace action ran.
 
@@ -49,7 +57,7 @@ Release source and native archives were downloaded through authenticated `gh` in
 
 Schema, query, stdin, body-file, JSON, and exit behavior were checked against released implementation and existing upstream mock-test source, not by invoking command actions. No Rust build, new test suite, CLI wrapper project, live API proof, or model inference is part of this increment.
 
-### Current isolation and checks
+### 3.1.0 isolation and checks
 
 Use a cleared environment and Bubblewrap `--unshare-all --die-with-parent`. Hide the actual home and expose only system runtimes, read-only source/native inputs, and explicit private generated outputs/caches/temp/logs. Leave `HOME`, XDG, auth, keyring, completion, and proxy variables unset; set `LINEAR_IGNORE_ENV_FILE=1` and `NO_COLOR=1`. A private guard accepts only a sole `--version` or command words ending in `--help`. Never invoke schema/API, auth, config, resource actions, or browser/download workflows to test maintenance.
 
@@ -119,7 +127,7 @@ Before installation, compare the npm wrapper and installer sources. For this upg
 
 ## Historical 2.6.0 offline help boundary
 
-The current 3.1.0 boundary is described above. Do not assume that `--help` or `--version` avoids startup reads. At the pinned commit, `src/config.ts` eagerly loads environment/configuration files, and `src/credentials.ts` eagerly loads credentials and can populate a keyring cache before argument parsing.
+The 4.1.0 boundary is described above. Do not assume that `--help` or `--version` avoids startup reads. At the pinned commit, `src/config.ts` eagerly loads environment/configuration files, and `src/credentials.ts` eagerly loads credentials and can populate a keyring cache before argument parsing.
 
 Before each invocation route, inspect the wrapper, startup imports, and generator. For maintenance, allow only `--version`, `--help`, and source-only/mock checks. Never execute command actions, including auth token output, login/logout, config, schema/API calls, or workspace reads and writes. Do not access existing Linear credential/configuration files.
 

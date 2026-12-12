@@ -9,15 +9,16 @@ Use the local `linear` command for Linear reads and carefully gated writes. Line
 
 ## Core rules
 
-- Prefer the installed `linear` command. Establish its version through the workflow below when it is not already known; if the command is missing, suggest `npx @schpet/linear-cli` instead of installing unless the user asks.
+- Prefer the installed `linear` command. If the npm launcher lacks its native `node_modules/.bin_real/linear` beside `run-linear.js`, even `--version` downloads it. Stop and report the missing executable rather than installing or switching tools.
 - Run read commands with direct `bash` so the complete Linear response enters agent context. Do not intentionally summarize, filter, or bound the issue response before it enters agent context. If the native tool hard-truncates an unusually large response, retrieve the explicit missing sections with the Linear CLI rather than Context Mode.
 - Never use `ctx_batch_execute`, `ctx_execute_file`, or `ctx_search` for Linear output or recovery.
 - Before any mutation, verify the target identifier, team/project/workspace, command, flags, and body file. If the user did not request that exact mutation, provide a command draft instead of running it.
+- Do not log in, refresh credentials or log out without explicit authorization. OAuth logout revokes the token remotely unless `--local-only` is used. Do not install upstream skills or hooks over local policy.
 - Never print tokens. `linear auth token` writes a secret to stdout; do not run it in a way that enters the transcript, logs, shell history, or committed files.
 
 ## Syntax and identifier discovery
 
-Bundled command references match Linear CLI 3.1.0. Resolve command syntax in this order:
+Bundled command references match Linear CLI 4.1.0. Resolve command syntax in this order:
 
 1. Open the smallest bundled family reference, such as [issue](references/issue.md), and use its documented signature and flags.
 2. Construct the command from that reference.
@@ -46,18 +47,19 @@ Open the smallest command-family reference directly. Use [commands](references/c
 
 - [api](references/api.md) - Send a raw GraphQL request to the Linear API
 - [auth](references/auth.md) - Log in to workspaces and manage their credentials
-- [config](references/config.md) - Write a .linear.toml for the current repository
+- [config](references/config.md) - Generate project config, check it or inspect template preferences
 - [cycle](references/cycle.md) - View team cycles
 - [document](references/document.md) - Manage documents
 - [initiative](references/initiative.md) - Manage initiatives
 - [initiative-update](references/initiative-update.md) - Post and list initiative status updates
 - [issue](references/issue.md) - Manage issues
 - [label](references/label.md) - Manage issue labels
-- [markdown](references/markdown.md) - Linear-flavored Markdown: mentions and collapsible sections
+- [markdown](references/markdown.md) - Linear-flavored Markdown: mentions, issue references and collapsible sections
 - [milestone](references/milestone.md) - Manage project milestones
 - [project](references/project.md) - Manage projects
 - [project-update](references/project-update.md) - Post and list project status updates
 - [schema](references/schema.md) - Print the Linear GraphQL schema
+- [skill](references/skill.md) - Teach coding agents to use linear
 - [team](references/team.md) - Manage teams
 - [template](references/template.md) - Browse issue, project and document templates
 - [user](references/user.md) - List workspace members
@@ -82,11 +84,11 @@ Known gotchas:
 
 - `document create` requires exactly one attachment target. See [document](references/document.md) for target flags, including cycle/team scoping.
 - Use `--add-label` or `--remove-label` to change selected labels without replacing the full set. Repeated `--label` flags replace the full label set.
-- `issue list` defaults to priority sorting; override with `--sort manual` or configure `issue_sort` / `LINEAR_ISSUE_SORT`.
-- `issue list` is the canonical name (`issue mine` remains an alias) and shows your issues by default. Use `--assignee`, `--all-assignees`, or `--unassigned` to change that filter, or `issue query` for broader searches.
-- `issue list` needs `--team <key>` unless team inference is verified.
-- `--no-pager` works on issue list/query, long views, and comment lists, but not `project list`. Check the family reference before using it.
-- `--limit` accepts a positive number or `all`, not `0`. List JSON is an array of entities; view JSON is one object.
+- `issue list` was removed. Use `issue mine` for your issues (default state: unstarted, default sort: priority) or `issue query` for filtering and search. Verify the team and assignee scope. `--no-pager` works on both, not on `project list`.
+- Supply explicit issue IDs. Only use `@git` or `@jj` when repository inference is intended. `issue view --json` returns an object for one resolved issue and an array for several. `--limit` accepts a positive number or `all`, not `0`.
+- `issue start` changes status only. `issue git start` and `issue jj start` also change the local repository. `issue create --start` assigns and starts the new issue without creating a branch. Require authorization for each effect, including restoring deleted issues with `issue unarchive`.
+- `issue gh pull-request` invokes `gh pr create`. Load `gh-cli` and require exact approval. Pass gh flags after `--`; without an explicit `--head`, gh may offer to push or fork. Do not authorize either implicitly.
+- Exit 2 indicates incorrect usage, 3 not found, 4 authentication failure and 5 unavailable. Check the error and current state before retrying a write.
 - For an image that should render inline, use `linear issue comment add <ISSUE-ID> --attach <image-path>`; `linear issue attach` creates a sidebar link attachment.
 
 ## GraphQL fallback

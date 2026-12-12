@@ -20,11 +20,29 @@ Commands:
   help       Print this message or the help of the given subcommand(s)
 
 Options:
-  -h, --help  Print help
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ## Subcommands
@@ -51,6 +69,20 @@ Global options:
 
       --no-input
           Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### create
@@ -63,17 +95,47 @@ Create a team
 Usage: linear team create [OPTIONS]
 
 Options:
-  -n, --name <NAME>                Team name
-  -d, --description <DESCRIPTION>  Team description
-  -k, --key <KEY>                  Team key, like ENG; derived from the name when omitted
-      --private                    Make the team private
-  -i, --interactive                Also prompt for the optional fields
-  -y, --yes                        Do not ask for confirmation
-  -h, --help                       Print help
+  -n, --name <NAME>
+          Team name
+
+  -d, --description <DESCRIPTION>
+          Team description
+
+  -k, --key <KEY>
+          Team key, like ENG; derived from the name when omitted
+
+      --private
+          Make the team private
+
+  -i, --interactive
+          Also prompt for the optional fields
+
+  -y, --yes
+          Do not ask for confirmation
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### delete
@@ -86,16 +148,39 @@ Delete a team
 Usage: linear team delete [OPTIONS] <TEAM>
 
 Arguments:
-  <TEAM>  Team key, name, or ID
+  <TEAM>
+          Team key, name, or ID
 
 Options:
-      --move-issues <TEAM>  Move the team's issues to this team (key, name, or ID) first
-  -y, --yes                 Do not ask for confirmation
-  -h, --help                Print help
+      --move-issues <TEAM>
+          Move the team's issues to this team (key, name, or ID) first
+
+  -y, --yes
+          Do not ask for confirmation
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### id
@@ -108,11 +193,29 @@ Print the configured team key
 Usage: linear team id [OPTIONS]
 
 Options:
-  -h, --help  Print help
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### list
@@ -125,15 +228,43 @@ List teams
 Usage: linear team list [OPTIONS]
 
 Options:
-  -w, --web            Open the teams page in the browser
-  -a, --app            Open the teams page in the Linear app
-      --limit <LIMIT>  Maximum number of teams to show (a number or `all`) [default: all]
-  -j, --json           Print JSON
-  -h, --help           Print help
+  -w, --web
+          Open the teams page in the browser
+
+  -a, --app
+          Open the teams page in the Linear app
+
+      --limit <LIMIT>
+          Maximum number of teams to show (a number or `all`)
+
+          [default: all]
+
+  -j, --json
+          Print JSON
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### members
@@ -146,17 +277,44 @@ List a team's members
 Usage: linear team members [OPTIONS] [TEAM]
 
 Arguments:
-  [TEAM]  Team key, name, or ID; defaults to the configured team
+  [TEAM]
+          Team key, name, or ID; defaults to the configured team
 
 Options:
-  -a, --all            Include deactivated members
-      --limit <LIMIT>  Maximum number of members to show (a number or `all`) [default: all]
-  -j, --json           Print JSON; a member's `url` mentions them when pasted into Markdown
-  -h, --help           Print help
+  -a, --all
+          Include deactivated members
+
+      --limit <LIMIT>
+          Maximum number of members to show (a number or `all`)
+
+          [default: all]
+
+  -j, --json
+          Print JSON; a member's `url` mentions them when pasted into Markdown
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### states
@@ -169,14 +327,39 @@ List a team's workflow states
 Usage: linear team states [OPTIONS] [TEAM]
 
 Arguments:
-  [TEAM]  Team key, name, or ID; defaults to the configured team
+  [TEAM]
+          Team key, name, or ID; defaults to the configured team
 
 Options:
-      --limit <LIMIT>  Maximum number of states to show (a number or `all`) [default: all]
-  -j, --json           Print JSON
-  -h, --help           Print help
+      --limit <LIMIT>
+          Maximum number of states to show (a number or `all`)
+
+          [default: all]
+
+  -j, --json
+          Print JSON
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```

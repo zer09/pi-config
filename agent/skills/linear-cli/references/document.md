@@ -19,11 +19,29 @@ Commands:
   help     Print this message or the help of the given subcommand(s)
 
 Options:
-  -h, --help  Print help
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ## Subcommands
@@ -43,11 +61,29 @@ Commands:
   help  Print this message or the help of the given subcommand(s)
 
 Options:
-  -h, --help  Print help
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 #### comment subcommands
@@ -88,9 +124,24 @@ Global options:
       --no-input
           Never prompt; fail instead when a required value is missing
 
-Linear Markdown: a plain Linear URL creates a mention; `@name`, `@[Name](id)`,
-and `[Name](url)` do not. Get a person's URL from the `url` field of
-`linear team members <TEAM> --json`, or an issue's from `linear issue url <ID>`.
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
+
+Linear Markdown: use plain Linear URLs for mentions and issue references, not
+bare issue IDs, `@name`, `@[Name](id)` or `[Name](url)`. Get a person's URL from
+the `url` field of `linear team members <TEAM> --json`, or an issue's from
+`linear issue url <ID>`.
 Run `linear markdown` for collapsible sections and the full reference.
 ```
 
@@ -102,17 +153,44 @@ List a document's comments
 Usage: linear document comment list [OPTIONS] <DOCUMENT>
 
 Arguments:
-  <DOCUMENT>  Document ID or slug
+  <DOCUMENT>
+          Document ID or slug
 
 Options:
-      --limit <LIMIT>  Maximum number of comments to show (a number or `all`) [default: all]
-  -j, --json           Print JSON
-      --no-pager       Do not page long output
-  -h, --help           Print help
+      --limit <LIMIT>
+          Maximum number of comments to show (a number or `all`)
+
+          [default: all]
+
+  -j, --json
+          Print JSON
+
+      --no-pager
+          Do not page long output
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### create
@@ -138,7 +216,7 @@ Options:
           Attach the document to a project (ID, slug, or name)
 
       --issue <ISSUE>
-          Attach the document to an issue (like ENG-123)
+          Attach the document to an issue: an ID like ENG-123, a URL, a UUID, @git or @jj
 
       --initiative <INITIATIVE>
           Attach the document to an initiative (ID, slug, or name)
@@ -172,9 +250,24 @@ Global options:
       --no-input
           Never prompt; fail instead when a required value is missing
 
-Linear Markdown: a plain Linear URL creates a mention; `@name`, `@[Name](id)`,
-and `[Name](url)` do not. Get a person's URL from the `url` field of
-`linear team members <TEAM> --json`, or an issue's from `linear issue url <ID>`.
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
+
+Linear Markdown: use plain Linear URLs for mentions and issue references, not
+bare issue IDs, `@name`, `@[Name](id)` or `[Name](url)`. Get a person's URL from
+the `url` field of `linear team members <TEAM> --json`, or an issue's from
+`linear issue url <ID>`.
 Run `linear markdown` for collapsible sections and the full reference.
 ```
 
@@ -188,18 +281,45 @@ Delete a document (moves it to the trash)
 Usage: linear document delete [OPTIONS] [DOCUMENT]
 
 Arguments:
-  [DOCUMENT]  Document ID or slug
+  [DOCUMENT]
+          Document ID or slug
 
 Options:
-  -y, --yes               Do not ask for confirmation
-      --bulk [<IDS>...]   Act on several at once instead of one
-      --bulk-file <FILE>  Read the IDs from a file, one per line
-      --bulk-stdin        Read the IDs from stdin, one per line
-  -h, --help              Print help
+  -y, --yes
+          Do not ask for confirmation
+
+      --bulk [<IDS>...]
+          Act on several at once instead of one
+
+      --bulk-file <FILE>
+          Read the IDs from a file, one per line
+
+      --bulk-stdin
+          Read the IDs from stdin, one per line
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### list
@@ -212,22 +332,56 @@ List documents
 Usage: linear document list [OPTIONS]
 
 Options:
-      --project <PROJECT>        Show this project's documents (ID, slug, or name)
-      --issue <ISSUE>            Show this issue's documents (like ENG-123)
-      --initiative <INITIATIVE>  Show this initiative's documents (ID, slug, or name)
-      --team <TEAM>              Show this team's documents (key, name, or ID); with --cycle, the
-                                 cycle's team
-      --cycle <CYCLE>            Show this cycle's documents: a name, number, `active`, `next`,
-                                 `previous`, or an offset like +1 or -1
-      --release <RELEASE>        Show this release's documents (ID, name, or version)
-  -j, --json                     Print JSON
-      --limit <LIMIT>            Maximum number of documents to show (a number or `all`) [default:
-                                 50]
-  -h, --help                     Print help
+      --project <PROJECT>
+          Show this project's documents (ID, slug, or name)
+
+      --issue <ISSUE>
+          Show this issue's documents: an ID like ENG-123, a URL, a UUID, @git or @jj
+
+      --initiative <INITIATIVE>
+          Show this initiative's documents (ID, slug, or name)
+
+      --team <TEAM>
+          Show this team's documents (key, name, or ID); with --cycle, the cycle's team
+
+      --cycle <CYCLE>
+          Show this cycle's documents: a name, number, `active`, `next`, `previous`, or an offset
+          like +1 or -1
+
+      --release <RELEASE>
+          Show this release's documents (ID, name, or version)
+
+  -j, --json
+          Print JSON
+
+      --limit <LIMIT>
+          Maximum number of documents to show (a number or `all`)
+
+          [default: 50]
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```
 
 ### update
@@ -260,7 +414,7 @@ Options:
           Move the document to a project (ID, slug, or name)
 
       --issue <ISSUE>
-          Move the document to an issue (like ENG-123)
+          Move the document to an issue: an ID like ENG-123, a URL, a UUID, @git or @jj
 
       --initiative <INITIATIVE>
           Move the document to an initiative (ID, slug, or name)
@@ -294,9 +448,24 @@ Global options:
       --no-input
           Never prompt; fail instead when a required value is missing
 
-Linear Markdown: a plain Linear URL creates a mention; `@name`, `@[Name](id)`,
-and `[Name](url)` do not. Get a person's URL from the `url` field of
-`linear team members <TEAM> --json`, or an issue's from `linear issue url <ID>`.
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
+
+Linear Markdown: use plain Linear URLs for mentions and issue references, not
+bare issue IDs, `@name`, `@[Name](id)` or `[Name](url)`. Get a person's URL from
+the `url` field of `linear team members <TEAM> --json`, or an issue's from
+`linear issue url <ID>`.
 Run `linear markdown` for collapsible sections and the full reference.
 ```
 
@@ -310,17 +479,46 @@ Show a document
 Usage: linear document view [OPTIONS] <DOCUMENT>
 
 Arguments:
-  <DOCUMENT>  Document ID or slug
+  <DOCUMENT>
+          Document ID or slug
 
 Options:
-      --raw          Print the Markdown source instead of rendering it
-  -w, --web          Open the document in the browser
-  -j, --json         Print JSON
-      --no-pager     Do not page long output
-      --no-download  Keep remote image and file URLs instead of downloading them
-  -h, --help         Print help
+      --raw
+          Print the Markdown source instead of rendering it
+
+  -w, --web
+          Open the document in the browser
+
+  -j, --json
+          Print JSON
+
+      --no-pager
+          Do not page long output
+
+      --no-download
+          Keep remote image and file URLs instead of downloading them (and so draw no images inline)
+
+  -h, --help
+          Print help (see a summary with '-h')
 
 Global options:
-      --workspace <SLUG>  Workspace to use, by the name its credential is stored under
-      --no-input          Never prompt; fail instead when a required value is missing
+      --workspace <SLUG>
+          Workspace to use, by the name its credential is stored under
+
+      --no-input
+          Never prompt; fail instead when a required value is missing
+
+      --config-file <FILE>
+          Template-only TOML overlay (repeatable; files apply in order before all --config values)
+
+      --config <KEY=TOML-VALUE>
+          Template preference KEY=TOML-VALUE (repeatable; values apply in order after all files)
+
+          Example: --config 'templates.skill_issue_comment="Ask before posting."'
+
+      --experimental-templates
+          Enable experimental template features for this invocation
+
+          Set `templates = true` under [experimental] in your Linear config to enable them
+          persistently.
 ```

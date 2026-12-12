@@ -225,7 +225,7 @@ describe("local runtime safety and discovery contract", () => {
     expect(skill.indexOf("Open the smallest bundled family reference"))
       .toBeLessThan(skill.indexOf("Consult live"))
     expect(read("references/issue.md")).toMatch(
-      /Usage:\s+linear issue update \[OPTIONS\] \[ISSUE\]/,
+      /Usage:\s+linear issue update \[OPTIONS\] <ISSUE>/,
     )
     expect(read("references/issue.md")).toContain("--title")
   })
@@ -247,8 +247,8 @@ describe("local runtime safety and discovery contract", () => {
     ) expect(skill).toContain(rule)
   })
 
-  test("3.1.0 discovery retains Markdown/body files and reflects the rewritten command grammar", () => {
-    expect(skill).toContain("Bundled command references match Linear CLI 3.1.0")
+  test("4.1.0 discovery retains Markdown/body files and reflects the rewritten command grammar", () => {
+    expect(skill).toContain("Bundled command references match Linear CLI 4.1.0")
     expect(read("references/commands.md")).toContain(
       "[template](./template.md)",
     )
@@ -256,7 +256,19 @@ describe("local runtime safety and discovery contract", () => {
     expect(read("references/issue.md")).toContain("--clear-delegate")
     expect(read("references/issue.md")).toContain("##### resolve")
     expect(read("references/issue.md")).toContain("##### unresolve")
-    expect(skill).toContain("`issue list` is the canonical name")
+    expect(skill).toContain("`issue list` was removed")
+    expect(skill).toContain("`issue start` changes status only")
+    expect(skill).toContain("OAuth logout revokes the token remotely")
+    const issue = read("references/issue.md")
+    expect(issue).not.toContain("Usage: linear issue list ")
+    expect(issue).toContain("Usage: linear issue mine [OPTIONS]")
+    expect(issue).toContain(
+      "Usage: linear issue gh pull-request [OPTIONS] <ISSUE>... [-- <GH_ARGS>...]",
+    )
+    expect(issue).toContain("Usage: linear issue view [OPTIONS] <ISSUE>...")
+    expect(issue).toContain(
+      "an object for one issue, an array for multiple issues",
+    )
     expect(skill).toContain(
       "`--limit` accepts a positive number or `all`, not `0`",
     )
@@ -294,9 +306,9 @@ describe("local runtime safety and discovery contract", () => {
     ) {
       expect(read("references/document.md")).toContain(flag)
     }
-    for (const flag of ["--template", "--no-template"]) {
-      expect(read("references/issue.md")).toContain(flag)
-    }
+    expect(issue).toContain("--template <TEMPLATE>")
+    expect(issue).not.toContain("--no-template")
+    expect(issue).toContain("-F, --body-file <FILE>")
   })
 
   test("guard blocks require exact authorization and an unchanged bounded retry", () => {
