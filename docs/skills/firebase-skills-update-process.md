@@ -39,6 +39,8 @@ The nvm Node 26.15.0 npm-global `firebase-tools` package matches the integrity-v
 - Basics: refreshed engine and grouped help references. Version and six help forms passed seven tests with `--expected-version 15.39.0`. No new documentation discovery workflow.
 - Auth: four isolated contract tests passed. Upstream links do not change local app sign-in or privileged-write guidance.
 
+- Firestore: 15.39.0 filters resources before calling `createDatabase`, which still reads entry zero of `options.config.data.firestore`. Retain single-database isolation and separate permission for service enablement. Tested the installed selector against two fake databases, both global resource selectors, a named selector and an invalid resource. All 18 Auth and Firestore contracts passed on both 15.39.0 and 15.37.0. Ruff passed.
+
 ## Pi 1.6.0 Firebase CLI 15.37.0 check
 
 The npm-global `firebase-tools` under nvm Node `v26.13.1` was already upgraded outside maintenance to `15.37.0`, the latest stable release ([v15.37.0](https://github.com/firebase/firebase-tools/releases/tag/v15.37.0), gitHead `51eb7a727f58794160a76edbffa78cec9ddd7607`; GitHub reports the annotated tag signature unverified). A private candidate under the maintenance run's `cli/firebase` matches registry SHA-512 `sha512-px7Du9nXLHxANs0RzqB5EPnVGNChJju9bTAEJewWniGKtJoFTMYgRIEH30FfA1llYK5LwgYCko3bcl0bIq4BvQ==`; its lock records registry integrity for all 627 packages. A global-layout copy built offline from that verified cache is byte-identical to the installed tree, including nested dependencies. No install command is needed. Node 26 satisfies the root engine; `superstatic@10.0.0` still declares `20 || 22 || 24`, so the Hosting emulator/runtime limit remains.

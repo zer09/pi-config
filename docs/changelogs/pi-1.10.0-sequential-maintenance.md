@@ -55,8 +55,9 @@ Retain existing classifications, metadata and local gates. No CLI updates. Struc
 | session-handoff | Agent Toolkit `3027f20f` unchanged. Created and listed a synthetic handoff. Validator flagged the incomplete scaffold. | No change |
 | skill-creator | OpenAI pin unchanged and Anthropic subtree unchanged at `c82f95bc`. All 14 offline tests passed. | No change |
 | impeccable | Explicit policy exclusion. Structural check only. | Excluded |
-| firebase-basics | npm 15.39.0. Refreshed grouped help and engine facts. Six help forms, version, seven tests and Ruff passed. | This unit |
+| firebase-basics | npm 15.39.0. Refreshed grouped help and engine facts. Six help forms, version, seven tests and Ruff passed. | `786fb41` |
 | firebase-auth-basics | App authentication and privileged-write boundaries unchanged. Four tests passed. | No change |
+| firebase-firestore | Corrected 15.39.0 filter order. Creation still reads the original first entry. Synthetic selector checks and 18 contracts on each of 15.37.0 and 15.39.0 passed. | This unit |
 
 ## Pending package cutover
 

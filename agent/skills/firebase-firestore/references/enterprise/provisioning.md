@@ -19,7 +19,7 @@ For requested local setup, edit only the needed configuration fields instead of 
 
 Only with explicit authorization for the exact creation action and target project/database, establish its ID, Enterprise edition, native access mode, location, and realtime setting. Run `firebase firestore:locations --project <project-id>` if location options are needed. Suggest colocation where relevant, but leave the provisioning decision explicit.
 
-CLI 15.32.0 defaults realtime updates to enabled when Enterprise Firestore data access is enabled. Set `<authorized-realtime-setting>` to exactly `ENABLED` or `DISABLED`, as explicitly authorized for that target. If the realtime choice or exact creation authorization is missing, stop before creation.
+CLI 15.39.0 defaults realtime updates to enabled when Enterprise Firestore data access is enabled. Set `<authorized-realtime-setting>` to exactly `ENABLED` or `DISABLED`, as explicitly authorized for that target. If the realtime choice or exact creation authorization is missing, stop before creation.
 
 A database ID is required and must not be `(default)`. For that authorized target:
 
@@ -87,7 +87,7 @@ start:
 
 Deploy only with explicit authorization for the exact rule/index action and target project/database. Confirm the existing database, Enterprise edition, native access mode, and selected resources. If the target is missing, stop; create it through the preceding creation gate only if separately authorized with the exact project, database ID, edition, access mode, and location. Do not use deployment to create it implicitly. Service enablement also needs separate exact authorization. Local validation does not require deployment.
 
-Use a reviewed config containing only the authorized database and resource files, with an explicit `database` value. Set `<single-database-config>` to that file; preserve the original multi-database config. In CLI 15.32.0 through 15.37.0, `firestore:rules` and `firestore:indexes` can select every configured database, and preparation can create the first config entry before database filtering. A `--only` selector alone is not sufficient isolation. CLI 15.37.0 `--dry-run` skips that creation but still ensures the Firestore API is enabled first, so it is not a non-mutating preflight.
+Use a reviewed config containing only the authorized database and resource files, with an explicit `database` value. Set `<single-database-config>` to that file; preserve the original multi-database config. `firestore:rules` and `firestore:indexes` can select every configured database. CLI 15.32.0 through 15.37.0 could create a database before database filtering. CLI 15.39.0 filters resources first, but creation still reads the first entry of the original config even when a different database is selected. A `--only` selector alone is not sufficient isolation. In 15.37.0 and 15.39.0, `--dry-run` skips that creation but still ensures the Firestore API is enabled first, so it is not a non-mutating preflight.
 
 ```bash
 # Rules and indexes, only if both are authorized

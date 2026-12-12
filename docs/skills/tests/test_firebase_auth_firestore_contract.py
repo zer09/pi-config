@@ -499,9 +499,21 @@ class FirestoreSafetyContract(unittest.TestCase):
             for edition in ("standard", "enterprise"):
                 text = (self.skill / f"references/{edition}/provisioning.md").read_text()
                 self.assertIn("still ensures the Firestore API is enabled first", text)
-        for selector in ("rules", "indexes"):
-            self.assertIn(f'if (onlyDatabases.has("{selector}"))', config)
-        self.assertIn("allDatabases = true", config)
+        if EXPECTED_VERSION == "15.39.0":
+            # Filtering now precedes creation, but creation still reads the original first entry.
+            self.assertLess(prepare.index("fsConfig.getFirestoreConfig(context.projectId, options)"),
+                            prepare.index("await createDatabase(context, options)"))
+            self.assertIn('value === "rules" || value === "indexes"', config)
+            self.assertRegex(config, r"if \(isFirestoreResource\(name\)\) \{[^}]+\}\s+"
+                                     r"selection\.allDatabases = true;\s+addResources\(undefined, \[name\]\)")
+            self.assertIn("addResources(name, [resource])", config)
+            for edition in ("standard", "enterprise"):
+                text = (self.skill / f"references/{edition}/provisioning.md").read_text()
+                self.assertIn("creation still reads the first entry of the original config", text)
+        else:
+            for selector in ("rules", "indexes"):
+                self.assertIn(f'if (onlyDatabases.has("{selector}"))', config)
+            self.assertIn("allDatabases = true", config)
         self.assertIn("realtimeUpdatesMode = types.RealtimeUpdatesMode.ENABLED", create)
         enterprise = (self.skill / "references/enterprise/provisioning.md").read_text()
         self.assertIn('"dataAccessMode": "FIRESTORE_NATIVE"', enterprise)
@@ -521,7 +533,7 @@ class FirestoreSafetyContract(unittest.TestCase):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package-dir", type=Path, required=True)
-    parser.add_argument("--expected-version", choices=("15.32.0", "15.36.0", "15.37.0"), default="15.32.0")
+    parser.add_argument("--expected-version", choices=("15.32.0", "15.36.0", "15.37.0", "15.39.0"), default="15.32.0")
     args, remaining = parser.parse_known_args()
     EXPECTED_VERSION = args.expected_version
     PACKAGE = args.package_dir.resolve(strict=True)
