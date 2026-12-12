@@ -3,7 +3,7 @@
 ## Source and ownership
 
 - Runtime destination: `agent/skills/playwright-cli/` only. Do not install another copy under `.agents/skills/` or `~/.agents/skills/`.
-- Upstream input: the skill bundled with global `@playwright/cli@0.1.25`, maintained in [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli).
+- Upstream input: the skill bundled with global `@playwright/cli@0.1.26`, maintained in [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli).
 - Bundled source path: `$(npm root -g)/@playwright/cli/skills/playwright-cli/`.
 - Supporting sources: the same package's `package.json`, `README.md`, exact registry metadata, verified archives, installed help, and exact dependency source. The earlier [0.1.22 release notes](https://github.com/microsoft/playwright-cli/releases/tag/v0.1.22) remain historical input, not evidence for 0.1.24.
 - Classification: `make it slim`, unchanged. The 0.1.24 upstream root has 493 lines; its root plus ten references total 2,249 lines. The local root remains an unchanged 42-line router.
@@ -20,6 +20,12 @@ node -p 'require(process.argv[1]).version' "$package_dir/package.json"
 ```
 
 Confirm that the source package and executable belong to the intended installation. Inspect startup before executing help/version, using the isolation described below. `@playwright/cli` and the project's Playwright test runner have separate versions. CLI 0.1.25 pins Playwright and Playwright Core to `1.66.0-alpha-2026-11-18`. That alpha is part of the stable CLI distribution, not permission to substitute another dependency or download a browser. Do not assume project support for `--debug=cli`, installed matching browser binaries, or a matching container image.
+
+## Pi 1.10.0 check: installed 0.1.26
+
+The npm-global [0.1.26 release](https://github.com/microsoft/playwright-cli/releases/tag/v0.1.26) and both `playwright` and `playwright-core` at `1.66.0-alpha-2026-12-10` match integrity-verified npm archives. Compared the bundled skill and references with 0.1.25. Do not adopt profile discovery or new recording and routing options. Revisioned snapshots still survive raw filtering, now by stable key rather than title. Updated both failing assertions (version and raw sections) and checked inline and file paths.
+
+With update checks disabled and no network, the version, root help and 39 matching command pages passed, including all shell examples. Eight contract tests, Ruff and local structural checks passed. No browser or session started.
 
 ## Pi 1.6.0 check: installed 0.1.25
 

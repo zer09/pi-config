@@ -18,7 +18,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 SKILL = REPO / "agent/skills/playwright-cli"
 PACKAGE = None
-VERSION = "1.66.0-alpha-2026-11-18"
+VERSION = "1.66.0-alpha-2026-12-10"
 
 
 def shell_commands(block):
@@ -94,7 +94,7 @@ class PlaywrightSkillContract(unittest.TestCase):
     def test_exact_package_and_dependency_versions(self):
         package = json.loads((PACKAGE / "package.json").read_text())
         self.assertEqual(package["name"], "@playwright/cli")
-        self.assertEqual(package["version"], "0.1.25")
+        self.assertEqual(package["version"], "0.1.26")
         self.assertEqual(package["dependencies"], {"playwright": VERSION, "playwright-core": VERSION})
         for name in ("playwright", "playwright-core"):
             dependency = json.loads((PACKAGE / "node_modules" / name / "package.json").read_text())
@@ -162,8 +162,13 @@ class PlaywrightSkillContract(unittest.TestCase):
         sections = re.search(r"const rawSections = \[(.*?)\];", source)
         self.assertIsNotNone(sections)
         self.assertEqual(re.findall(r'"([^"]+)"', sections.group(1)),
-                         ["Error", "Result", "WebMCP tools", "Snapshot"])
-        self.assertIn("allSections.filter((section) => rawSections.includes(section.title))", source)
+                         ["error", "result", "webmcpTools", "snapshot"])
+        self.assertIn("section.key ?? section.title.toLowerCase()", source)
+        self.assertIn("allSections.filter((section) => rawSections.includes(sectionKey(section)))", source)
+        # Revision numbers change the title, but both inline and linked snapshots keep the same key.
+        self.assertIn('addSection(title, [ariaSnapshot], "yaml", "snapshot")', source)
+        self.assertIn('addSection(title, [resolvedFile.printableLink], void 0, "snapshot")', source)
+        self.assertIn('"json", "webmcpTools")', source)
         self.assertIn("keeps results, errors, WebMCP tools, and snapshots", self.docs["sessions-and-snapshots.md"])
 
     def test_help_and_version_exit_before_session_loading(self):

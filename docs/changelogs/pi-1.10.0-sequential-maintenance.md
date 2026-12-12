@@ -35,7 +35,8 @@ Retain existing classifications, metadata and local gates. No CLI updates. Struc
 | pp-klaviyo | Go 2026.11.7, module `d86680f` matches release. Help and both preflight tests passed with synthetic profiles. | No change |
 | pp-posthog | Go 2026.10.1 `986b1df`. Corrected installer advice, implicit first-project selection and stale flag fields. Help and extracted Go selector passed offline. | `761996f` |
 | notion | Bun ntn 0.23.38: matched all ten files, compared eleven help pages. Version only. | `f0dbdb5` |
-| nlm-skill | uv 0.19.2: 147 files, 224 help schemas, 14 tests. Stop on unconfirmed import and reconcile sources. | This unit |
+| nlm-skill | uv 0.19.2: 147 files, 224 help schemas, 14 tests. Stop on unconfirmed import and reconcile sources. | `c7addbd` |
+| playwright-cli | npm 0.1.26: stable raw snapshot keys, inline and file paths. Version, root and 39 help pages, 8 tests and Ruff passed. | This unit |
 
 ## Pending package cutover
 

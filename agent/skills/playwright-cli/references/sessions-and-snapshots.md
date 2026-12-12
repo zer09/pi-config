@@ -53,7 +53,7 @@ playwright-cli -s=task-name eval "el => el.getAttribute('data-testid')" e5
 
 Use screenshots for visual verification, not routine control discovery. Use `snapshot --filename=after.yaml` or `screenshot --filename=after.png` only when the task needs that artifact and its contents are safe to save. For many search matches, `find "Search" --filename=matches.md` saves the results instead of returning them; apply the same artifact safety rule and task-specific session flag.
 
-`--raw` omits page status and generated code but keeps results, errors, WebMCP tools, and snapshots (or snapshot file links). Do not use it when collecting generated TypeScript. `--json` returns structured replies; an inline snapshot can be structured data, while a saved snapshot is a file reference. Neither flag makes sensitive output safe to save or share.
+`--raw` omits page status, generated code and separate change summaries but keeps results, errors, WebMCP tools, and snapshots (or snapshot file links). A snapshot heading can include a revision number. Use the returned snapshot rather than matching a fixed heading. Do not use it when collecting generated TypeScript. `--json` returns structured replies; an inline snapshot can be structured data, while a saved snapshot is a file reference. Neither flag makes sensitive output safe to save or share.
 
 ## Saved state
 
