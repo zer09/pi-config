@@ -21,7 +21,7 @@ assert.equal(fs.existsSync("/home/gc/.pi"), false);
 for (const root of [process.env.HOME, process.env.PI_CODING_AGENT_DIR, process.env.CLAUDE_CONFIG_DIR]) assert.ok(root.startsWith(out + "/"));
 assert.equal(JSON.parse(fs.readFileSync(join(target, "package.json"))).version, "0.19.2");
 for (const scope of ["@earendil-works", "@mariozechner"]) for (const name of ["pi-coding-agent", "pi-ai", "pi-agent-core", "pi-tui"]) {
-  assert.equal(JSON.parse(fs.readFileSync(join(modules, scope, name, "package.json"))).version, "1.6.0");
+  assert.equal(JSON.parse(fs.readFileSync(join(modules, scope, name, "package.json"))).version, "1.10.0");
 }
 export const packageIdentity = process.env.PI_TEST_HARNESS_IDENTITY ?? "stock";
 assert.ok(["stock", "repaired"].includes(packageIdentity));

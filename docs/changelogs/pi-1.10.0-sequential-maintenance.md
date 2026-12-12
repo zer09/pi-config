@@ -9,7 +9,8 @@ The Bun 1.4.5 installation runs Pi's bundled CLI with Node 26.15.0 (minimum 22.1
 | Unit | Result and checks | Activation | Commit |
 | --- | --- | --- | --- |
 | Blackhole 0.5.20 | Ported all three guards and transformations. Stock failed 3 percentage, 8 projection and 6 nullable type cases. Candidate passed 50 tests, strict production and 6 type cases. | Stock `bf85d55e` loads dist. Prepared `6bd0e41b` loads source. | `181b714` |
-| BTW 0.9.1 | Ported signal propagation. Stock remained pending. Seven tests and strict checks passed, including in-memory restore. Bundled skill remains upstream. | Stock `3d13b389` loads `extensions/btw.ts`. Prepared `ec6d7faf27f913e78fc2d5f6912ec43c5421e1dbfcdacdfcf22afca65b99efc9`. | This change |
+| BTW 0.9.1 | Ported signal propagation. Stock remained pending. Seven tests and strict checks passed, including in-memory restore. Bundled skill remains upstream. | Stock `3d13b389` loads `extensions/btw.ts`. Prepared `ec6d7faf27f913e78fc2d5f6912ec43c5421e1dbfcdacdfcf22afca65b99efc9`. | `db54b00` |
+| Harness 0.19.2 | Retained snapshot repair. Stock reproduced all three races. Guards 7/7, mocked suites 52/52 including origin parameters and zero actions on rejection. Both trees lack base/page tsconfigs and report the same strict `network.ts` and `tabs.ts` diagnostics on direct entry checks. | Installed `f6922a55`, `src/index.ts`, no cache change. | This change |
 
 ## Pending package cutover
 

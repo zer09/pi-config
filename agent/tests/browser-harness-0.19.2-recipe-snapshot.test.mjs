@@ -59,22 +59,37 @@ function recorder(fail = false) {
   }, { get(object, key) { assert.ok(Object.hasOwn(object, key), `Unexpected client property ${String(key)}`); return object[key]; } });
   return { client, calls, navigations };
 }
-async function invoke(route, cwd, client, confirm) {
+async function invoke(route, cwd, client, confirm, params = {}) {
   const ctx = context(cwd, confirm), messages = [];
   ctx.ui.notify = text => messages.push(text);
   if (route === "handler") {
-    const result = await runRecipeTool.handler({ name, params: {} }, { client, extensionCtx: ctx });
+    const result = await runRecipeTool.handler({ name, params }, { client, extensionCtx: ctx });
     return { success: result.success, text: result.success ? result.data.text : result.error.message };
   }
   if (route === "tool") {
-    try { const result = await execute(runRecipeTool, client, { name, params: {} }, ctx); return { success: true, text: result.content[0].text }; }
+    try { const result = await execute(runRecipeTool, client, { name, params }, ctx); return { success: true, text: result.content[0].text }; }
     catch (error) { return { success: false, text: error.message }; }
   }
   let command;
   registerRecipeCommand({ registerCommand(n, c) { assert.equal(n, "browser-recipe"); command = c; }, sendMessage() { throw Error("Unexpected output"); }, sendUserMessage() { messages.push("failure handoff"); } }, client);
-  await command.handler(name, { ...ctx, isIdle: () => true });
+  const args = [name, ...Object.entries(params).map(([key, value]) => `${key}=${value}`)];
+  await command.handler(args.join(" "), { ...ctx, isIdle: () => true });
   return { success: messages.some(text => text.includes(" done:")), text: messages.join("\n") };
 }
+for (const route of ["handler", "tool", "command"]) test(`${route} binds origin parameters to the approved recipe`, async () => {
+  const cwd = fixture("snapshot-params"), client = recorder();
+  const value = recipe("{{origin}}/report");
+  value.params = { origin: { type: "string", example: "https://fixture.invalid" } };
+  const stored = (await saveRecipe(recipeRoots(cwd).project, value)).data;
+  const params = { origin: "https://fixture.invalid" };
+  const approval = context(cwd, async (_title, body) => { assert.ok(body.includes(params.origin)); return true; });
+  assert.equal((await approveProjectRecipe(approval, stored, params)).success, true);
+  assert.equal((await invoke(route, cwd, client.client, undefined, { origin: "https://other.invalid" })).success, false);
+  assert.deepEqual(client.calls, []);
+  assert.equal((await invoke(route, cwd, client.client, undefined, params)).success, true);
+  assert.deepEqual(client.navigations, [`${params.origin}/report`]);
+});
+
 async function setup() {
   const cwd = fixture("snapshot-recipe"), stored = (await saveRecipe(recipeRoots(cwd).project, recipe())).data;
   const a = fs.readFileSync(stored.path), b = Buffer.from(stringifyRecipe(recipe(unapprovedURL)));
