@@ -4,7 +4,6 @@
       "name": "Command Code",
       "baseUrl": "https://api.commandcode.ai/provider/v1",
       "api": "openai-completions",
-      "apiKey": "$COMMAND_CODE_API_KEY",
       "compat": {
         "supportsStore": false,
         "supportsDeveloperRole": false,
