@@ -9,7 +9,8 @@ Use Firebase Hosting Classic for static sites, SPAs, and simple microservices. F
 
 ## Hosted service safety
 
-- Local config edits, builds, emulator use, and read-only inspection are allowed.
+- Local config edits, builds, emulator use, and read-only inspection are allowed within the requested task. Use the installed or project-pinned CLI, not an auto-downloading runner.
+- `hosting:sites:list` can silently enable `firebasehosting.googleapis.com`. Verify it is enabled on the target project using independent read-only evidence or obtain explicit authorization for enablement first. Do not use the command to probe service state.
 - Deploys, site creation, target changes, channel creation, rewrites to live services, custom domain changes, and rollback actions require exact user instruction.
 - Confirm the Firebase project, hosting site, deploy target, channel, and public/build directory before any hosted mutation.
 - Never print or commit credentials, tokens, service account JSON, or secret env values.
@@ -25,11 +26,9 @@ Use Firebase Hosting Classic for static sites, SPAs, and simple microservices. F
 ```bash
 firebase --help
 firebase hosting:sites:list --help
-firebase hosting:sites:list --project <project-id>
-firebase emulators:start --only hosting
 ```
 
-4. Validate local builds and Hosting emulator behavior before drafting deploy commands.
+4. Validate local builds and use `firebase emulators:start --only hosting` only for requested local testing. A site listing is not required.
 5. For deploys, prefer a checklist or command draft first unless the user already asked for the exact deploy target.
 
 ## Configuration reminders

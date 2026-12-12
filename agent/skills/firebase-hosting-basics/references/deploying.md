@@ -1,39 +1,29 @@
 # Deploying to Firebase Hosting
 
+Use the installed or project-pinned CLI. Every preview, deployment and live promotion requires an explicit request for that action and destination. Verify the project, site, configured target and build output first. These examples assume a verified target mapping. Stop if the mapping is missing or ambiguous. Do not create a mapping or enable a service without separate authorization.
+
 ## Standard Deployment
-To deploy your Hosting content and configuration to your live site:
+
+Scope the deployment to the authorized target. Bare `--only hosting` can deploy multiple sites.
 
 ```bash
-npx -y firebase-tools@latest deploy --only hosting
+firebase deploy --project <project-id> --only hosting:<target>
 ```
-
-This deploys to your default sites (`PROJECT_ID.web.app` and `PROJECT_ID.firebaseapp.com`).
 
 ## Preview Channels
-Preview channels allow you to test changes on a temporary URL before going live.
 
-### Deploy to a Preview Channel
-```bash
-npx -y firebase-tools@latest hosting:channel:deploy CHANNEL_ID
-```
-Replace `CHANNEL_ID` with a name (e.g., `feature-beta`).
-This returns a preview URL like `PROJECT_ID--CHANNEL_ID-RANDOM_HASH.web.app`.
+A preview publishes content to a temporary URL. It is not local validation. Keep Firebase Auth domains unchanged unless the user specifically requests a domain change. Use the target name without the `hosting:` prefix for this command.
 
-### Expiration
-Channels expire after 7 days by default. To set a different expiration:
 ```bash
-npx -y firebase-tools@latest hosting:channel:deploy CHANNEL_ID --expires 1d
+firebase hosting:channel:deploy <channel-id> --project <project-id> --only <target> --no-authorized-domains
 ```
+
+New channels expire after seven days by default. If requested, specify the lifetime with `--expires 1d` for one day.
 
 ## Cloning to Live
-You can promote a version from a preview channel to your live channel without rebuilding.
+
+A preview request does not authorize promotion. Verify both site IDs, the source channel and the destination project. This replaces the destination's live release without rebuilding.
 
 ```bash
-npx -y firebase-tools@latest hosting:clone SOURCE_SITE_ID:SOURCE_CHANNEL_ID TARGET_SITE_ID:live
-```
-
-**Example:**
-Clone the `feature-beta` channel on your default site to live:
-```bash
-npx -y firebase-tools@latest hosting:clone my-project:feature-beta my-project:live
+firebase hosting:clone <source-site-id>:<source-channel-id> <target-site-id>:live --project <target-project-id>
 ```
