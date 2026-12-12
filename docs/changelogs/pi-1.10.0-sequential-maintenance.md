@@ -33,7 +33,8 @@ Retain existing classifications, metadata and local gates. No CLI updates. Struc
 | crit | Same Go module. Plan input and explicit-only foreground boundary match. | No change |
 | linear-cli | Bun wrapper 4.1.0 lacks its native binary. Live use blocked. Exact release fixture: 18 families, 121 usage blocks, 12 tests, Deno checks. Updated issue grammar, JSON, GitHub and OAuth gates. | `1abfc6d` |
 | pp-klaviyo | Go 2026.11.7, module `d86680f` matches release. Help and both preflight tests passed with synthetic profiles. | No change |
-| pp-posthog | Go 2026.10.1 `986b1df`. Corrected installer advice, implicit first-project selection and stale flag fields. Help and extracted Go selector passed offline. | This unit |
+| pp-posthog | Go 2026.10.1 `986b1df`. Corrected installer advice, implicit first-project selection and stale flag fields. Help and extracted Go selector passed offline. | `761996f` |
+| notion | Bun ntn 0.23.38: matched all ten files, compared eleven help pages. Version only. | Small batch |
 
 ## Pending package cutover
 

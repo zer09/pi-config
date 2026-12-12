@@ -19,10 +19,10 @@ The narrower historical `notion-cli` skill remains retired; see `notion-cli-upda
 - CLI runtime path: `skills/notion-cli/SKILL.md`
 - Last CLI commit compared: `10e976aa591995fd60c75ef13beba1a8aa827fcc`. The runtime path is unchanged from the previously integrated `423af2bf546cd0354e5cc871017251945d9ad14f`; the repository advanced five commits.
 - Workflow repository: https://github.com/makenotion/claude-code-notion-plugin
-- Last workflow commit compared: `016c74ffc568920a385186fb9d2d9d2801e0be09`, against prior `9847f2aa1a15f25df35ed1fb7b4557dbb60cd651`.
+- Compared workflow commit `8d1057e90ecb0cc69e2ac48b1680093b3dbe7f6f` against `016c74ffc568920a385186fb9d2d9d2801e0be09`. Keep the local meeting guidance and read/write boundaries. Do not adopt new workflows or plugin panel actions.
 - Compared workflow paths: `skills/notion/{knowledge-capture,meeting-intelligence,research-documentation,spec-to-implementation}/SKILL.md`, their relevant changed `reference/` files, `commands/{create-database-row,create-page,create-task,database-query,find,search}.md`, and `commands/tasks/{build,explain-diff,plan,setup}.md`.
 - The parent captured exact repository commits and mapped snapshots through authenticated `gh`. S5 rechecked archive digests and every mapped Git blob locally; it made no new GitHub request.
-- Current runtime command source: isolated version and static help from the exact published `ntn 0.23.29` package, byte-matched against the already-installed Bun-global package. No global upgrade occurred in S5.
+- Current runtime command source: isolated version and static help from the exact published `ntn 0.23.38` package, byte-matched against the already-installed Bun-global package. No global upgrade occurred in S5.
 
 ## Historical 0.23.11 package provenance
 
@@ -60,6 +60,10 @@ Before running the CLI, inspect the launcher, installer, and packaged executable
 - `/usr/bin/node /opt/ntn/bin/ntn` as the launcher; `/opt/ntn` was the read-only package mount.
 
 Keep isolation mandatory when startup safety cannot be established. If isolation is unavailable, stop CLI execution and report the verification limit instead of using the user's environment.
+
+## Pi 1.10.0 recheck: ntn 0.23.38
+
+All ten installed Bun package files match the integrity-verified npm archive. Linux x64 SHA-256: `bb58422be024be1c3efabac01df4a4cf432ee1e46a9f48fbed6d14b7344b2170`. Compared version and eleven static help pages offline against 0.23.31. Only root `tokens` and workers `customblocks` entries were added. Neither changes local routing. `pages edit` still replaces content. No account or endpoint requests.
 
 ## Pi 1.6.0 recheck: ntn 0.23.31
 
