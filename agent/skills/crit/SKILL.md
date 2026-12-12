@@ -18,7 +18,7 @@ Reading feedback or starting a review does not authorize other mutations. Apply 
 | Resolution, including bulk JSON `resolve` | Explicit user request, even after fixing the issue. |
 | `crit pull` | Requested sync and exact PR/MR and local review target. |
 | `crit push` | Explicit hosted action, PR/MR target, and review event; a dry-run is not permission to post. |
-| `crit share` | Explicit publication of the exact files/included comments, destination, and visibility. |
+| `crit share` | Explicit publication of the exact files, included comments and any repository name sent, with the destination and visibility confirmed. |
 | `crit unpublish` | Explicit deletion of the exact shared review/files at the intended destination. |
 
 Do not expose credentials or persisted delete tokens. Use [crit-cli's action boundary and references](../crit-cli/SKILL.md#action-boundary) for these operations.
