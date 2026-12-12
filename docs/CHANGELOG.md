@@ -1,5 +1,9 @@
 # Changelog
 
+## Fastlane supports GPT-6.3 Astra
+
+With ChatGPT subscription authentication, `/fastlane` and `--fastlane` can now request Fast mode for `gpt-6.3-astra`. Fastlane stays off by default. Fast mode increases subscription usage.
+
 ## Crit 0.25.1 and PostHog Printing Press 2026.12.1 installed
 
 Updated both Go executables and verified their installed versions and help offline. Both Crit skills now require approval for repository names sent when sharing. The PostHog skill prevents scoped live reads from falling back to unfiltered cached lists. The new 250-row test passed. Both PostHog releases had the same 186 failing upstream storage tests. See the [CLI verification and rollback notes](changelogs/pi-1.10.0-sequential-maintenance.md#cli-follow-up-and-rollback).

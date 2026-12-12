@@ -27,4 +27,5 @@ export const SUPPORTED_OPENAI_CODEX_MODELS: ReadonlySet<string> = new Set([
 	"gpt-6.1-sol",
 	"gpt-6.2-astra",
 	"gpt-6.2-sol",
+	"gpt-6.3-astra",
 ]);

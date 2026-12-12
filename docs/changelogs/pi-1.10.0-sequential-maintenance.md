@@ -17,7 +17,7 @@ The Bun 1.4.5 installation runs Pi's bundled CLI with Node 26.15.0 (minimum 22.1
 | Codex aliases | Fake streams, normalized system/tool history, signatures, terminal events, auth and strict checks passed. Pi still keys WebSocket reuse by session and account. | No live socket or login. | No change |
 | Web search | All 444 mocked routing, safety, retry, output and privacy tests passed. | Three tools, no live search. | No change |
 | Footer | Renderer suite and strict check passed. Real SDK `appendUsage` plus one standalone record produced exactly twice one record's totals and no assistant hit rate. | No accounting or UI change. | No change |
-| Fastlane | Request and strict checks passed. Existing tiers remain untouched. | Default off; no catalog expansion. | No change |
+| Fastlane | Added `gpt-6.3-astra` after verifying Codex catalog blob `4a770ec9`. Fastlane, footer, strict types and offline Pi startup passed. All six mocked manual and startup requests across the canonical provider and two aliases sent `priority`. | Reload Pi to use it. Default off. Existing tiers stay untouched. | `feat(fastlane): support GPT-6.3 Astra` |
 | Theme and launcher | Wrapper 9/9, Bun extension 16/16, strict check and real wrapped version passed. Node cannot run `bun:test`; used Bun. | Regular TUI, write-free theme selection, hyperlinks off. | No change |
 | GitHub CI | Mocked subprocess tests 78/78 and strict check of 12 files passed. | No workflow queries. | No change |
 | Settings | Recorded only existing user-upgraded versions and the existing Blackhole changelog record. | No write to live settings. | `df3b360` |
