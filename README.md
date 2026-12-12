@@ -27,7 +27,7 @@ The tracked config root is `agent/`, which maps to the local Pi agent config dir
 
 ## Current settings snapshot
 
-**Pi 1.10.0 and the Blackhole repairs are installed. BTW activation is pending.** The user upgraded core and the package cache. Harness retains the recipe repair and Bridge is stock. See the [maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) for verified identities and cutover instructions. Pi can replace a mismatched exact pin with a **stock** package at startup. A matching version alone does not verify local repairs.
+**Pi 1.10.0 is installed with the Blackhole and BTW repairs.** The user upgraded core and the package cache. Harness retains the recipe repair and Bridge is stock. See the [maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) for verified identities and cutover instructions. Pi can replace a mismatched exact pin with a **stock** package at startup. A matching version alone does not verify local repairs.
 
 `agent/settings.json` is the main tracked settings file. The snapshot below describes the pinned selection; accounts remain unchanged.
 
@@ -217,7 +217,7 @@ Active patch notes currently cover:
 
 The installed `pi-blackhole@0.5.20` loads all three guarded repairs from `index.ts`. It keeps compaction, budget and quiet settings unchanged. Raw recall, history and prior summaries remain unchanged. Earlier public-provider and OM-auth repairs stay retired.
 
-The `pi-btw@0.9.1` candidate restores cancellation-aware runtime credential propagation. Its version-specific helper targets verified disposable TMPDIR source, never live `node_modules`. Optional SSH remains inactive.
+The installed `pi-btw@0.9.1` repair lets cancellation stop runtime credential synchronization. Its version-specific helper targets verified disposable TMPDIR source, never live `node_modules`. Optional SSH remains inactive.
 
 `pi-browser-harness@0.19.2` still needs the guarded recipe-snapshot repair; the helper is rebased to 0.19.2 and the repaired package is installed. Upstream supplies per-receiving-API registration, so the old registration repair is retired. No live browser was tested. For the separately confirmed Windows connection, see [Use Windows Chrome from Pi in WSL](docs/windows-chrome-from-wsl.md).
 
@@ -229,7 +229,7 @@ Package reinstalls can overwrite Blackhole, BTW and Harness repairs. Review thei
 
 From the repository root, run `node --test agent/tests/retired-*.test.mjs` for local discovery and an offline smoke test of the configured npm packages. The smoke test uses a disposable session to check reload, tree navigation and resume. It checks package identities and expected tools, not an exact tool count. It needs the installed packages, Node and Linux bubblewrap. Extension-owned suites stay with their extensions; the delegated loop discovers `tests/*.test.ts` through its `npm test` script.
 
-Use the five current patch helpers only on disposable, verified package extractions. On upgrade, test the required behavior against the **unmodified** package first. If upstream now provides it, retire the helper and keep the relevant behavior check. Otherwise port the helper, verify the repaired bytes and rerun its behavior, refusal and repeated-application checks before copying anything. The [Pi 1.10.0 maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) identifies the reviewed package versions and candidate identities.
+Use the five current patch helpers only on disposable, verified package extractions. On upgrade, test the required behavior against the **unmodified** package first. If upstream now provides it, retire the helper and keep the relevant behavior check. Otherwise port the helper, verify the repaired bytes and rerun its behavior, refusal and repeated-application checks before copying anything. The [Pi 1.10.0 maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) records the installed versions, verified package hashes and rollback steps.
 
 Because Pi installs a mismatched exact pin automatically at startup, change a package pin in `agent/settings.json` only together with installing its verified repaired candidate. Otherwise the next fresh start installs the stock package.
 

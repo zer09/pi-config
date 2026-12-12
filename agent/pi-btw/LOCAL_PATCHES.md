@@ -1,10 +1,12 @@
 # Local pi-btw patches
 
-## Pi 1.10.0: 0.9.1 prepared, not installed
+## Pi 1.10.0: 0.9.1 installed on 2026-12-12
 
 Run `port-0.9.1.test.mjs` with `PI_BTW_0_9_1_TARBALL`, `PI_BTW_HOST_ROOT` (the isolated Pi 1.10.0 package), TypeScript 6.0.3 and a disposable `TMPDIR`. Use `reapply-model-runtime-patch-0.9.1.mjs` only on that archive's private extraction. The 0.8.1 pair remains available at `628e5f6`.
 
-Stock still leaves credential synchronization pending on abort. Only `extensions/btw.ts` changes (`8e2784c5` to `a9e9ae8d`), passing the command signal. The child and summarizer use in-memory sessions, not implicit `open(path)` directories. The seven checks include two turns, shutdown and parent-branch restore with a mocked prompt, cancellation on the real model runtime, and empty child tool and provider extension sources. No SSH, new provider or resource was enabled. The updated package-owned skill stays stock. See the [cutover record](../../docs/changelogs/pi-1.10.0-sequential-maintenance.md).
+Stock still leaves credential synchronization pending on abort. Only `extensions/btw.ts` changes (`8e2784c5` to `a9e9ae8d`), passing the command signal. The child and summarizer use in-memory sessions, not implicit `open(path)` directories. The seven checks include two turns, shutdown and parent-branch restore with a mocked prompt, cancellation on the real model runtime, and empty child tool and provider extension sources. No SSH, new provider or resource was enabled. The updated package-owned skill stays stock.
+
+All seven checks passed. The installed eight-file package matches the verified repair `ec6d7faf27f913e78fc2d5f6912ec43c5421e1dbfcdacdfcf22afca65b99efc9`. Fresh offline SDK and RPC processes loaded the repaired entry from the cache. See the [cutover record](../../docs/changelogs/pi-1.10.0-sequential-maintenance.md).
 
 ## Pi 1.6.0: installed bytes verified
 

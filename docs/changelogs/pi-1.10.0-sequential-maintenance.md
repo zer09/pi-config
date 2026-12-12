@@ -9,7 +9,7 @@ The Bun 1.4.5 installation runs Pi's bundled CLI with Node 26.15.0 (minimum 22.1
 | Unit | Result and checks | Activation | Commit |
 | --- | --- | --- | --- |
 | Blackhole 0.5.20 | Ported all three guards and transformations. Stock failed 3 percentage, 8 projection and 6 nullable type cases. Candidate passed 50 tests, strict production and 6 type cases. | Installed `6bd0e41b` loads `index.ts`. Stock `bf85d55e` retained for rollback. | `181b714` |
-| BTW 0.9.1 | Ported signal propagation. Stock remained pending. Seven tests and strict checks passed, including in-memory restore. | Stock `3d13b389` and prepared `ec6d7faf` load `extensions/btw.ts`. | `db54b00` |
+| BTW 0.9.1 | Stock credential synchronization stayed pending after cancellation. Forwarded the abort signal. Seven tests and strict checks passed, including in-memory restore. | Installed `ec6d7faf` loads repaired `extensions/btw.ts`. Stock `3d13b389` retained for rollback. | `db54b00` |
 | Harness 0.19.2 | Retained snapshot repair. Stock reproduced all three races. Guards 7/7, mocked suites 52/52 including origin parameters and zero actions on rejection. Both trees lack base/page tsconfigs and report the same strict `network.ts` and `tabs.ts` diagnostics on direct entry checks. | Installed `f6922a55`, `src/index.ts`, no cache change. | `15f1617` |
 | Claude Bridge 0.13.3 | Stock. Ten lifecycle and contract tests passed with 21 fake handles closed. Temporary 0.12 fixture adaptation used the current inline transcript continuation, user-only summary sources and full prompt. | Installed `src/index.ts`, SDK/Linux 0.3.321, cc-session-io 0.4.1. | No change |
 | Provider-only child entry | All 17 wrapper tests passed, including project refusal, rollback and tool isolation. | No registration or routing change. | No change |
@@ -75,13 +75,13 @@ Commit `464b270` removed the two obsolete installation telemetry settings from t
 
 ## Combined offline checks
 
-The real Pi 1.10.0 SDK, wrapped CLI and RPC passed with three configurations. The prepared packages were mounted read-only over the exact package paths in the sandbox, not installed. A separate unbundled CLI run also passed with the full branch configuration.
+Before installation, the Pi 1.10.0 SDK, wrapped CLI and RPC passed with stock Blackhole and BTW and with the repairs mounted read-only over their package paths. After installation, both repaired configurations passed again using the actual cache without overlays. The unbundled CLI also passed with the full branch configuration.
 
 | Settings and packages | Extensions | Active tools | Skills | RPC commands |
 | --- | ---: | ---: | ---: | ---: |
-| Existing local settings, installed packages | 10 | 52 | 40 | 68 |
-| Existing local settings, prepared packages | 10 | 52 | 40 | 68 |
-| Committed settings, prepared packages | 11 | 54 | 40 | 70 |
+| Local settings, stock Blackhole and BTW | 10 | 52 | 40 | 68 |
+| Local settings, installed repairs | 10 | 52 | 40 | 68 |
+| Committed settings, installed repairs | 11 | 54 | 40 | 70 |
 
 Verified the actual entrypoints, four package sources, nine Codex aliases, Bridge provider, 43 parent browser tools, three prompts, symlink deduplication and no duplicate registrations or retired resources. The catalog loaded only the two provider entries and four built-in tools. The five-entry runtime added only the three search tools. Tested empty and explicitly selected skill sets. RPC `new_session` changed session IDs without extension errors or command drift. Shutdown left no session files. Settings bytes, mode and modification time were unchanged. All 39 local skills passed structural validation, including 804 local links.
 
@@ -91,7 +91,9 @@ The empty authentication and model fixture produced three configured-model warni
 
 The first pass deferred installation because Pi was using both packages. On 2026-12-12 the only Pi process was a maintenance session with package extensions and skills disabled. No relevant workers were active. The private directory `~/.local/state/pi-1.10.0-af802987/` retains both verified repairs and their original stock copies under `rollback/`. Git cannot restore the cache.
 
-Blackhole: copied ten changed files, verified all 149 files and confirmed the loader selected `index.ts`. All 50 checks passed in separate sandboxes. The worker fixture had rejected a shared test directory as nonempty. Fresh SDK and RPC checks passed against the installed cache. BTW still awaits installation.
+Blackhole (`f3c5a70`): copied ten changed files, verified all 149 files and confirmed the loader selected `index.ts`. All 50 checks passed in separate sandboxes. The worker fixture had rejected a shared test directory as nonempty. Fresh SDK and RPC checks passed against the installed cache.
+
+BTW: all seven checks passed. Copied only `extensions/btw.ts` and verified all eight files. Fresh processes loaded both repairs. The parent and child checks above passed, as did all nine discovery, session and routing tests with committed settings. Rechecked both backups and the unchanged Harness and Bridge packages. The maintenance session did not reload either repair. Start Pi normally to use them.
 
 | Package | Stock rollback identity | Repaired identity |
 | --- | --- | --- |
