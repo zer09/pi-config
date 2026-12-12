@@ -27,7 +27,7 @@ The tracked config root is `agent/`, which maps to the local Pi agent config dir
 
 ## Current settings snapshot
 
-**Pi 1.10.0 is installed. Blackhole and BTW repairs await a stopped Pi process.** The user upgraded core and the package cache. Harness retains the recipe repair and Bridge is stock. See the [maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) for verified identities and cutover instructions. Pi can replace a mismatched exact pin with a **stock** package at startup. A matching version alone does not verify local repairs.
+**Pi 1.10.0 and the Blackhole repairs are installed. BTW activation is pending.** The user upgraded core and the package cache. Harness retains the recipe repair and Bridge is stock. See the [maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) for verified identities and cutover instructions. Pi can replace a mismatched exact pin with a **stock** package at startup. A matching version alone does not verify local repairs.
 
 `agent/settings.json` is the main tracked settings file. The snapshot below describes the pinned selection; accounts remain unchanged.
 
@@ -215,7 +215,7 @@ Active patch notes currently cover:
 - Pi 0.84.1+ nullable provider-header preservation for Blackhole workers
 - Pi 0.87.1 active `context_edit` projection for fresh Blackhole compaction input
 
-`pi-blackhole@0.5.20` still needs all three guarded repairs. The candidate keeps compaction, budget and quiet settings unchanged. Raw recall, history and prior summaries remain unchanged. Earlier public-provider and OM-auth repairs stay retired.
+The installed `pi-blackhole@0.5.20` loads all three guarded repairs from `index.ts`. It keeps compaction, budget and quiet settings unchanged. Raw recall, history and prior summaries remain unchanged. Earlier public-provider and OM-auth repairs stay retired.
 
 The `pi-btw@0.9.1` candidate restores cancellation-aware runtime credential propagation. Its version-specific helper targets verified disposable TMPDIR source, never live `node_modules`. Optional SSH remains inactive.
 

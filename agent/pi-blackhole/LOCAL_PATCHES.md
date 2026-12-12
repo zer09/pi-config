@@ -1,10 +1,10 @@
 # Local pi-blackhole patches
 
-## 0.5.20 on Pi 1.10.0: prepared, not installed
+## 0.5.20 on Pi 1.10.0: installed on 2026-12-12
 
 Use the three `0.5.20` helpers only on a verified disposable extraction under a canonical `TMPDIR`, in order: percentage, nullable headers, context edits. Run `port-0.5.20.test.mjs` with `PI_BLACKHOLE_0_5_20_TARBALL` and that `TMPDIR`, then the behavior, worker and context suites with `PI_BLACKHOLE_STOCK_ROOT`, `PI_BLACKHOLE_PACKAGE_ROOT` and `PI_BLACKHOLE_TEST_RUNTIME` (isolated Pi 1.10.0 plus Bridge 0.13.3). The guard suite pins the registry integrity and the full repaired identity. Retrieve the superseded 0.5.19 files with `git show 628e5f6:<path>`.
 
-Stock `bf85d55ec9d78f1ca93c94cacb50aaf60e912cd2dfa4eab3ec71ef9533160b16` lacks all three repairs. The new overflow cut must look up the raw tool call, not its projected wrapper. The new worker cache keys and usage fields remain intact. The 149-file candidate `6bd0e41b250cfac9b9b575ae42aeaa58ed1e932fecce484af0dcaf9424813024` selects `./index.ts`, not the stock bundle. All 50 checks pass. See the [cutover record](../../docs/changelogs/pi-1.10.0-sequential-maintenance.md).
+Stock `bf85d55ec9d78f1ca93c94cacb50aaf60e912cd2dfa4eab3ec71ef9533160b16` lacks all three repairs. The new overflow cut must look up the raw tool call, not its projected wrapper. The new worker cache keys and usage fields remain intact. The installed 149-file package `6bd0e41b250cfac9b9b575ae42aeaa58ed1e932fecce484af0dcaf9424813024` loads `./index.ts`, not the stock bundle. All 50 checks passed with a fresh sandbox per suite. The worker suite needs its own empty agent directory. Fresh offline SDK and RPC processes verified loading from the installed cache. See the [cutover record](../../docs/changelogs/pi-1.10.0-sequential-maintenance.md).
 
 ## 0.5.19 with three repairs installed on Pi 1.6.0
 
