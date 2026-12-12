@@ -8,10 +8,12 @@ The CLI is installed with Go, pinned to the reviewed stamped release-ledger comm
 
 ```bash
 GOFLAGS=-trimpath GOBIN="$HOME/.local/bin" go install \
-  github.com/mvanhorn/printing-press-library/library/developer-tools/posthog/cmd/posthog-pp-cli@986b1df61eb325952a0a9fe0fed98c8bdd64e740
+  github.com/mvanhorn/printing-press-library/library/developer-tools/posthog/cmd/posthog-pp-cli@e8cc18b0de384a41b6cd6cff3966cb641cad1ad6
 ```
 
-The Pi 1.10.0 check found `posthog-pp-cli 2026.10.1` built with Go 1.26.11, SHA-256 `854e190b4e64ab4a6ad91e2dc13005626d60241564aa5261503057ec12658b8b`. The installed module and isolated help confirm the read flags and retry limits. Do not follow the upstream skill's npm installer suggestion. `go version -m` records module version `v0.0.0-20261023142436-986b1df61eb3` instead of a local `(devel)` build. On upgrade, pin the next stamped ledger commit. The earlier hand-built copy was removed; its backup was later deleted. The clone-and-copy procedure in "CLI-only installation" below is historical.
+On 2026-12-12, installed `posthog-pp-cli 2026.12.1` using Go 1.26.12. Verify the full origin commit before using its Go version `v0.0.0-20261210100141-e8cc18b0de38`. Stage the Go install with a private `GOBIN` first. The installed SHA-256 is `81ec47863bdcdbf2158dae681017858e18a527b1c611dd9b463684f80ec4fd28`. See [installation and rollback](../changelogs/pi-1.10.0-sequential-maintenance.md#cli-follow-up-and-rollback).
+
+The initial Pi 1.10.0 check found `posthog-pp-cli 2026.10.1` built with Go 1.26.11, SHA-256 `854e190b4e64ab4a6ad91e2dc13005626d60241564aa5261503057ec12658b8b`. The installed module and isolated help confirm the read flags and retry limits. Do not follow the upstream skill's npm installer suggestion. `go version -m` records module version `v0.0.0-20261023142436-986b1df61eb3` instead of a local `(devel)` build. On upgrade, pin the next stamped ledger commit. The earlier hand-built copy was removed; its backup was later deleted. The clone-and-copy procedure in "CLI-only installation" below is historical.
 
 ## Source of truth
 
@@ -20,9 +22,9 @@ The Pi 1.10.0 check found `posthog-pp-cli 2026.10.1` built with Go 1.26.11, SHA-
 - CLI/docs input: `README.md`, `CHANGELOG.md`, `.printing-press-release.json`, `internal/cli/root.go`, `internal/cli/helpers.go`, and `internal/client/client.go` under `library/developer-tools/posthog/`.
 - Local installed skill: `agent/skills/pp-posthog/`
 - Baseline local library checkout: `829c1619a79b5a91d3e3b03cd9fbb43e5355b0b3`
-- Reviewed stamped release-ledger/build commit: `986b1df61eb325952a0a9fe0fed98c8bdd64e740`
-- Reviewed PostHog release: `2026.10.1`, ledger source commit `ec9c86e0eb3a3cba12a001972231bbefa5d8ada3`. The source commit is not the stamped build commit.
-- Current release fact: PR 2370 changes MCP upload handling, not the CLI target. The CLI root diff from the prior release is only the version stamp.
+- Reviewed stamped release-ledger/build commit: `e8cc18b0de384a41b6cd6cff3966cb641cad1ad6`
+- Reviewed PostHog release: `2026.12.1`, ledger source commit `0d75409ead0c6fd42e2adcdd6cdb3db606a7a341`. The source commit is not the stamped build commit.
+- [PR 2658](https://github.com/mvanhorn/printing-press-library/pull/2658) removes the 200-row cap for non-positive limits in the local store. The CLI root changed only its version stamp. The previous `2026.10.1` build used ledger `986b1df61eb325952a0a9fe0fed98c8bdd64e740`.
 - Retained 2026.9.1 safety fact: PR 1978 limits ambiguous transport and 5xx retries to GET, HEAD, and OPTIONS. Authentication and rate-limit recovery keep their bounded retry budget.
 - Historical hand-built CLI: `posthog-pp-cli 2026.10.1`, built with Go 1.26.10, `-mod=readonly -trimpath`, and `vcs.modified=false`.
 - Historical hand-built SHA256: `8304e1db40e4d09b3e5d25bf6b520999c421d4d255dd52666b7ee0fec0b14e31`.
@@ -55,7 +57,7 @@ Treat upstream as input, not final truth. Local Pi safety gates, compactness, an
 
 ## Reviewed upstream differences
 
-- Compared prior ledger `f2e23e0d5d161e7c97868355ff8daec7baebcbd2` with the reviewed stamped ledger. The library skill, generated mirror, README, and `go.mod` are unchanged. Their Git blob IDs remain `f05c0361e8bf83ac4454ea8f08a626a82bd803d6`, `fb7ba868dbc9dec60e8842cd1c42de34bd86deee`, `97b810b24a0f478d3660bb36893c5aa533473624`, and `a600c2be77e1a142eaf8a0fb326390da1874e586`, respectively.
+- Compared `986b1df` with `e8cc18b`. The library skill (`f05c0361`), generated mirror (`fb7ba868`), `go.mod` (`a600c2be`) and `go.sum` (`5d8eb6ef`) match. The README (`6c8714bb`) adds contributor credit. The client and helper code are unchanged.
 - The generated mirror differs from the library skill only by its header. Retain the compact local runtime and UI metadata rather than importing unchanged upstream content.
 - Installed `llm cost-attribution --help` confirms `--since`. Top-level `organizations` and `query` remain absent from the installed commands; this is drift against historical examples, not a claim about the current README.
 - Do not import upstream token-in-argument examples, automatic installation, MCP setup, or broad `--agent` guidance for writes.
@@ -68,10 +70,11 @@ Treat upstream as input, not final truth. Local Pi safety gates, compactness, an
 - Remote writes require explicit user instruction for the exact create/update/delete/import/bulk action.
 - Do not print secrets, OAuth headers, PostHog personal keys, config files, team `api_token`, cookies, or full `users retrieve @me` responses.
 - Use `--agent` for read-only commands, but avoid casual `--agent` on destructive commands because it includes `--yes`.
+- Use `--data-source live` on authorized identity and project reads. The automatic fallback can return cached rows across projects. Do not infer project scope from a local request path or page limit.
 - Treat `posthog-pp-cli sync` as local cache hydration: run when requested, summarize `sync_summary`, and do not dump large JSONL output.
 - Trust the installed binary's `--help` over generated README examples when they disagree.
 
-## CLI-only installation
+## Historical CLI-only installation for 2026.10.1
 
 Only when installation is separately authorized, build the exact reviewed stamped ledger in an independent temporary clone. Do not write to or create worktrees in the original source checkout. Never build unstamped source `ec9c86e0eb3a3cba12a001972231bbefa5d8ada3` and relabel it as `2026.10.1`. Use the existing Go toolchain and cached modules; stop if either is unavailable:
 
@@ -135,6 +138,12 @@ done
 Also verify all Local Skills have valid `agents/openai.yaml` and frontmatter, changed Markdown links resolve, no changed file contains literal home paths or secret-looking values, and maintenance pointers and classification remain valid. Review the full accumulated diff and run `git diff --check`. Check live and mirrored skill folders for new artifacts without deleting pre-existing files. Never run `doctor`, identity reads, or sync during offline maintenance.
 
 ### Acceptance record and limits
+
+#### 2026.12.1 verification
+
+- The module origin and selected Git blobs matched the ledger. All 12 CLI dependencies matched `go.sum`. Verified the modules, built offline with `-trimpath`, checked the installed version and compared 22 help pages with the previous executable. Left the separate npm launcher untouched. Its native payload was absent, so invoking it could trigger installation.
+- In a network-denied sandbox, the upstream 250-row regression returned only 200 rows on the old store. The new store returned all 250 for zero and negative limits and 50 for a limit of 50. In a separate synthetic test, the local resolver returned 125 rows from each of two projects despite a single-project path and `limit=20`. Preserve the explicit live-read and offline scope checks.
+- Both versions passed 95 CLI and utility checks. Store passes increased from 207 to 208. Both had the same 186 failing test names. For example, the unchanged alert fixture omits the required `environments_id`. The storage suite is not green. No live reads, sync, MCP installation or remote writes ran.
 
 #### Earlier provenance-only sync
 

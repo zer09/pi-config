@@ -1,5 +1,9 @@
 # Changelog
 
+## Crit 0.25.1 and PostHog Printing Press 2026.12.1 installed
+
+Updated both Go executables and verified their installed versions and help offline. Both Crit skills now require approval for repository names sent when sharing. The PostHog skill prevents scoped live reads from falling back to unfiltered cached lists. The new 250-row test passed. Both PostHog releases had the same 186 failing upstream storage tests. See the [CLI verification and rollback notes](changelogs/pi-1.10.0-sequential-maintenance.md#cli-follow-up-and-rollback).
+
 ## Pi 1.10.0 verified, Blackhole and BTW repairs installed
 
 Verified the user-installed Pi 1.10.0 and package cache. Ported and installed three Blackhole 0.5.20 repairs and the BTW 0.9.1 cancellation repair. Verified both installed packages against the tested copies and retained private backups of the originals. Browser Harness 0.19.2 already has the recipe fix. Claude Bridge 0.13.3 remains stock.

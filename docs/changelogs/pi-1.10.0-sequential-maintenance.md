@@ -73,9 +73,14 @@ In the initial pass, twelve local skill directories changed, 26 needed no runtim
 
 The Linear restoration notes are in `04d2c0b`. The following Go builds were staged privately, tested offline and installed one at a time in `~/.local/bin`. Backups are in `~/.local/state/pi-1.10.0-af802987/rollback/`. Git does not restore executables.
 
-- Crit: replaced v0.24.0 with v0.25.1. All 12 help pages matched the official binary. The CLI skill (`4f99057`) accounts for repository names sent with shares, plan locations and pinned review targets. The foreground skill uses the same publication gate. Both retained explicit action boundaries and passed routing and link checks. No review or publication ran.
+- Crit: replaced v0.24.0 with v0.25.1. All 12 help pages matched the official binary. The CLI skill (`4f99057`) accounts for repository names sent with shares, plan locations and pinned review targets. The foreground skill (`25f4bd5`) uses the same publication gate. Both retained explicit action boundaries and passed routing and link checks. No review or publication ran.
+- PostHog Printing Press: replaced 2026.10.1 with 2026.12.1. All 22 help checks matched. The 250-row regression passed. A second synthetic test confirmed that local lists ignore project and page filters. The skill now prevents automatic fallback for scoped reads. The same 186 upstream store tests failed on both versions. No live account or user cache was accessed.
+
+After the CLI updates, all 39 skills and 806 local links passed validation in a disposable copy. Rechecked the installed packages with the updated skill files. Both parent configurations, catalog, runtime, unbundled CLI and all nine retirement checks passed offline. Local delegation remains disabled.
 
 To restore Crit, stop if Crit is running or either hash differs. Check the installed SHA-256 in [Crit maintenance](../skills/crit-update-process.md) and verify backup `crit-0.24.0` against `2f854fbdd793a28577d58e71292dfe9f1007e5be1b6ed6900e3e1877abb7510f`. Run `rsync -pc "$HOME/.local/state/pi-1.10.0-af802987/rollback/crit-0.24.0" "$HOME/.local/bin/crit"` and confirm the backup hash and module v0.24.0 with `go version -m`.
+
+To restore PostHog, stop if `posthog-pp-cli` is running or either hash differs. Check the installed SHA-256 in [PostHog maintenance](../skills/pp-posthog-update-process.md) and verify backup `posthog-pp-cli-2026.10.1` against `854e190b4e64ab4a6ad91e2dc13005626d60241564aa5261503057ec12658b8b`. Run `rsync -pc "$HOME/.local/state/pi-1.10.0-af802987/rollback/posthog-pp-cli-2026.10.1" "$HOME/.local/bin/posthog-pp-cli"` and confirm the backup hash and `posthog-pp-cli --version`.
 
 ## Discovery follow-up
 

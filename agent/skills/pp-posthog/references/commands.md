@@ -4,7 +4,7 @@ Use these as starting points, then inspect `--help` on the installed binary beca
 
 ## Current release safety notes
 
-The installed CLI is `posthog-pp-cli 2026.10.1`, built from stamped release-ledger commit `986b1df61eb325952a0a9fe0fed98c8bdd64e740`. The ledger records `ec9c86e0eb3a3cba12a001972231bbefa5d8ada3` as the source commit, not the stamped build commit. The 2026.9.1 safety behavior below still applies.
+The installed CLI is `posthog-pp-cli 2026.12.1`, built from stamped release-ledger commit `e8cc18b0de384a41b6cd6cff3966cb641cad1ad6`. The ledger records `0d75409ead0c6fd42e2adcdd6cdb3db606a7a341` as the source commit, not the stamped build commit. The 2026.9.1 safety behavior below still applies.
 
 - Ambiguous transport and 5xx retries are limited to GET, HEAD, and OPTIONS. Other methods are not replayed on these failures; bounded authentication and rate-limit recovery remain available. Do not replay an ambiguous write without checking the target state and obtaining authorization for the retry.
 - Path parameters are percent-encoded, including special handling for `.` and `..` values.
@@ -16,7 +16,7 @@ The installed CLI is `posthog-pp-cli 2026.10.1`, built from stamped release-ledg
 ```bash
 posthog-pp-cli --version
 posthog-pp-cli doctor
-posthog-pp-cli users retrieve @me --agent --select id,uuid,is_staff
+posthog-pp-cli users retrieve @me --data-source live --agent --select id,uuid,is_staff
 ```
 
 Do not print raw `users retrieve @me` output; it may include email or team token fields. For project ID, save to a temp file and parse only the needed field:
@@ -24,7 +24,7 @@ Do not print raw `users retrieve @me` output; it may include email or team token
 ```bash
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
-posthog-pp-cli users retrieve @me --agent > "$tmp"
+posthog-pp-cli users retrieve @me --data-source live --agent > "$tmp"
 project_id=$(jq -r '.results.team.project_id // .team.project_id' "$tmp")
 ```
 
@@ -37,19 +37,19 @@ posthog-pp-cli api projects
 posthog-pp-cli projects feature-flags list --help
 ```
 
-Known drift confirmed on `posthog-pp-cli 2026.10.1`: top-level `organizations` and `query` commands remain absent from the installed binary, despite historical examples. Use `projects ...`, `users ...`, `api`, and `--help` from the installed binary. The `which` command uses fuzzy matching and may omit the direct CRUD namespace; treat its results as hints and verify them with `--help`.
+Known drift confirmed on `posthog-pp-cli 2026.12.1`: top-level `organizations` and `query` commands remain absent from the installed binary, despite historical examples. Use `projects ...`, `users ...`, `api`, and `--help` from the installed binary. The `which` command uses fuzzy matching and may omit the direct CRUD namespace; treat its results as hints and verify them with `--help`.
 
 ## Project-scoped reads
 
 Most resource commands need `<project_id>`. Resolve it from the current user response via the temp-file pattern above and avoid printing sensitive fields.
 
 ```bash
-posthog-pp-cli projects feature-flags list <project_id> --limit 20 --agent --select id,key,active,created_at
-posthog-pp-cli projects events list <project_id> --limit 20 --agent
-posthog-pp-cli projects insights list <project_id> --limit 20 --agent --select id,name,short_id
-posthog-pp-cli projects dashboards list <project_id> --limit 20 --agent --select id,name
-posthog-pp-cli projects experiments list <project_id> --limit 20 --agent --select id,name,feature_flag_key
-posthog-pp-cli projects persons list <project_id> --limit 20 --agent --select id,distinct_ids,created_at
+posthog-pp-cli projects feature-flags list <project_id> --data-source live --limit 20 --agent --select id,key,active,created_at
+posthog-pp-cli projects events list <project_id> --data-source live --limit 20 --agent
+posthog-pp-cli projects insights list <project_id> --data-source live --limit 20 --agent --select id,name,short_id
+posthog-pp-cli projects dashboards list <project_id> --data-source live --limit 20 --agent --select id,name
+posthog-pp-cli projects experiments list <project_id> --data-source live --limit 20 --agent --select id,name,feature_flag_key
+posthog-pp-cli projects persons list <project_id> --data-source live --limit 20 --agent --select id,distinct_ids,created_at
 ```
 
 Exception: `projects events list --select` is an experimental JSON-serialized array of HogQL query expressions sent to the API, not the root's comma-separated output-field selector. Do not use it to filter output fields; check the subcommand's `--help` for flag meanings.
@@ -67,6 +67,10 @@ posthog-pp-cli flags stale --project <project_id> --days 60 --agent --select sta
 The stale report nests each flag under `stale_flags`. Check the selected project and report before proposing a change.
 
 ## Cache hydration, search, and local analytics
+
+The default `auto` mode can cache successful API reads and fall back to local data on network errors. Cached resource lists ignore project paths, endpoint filters and page limits. Version 2026.12.1 removed the implicit 200-row cap, so a local list can return every cached row of that type. Do not rely on `--limit` or field selection to isolate a project.
+
+For offline work, verify project scope independently and bound the output. Stop if you cannot establish scope. Local search still has its own result limit. For grouped analytics, `--limit` caps the displayed groups, not the rows analyzed. Run `sync` only when the user requests cache hydration.
 
 ```bash
 posthog-pp-cli sync --agent
