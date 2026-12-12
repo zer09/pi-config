@@ -56,15 +56,15 @@ Exception: `projects events list --select` is an experimental JSON-serialized ar
 
 ## Feature flag safety
 
-Use before archiving, renaming, or ramping flags.
+Verify the target project before checking flags. Without `--project` the CLI can choose the first organization project, not the intended one.
 
 ```bash
-posthog-pp-cli flags blast-radius --key <flag-key> --agent
-posthog-pp-cli flags rollout-health --key <flag-key> --window 24h --agent
-posthog-pp-cli flags stale --days 60 --agent --select key,days_stale
+posthog-pp-cli flags blast-radius --project <project_id> --key <flag-key> --agent
+posthog-pp-cli flags rollout-health --project <project_id> --key <flag-key> --window 24h --agent
+posthog-pp-cli flags stale --project <project_id> --days 60 --agent --select stale_flags.key,stale_flags.days_since_last_use
 ```
 
-If a command requires a positional flag key rather than `--key`, inspect its help and use the installed syntax.
+The stale report nests each flag under `stale_flags`. Check the selected project and report before proposing a change.
 
 ## Cache hydration, search, and local analytics
 

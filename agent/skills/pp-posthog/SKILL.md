@@ -10,7 +10,7 @@ Use the local `posthog-pp-cli` for PostHog reads and carefully gated writes. Pos
 ## Core rules
 
 - Verify the binary before use: `command -v posthog-pp-cli && posthog-pp-cli --version`.
-- If missing, suggest `npx -y @mvanhorn/printing-press-library install posthog --cli-only`; do not install unless the user asks.
+- If missing, stop and report the missing Go installation. Do not switch to `posthog-cli` or an npm installer. Reinstallation requires explicit approval and the reviewed Go pin in the maintenance guide.
 - Verify connectivity with `posthog-pp-cli doctor` only within an authorized authenticated-read task. For offline maintenance, use version and help checks only. Do not print tokens, OAuth headers, config secrets, cookies, `api_token`, or full config files.
 - Prefer `--agent` for read-only commands. Use `--select` for output filtering only when the subcommand's `--help` defines that meaning; see the [command reference](references/commands.md#project-scoped-reads) for the events exception.
 - Do not print raw `users retrieve @me` output. It can include email and team tokens; parse only the fields needed, usually `.results.team.project_id`.

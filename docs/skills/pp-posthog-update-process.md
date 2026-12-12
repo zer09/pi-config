@@ -11,7 +11,7 @@ GOFLAGS=-trimpath GOBIN="$HOME/.local/bin" go install \
   github.com/mvanhorn/printing-press-library/library/developer-tools/posthog/cmd/posthog-pp-cli@986b1df61eb325952a0a9fe0fed98c8bdd64e740
 ```
 
-It still reports `posthog-pp-cli 2026.10.1`, the latest release; no PostHog changes landed after that ledger commit. `go version -m` records module version `v0.0.0-20261023142436-986b1df61eb3` instead of a local `(devel)` build. On upgrade, pin the next stamped ledger commit. The earlier hand-built copy was removed; its backup was later deleted. The clone-and-copy procedure in "CLI-only installation" below is historical.
+The Pi 1.10.0 check found `posthog-pp-cli 2026.10.1` built with Go 1.26.11, SHA-256 `854e190b4e64ab4a6ad91e2dc13005626d60241564aa5261503057ec12658b8b`. The installed module and isolated help confirm the read flags and retry limits. Do not follow the upstream skill's npm installer suggestion. `go version -m` records module version `v0.0.0-20261023142436-986b1df61eb3` instead of a local `(devel)` build. On upgrade, pin the next stamped ledger commit. The earlier hand-built copy was removed; its backup was later deleted. The clone-and-copy procedure in "CLI-only installation" below is historical.
 
 ## Source of truth
 
@@ -24,8 +24,8 @@ It still reports `posthog-pp-cli 2026.10.1`, the latest release; no PostHog chan
 - Reviewed PostHog release: `2026.10.1`, ledger source commit `ec9c86e0eb3a3cba12a001972231bbefa5d8ada3`. The source commit is not the stamped build commit.
 - Current release fact: PR 2370 changes MCP upload handling, not the CLI target. The CLI root diff from the prior release is only the version stamp.
 - Retained 2026.9.1 safety fact: PR 1978 limits ambiguous transport and 5xx retries to GET, HEAD, and OPTIONS. Authentication and rate-limit recovery keep their bounded retry budget.
-- Installed CLI after this update: `posthog-pp-cli 2026.10.1`, built with Go 1.26.10, `-mod=readonly -trimpath`, and `vcs.modified=false`.
-- Installed CLI SHA256: `8304e1db40e4d09b3e5d25bf6b520999c421d4d255dd52666b7ee0fec0b14e31`.
+- Historical hand-built CLI: `posthog-pp-cli 2026.10.1`, built with Go 1.26.10, `-mod=readonly -trimpath`, and `vcs.modified=false`.
+- Historical hand-built SHA256: `8304e1db40e4d09b3e5d25bf6b520999c421d4d255dd52666b7ee0fec0b14e31`.
 
 Treat upstream as input, not final truth. Local Pi safety gates, compactness, and installed-binary behavior win.
 
@@ -106,7 +106,7 @@ Use the same sandbox for both installed CLIs' version, root help, and representa
 
 ### Paired official CLI provenance
 
-The separate npm-global `@posthog/cli` is `0.19.2` under Node `v24.22.1`. Tag `posthog-cli/v0.19.2` targets `9bf269939b2b45e61cf64b7db6e231140c72117e`. Installation used `--ignore-scripts`, then verified the native payload from the release archive instead of running the unauthenticated postinstall downloader. The x86_64 GNU/Linux archive SHA256 is `546ca169c578fe019c470a8719f2c0f66a0d23b485cd9b47bfbae86ecc077afc`; the installed native SHA256 is `516ada5ac14d0ab332dd24db9c622c9e0ccd6e33ae292f43103055022dcad550`. This provenance note does not change skill routing or authorize uploads, API calls, authentication, or configuration changes.
+The separate npm-global `@posthog/cli` package is `0.20.2` under Node `v26.15.0`. It is not this skill's CLI. The following notes cover the previous `0.19.2` package. Tag `posthog-cli/v0.19.2` targets `9bf269939b2b45e61cf64b7db6e231140c72117e`. Installation used `--ignore-scripts`, then verified the native payload from the release archive instead of running the unauthenticated postinstall downloader. The x86_64 GNU/Linux archive SHA256 is `546ca169c578fe019c470a8719f2c0f66a0d23b485cd9b47bfbae86ecc077afc`; the installed native SHA256 is `516ada5ac14d0ab332dd24db9c622c9e0ccd6e33ae292f43103055022dcad550`. This provenance note does not change skill routing or authorize uploads, API calls, authentication, or configuration changes.
 
 Usage changes from `0.18.12` to `0.19.2`, confirmed by the installed native `CHANGELOG.md` and help:
 

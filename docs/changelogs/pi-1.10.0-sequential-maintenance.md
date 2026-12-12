@@ -31,7 +31,9 @@ Retain existing classifications, metadata and local gates. No CLI updates. Struc
 | gh-cli | Homebrew 2.107.0 precedes openSUSE 2.106.0. Updated 13 manuals, logout and partial-review warnings. All 252 normalized pages match; 8 URL tests passed. | `b2f0eef` |
 | crit-cli | Go v0.24.0 (`crit dev` banner). Module source and isolated help confirm JSON/session selection and separately gated `push --viewed`. | No change |
 | crit | Same Go module. Plan input and explicit-only foreground boundary match. | No change |
-| linear-cli | Bun wrapper 4.1.0 lacks its native binary. Live use blocked. Exact release fixture: 18 families, 121 usage blocks, 12 tests, Deno checks. Updated issue grammar, JSON, GitHub and OAuth gates. | This unit |
+| linear-cli | Bun wrapper 4.1.0 lacks its native binary. Live use blocked. Exact release fixture: 18 families, 121 usage blocks, 12 tests, Deno checks. Updated issue grammar, JSON, GitHub and OAuth gates. | `1abfc6d` |
+| pp-klaviyo | Go 2026.11.7, module `d86680f` matches release. Help and both preflight tests passed with synthetic profiles. | No change |
+| pp-posthog | Go 2026.10.1 `986b1df`. Corrected installer advice, implicit first-project selection and stale flag fields. Help and extracted Go selector passed offline. | This unit |
 
 ## Pending package cutover
 
