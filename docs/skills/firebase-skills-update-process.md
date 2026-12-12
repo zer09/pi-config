@@ -44,7 +44,7 @@ The nvm Node 26.15.0 npm-global `firebase-tools` package matches the integrity-v
 - App Hosting: backend list and get still run `ensureApiEnabled`. Both help pages passed. `apphosting:rollouts:list --help` still shows root help, not proof of a list command.
 - SQL Connect: checked compile, SDK generation, SQL diff and migrate help. SQL diff, service listing, migration and deploy preparation call `ensureApis`. Preserve the independent service-state check in both runtime files. Twelve mocked checks covered migrations with and without `--force`, deploy preparation with and without `--dry-run`, and the Vertex AI check across configured services before connector filtering. Missing services triggered enablement attempts, already enabled services did not. Do not run live commands to validate this.
 
-- Hosting Classic: static help for site list, preview, deploy, clone and emulator commands passed. A mocked Hosting helper confirmed silent enablement setup. Gate site listing, keep previews from syncing Auth domains and use explicit project and target selectors, not `@latest`.
+- Hosting Classic: static help for site list, preview, deploy, clone and emulator commands passed. Fourteen mocked checks covered silent API enablement for listing, preview, deploy, dry run and one- or two-project clones, plus function targeting with and without `pinTag`. Gate enablement on every affected project and require authorization for extra function deployments. Keep previews from syncing Auth domains and use explicit project and target selectors, not `@latest`.
 
 ## Pi 1.6.0 Firebase CLI 15.37.0 check
 

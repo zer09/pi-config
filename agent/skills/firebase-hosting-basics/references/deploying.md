@@ -1,6 +1,8 @@
 # Deploying to Firebase Hosting
 
-Use the installed or project-pinned CLI. Every preview, deployment and live promotion requires an explicit request for that action and destination. Verify the project, site, configured target and build output first. These examples assume a verified target mapping. Stop if the mapping is missing or ambiguous. Do not create a mapping or enable a service without separate authorization.
+Use the installed or project-pinned CLI. Every preview, deployment and live promotion requires an explicit request for that action and destination. Verify the project, site, configured target and build output first. These examples assume a verified target mapping. Stop if the mapping is missing or ambiguous. Do not create a mapping without separate authorization.
+
+Before a preview, deployment (even `--dry-run`) or clone, independently verify that `firebasehosting.googleapis.com` is enabled on each affected project or obtain explicit permission to enable it. The CLI can enable it silently. Check function rewrites for `pinTag`: the CLI can add those functions to a Hosting-only deployment. Stop unless the user has authorized deploying those functions too.
 
 ## Standard Deployment
 
@@ -22,8 +24,8 @@ New channels expire after seven days by default. If requested, specify the lifet
 
 ## Cloning to Live
 
-A preview request does not authorize promotion. Verify both site IDs, the source channel and the destination project. This replaces the destination's live release without rebuilding.
+A preview request does not authorize promotion. Verify both projects, both site IDs and the source channel. Specify each project explicitly because the CLI can check and enable the API on both. This replaces the destination's live release without rebuilding.
 
 ```bash
-firebase hosting:clone <source-site-id>:<source-channel-id> <target-site-id>:live --project <target-project-id>
+firebase hosting:clone <source-project-id>:<source-site-id>:<source-channel-id> <target-project-id>:<target-site-id>:live
 ```
