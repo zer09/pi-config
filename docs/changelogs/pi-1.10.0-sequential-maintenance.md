@@ -61,8 +61,18 @@ Retain existing classifications, metadata and local gates. No CLI updates. Struc
 | firebase-app-hosting-basics | Backend API gates match 15.39.0. Static list/get help passed. Rollout listing still returns root help. | No change |
 | firebase-data-connect | Gated SQL diff and service listing. Four help forms and mocked enablement branches passed. | `0d9fd19` |
 | firebase-hosting-basics | Gated service activation, scoped deployments and prevented implicit Auth domain sync. Static help and mocked helper passed. | `0c5e1bb` |
-| firebase-data-connect follow-up | Deploy help exposed a full-service selector in a connector example. Installed parser passed four scoped examples and two negative controls. Removed floating emulator invocations. | This unit |
+| firebase-data-connect follow-up | Deploy help exposed a full-service selector in a connector example. Installed parser passed four scoped examples and two negative controls. Removed floating emulator invocations. | `064f5a3` |
+| firebase-ai-logic-basics | Firebase `2b37ae26`. Kept scoped client SDK references, project pins and no live calls rather than importing the new capability catalog. | No change |
+| firebase-security-rules-auditor | Same pin. Read-only Firestore scope and evidence-based JSON report retained. | No change |
+| developing-genkit-dart | Genkit `20ca3bed` versus `d12c988`: metadata only. Kept project SDK checks and the 1.0 migration hold. Flutter 3.44.1, Dart 3.12.1. | No change |
+| developing-genkit-go | Metadata only. Go 1.26.12, project modules and existing provider gates. | No change |
+| developing-genkit-js | Metadata only. Node 26.15.0, project package manager and resolved SDK take precedence. | No change |
+| developing-genkit-python | Metadata only. Kept project environment and SDK checks. No global Genkit CLI or consumer SDK assumed for any language. | No change |
+
+## Discovery follow-up
+
+Removed the two obsolete installation telemetry settings from the current discovery fixture and asserted that linked `AGENTS.md` files load once. All nine retirement, session and routing tests passed with the committed settings. The exact seven-extension assertion intentionally does not match the extra exclusion in the local settings. The local inventory is checked separately. Historical version fixtures remain unchanged.
 
 ## Pending package cutover
 
-Pi processes are active. No live cache write or rollback copy yet. Candidates are in `~/.local/state/pi-1.10.0-af802987/`. After all Pi processes and owned workers exit, recheck canonical unlinked paths and identities, then copy each original package with `cp -a` to a new private `rollback/<package>` there. Replace only that package using `rsync -a --delete` from the matching candidate directory with trailing slash to `agent/npm/node_modules/<package>/`. Verify the full digest and rerun offline loader checks before a fresh session. To restore, stop Pi and workers again and repeat from `rollback/<package>/`, verifying the original identity. Git does not restore the cache.
+Pi processes are active. No live cache writes. `~/.local/state/pi-1.10.0-af802987/` contains the two candidates and private `rollback/pi-blackhole` and `rollback/pi-btw` copies. Both originals match their official archives and live package contents. Git does not restore the cache.

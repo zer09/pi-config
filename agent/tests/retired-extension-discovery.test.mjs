@@ -6,7 +6,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-// Run with Node 24: node --test agent/tests/retired-extension-discovery.test.mjs
+// Run with the installed Pi runtime: node --test agent/tests/retired-extension-discovery.test.mjs
 // Load real local extensions only. Never start a session, invoke a tool, or request inference.
 const filename = fileURLToPath(import.meta.url);
 const repository = resolve(dirname(filename), "../..");
@@ -35,7 +35,7 @@ function environment(root) {
   return {
     PATH: join(root, "no-executables"), HOME: join(root, "home"), USERPROFILE: join(root, "home"),
     PI_CODING_AGENT_DIR: join(root, "agent"), PI_CODING_AGENT_SESSION_DIR: join(root, "sessions"),
-    PI_OFFLINE: "1", PI_SKIP_VERSION_CHECK: "1", PI_TELEMETRY: "0",
+    PI_OFFLINE: "1", PI_SKIP_VERSION_CHECK: "1",
     XDG_CACHE_HOME: join(root, "cache"), XDG_CONFIG_HOME: join(root, "config"),
     XDG_DATA_HOME: join(root, "data"), XDG_STATE_HOME: join(root, "state"),
     TMPDIR: join(root, "tmp"), TMP: join(root, "tmp"), TEMP: join(root, "tmp"),
@@ -86,7 +86,9 @@ async function runFixture(root, piRoot) {
       .map((name) => name.slice(0, -3)).sort();
     assert.ok(expectedPrompts.length > 0, "unrelated prompts remain available");
     assert.deepEqual(prompts.prompts.map((prompt) => prompt.name).sort(), expectedPrompts);
-    const globalContext = loader.getAgentsFiles().agentsFiles.find((file) => file.path === join(agentDir, "AGENTS.md"));
+    const contexts = loader.getAgentsFiles().agentsFiles;
+    assert.equal(contexts.length, 1, "the linked project context must not repeat the global instructions");
+    const globalContext = contexts.find((file) => file.path === join(agentDir, "AGENTS.md"));
     assert.equal(globalContext?.content, fs.readFileSync(join(agentDir, "AGENTS.md"), "utf8"), "runtime context loading remains enabled");
     console.log(`PASS production discovery (Pi ${pi.VERSION}): 7 local extensions, 6 tools, retired imports=0, prompt excluded, context enabled`);
   } finally {
@@ -125,10 +127,12 @@ if (process.argv[2] === "--fixture") {
       fs.mkdirSync(dirname(join(root, path)), { recursive: true });
       fs.copyFileSync(join(repository, path), join(root, path));
     }
+    // The project can expose the same instructions through a second path.
+    fs.symlinkSync(join(root, "agent/AGENTS.md"), join(root, "cwd/AGENTS.md"));
     const settings = json(join(repository, "agent/settings.json"));
     // Package installs are outside this local discovery proof. Keep production resource filters unchanged.
     fs.writeFileSync(join(root, "agent/settings.json"), JSON.stringify({
-      ...settings, packages: [], defaultProjectTrust: "never", enableInstallTelemetry: false, enableAnalytics: false,
+      ...settings, packages: [], defaultProjectTrust: "never", enableAnalytics: false,
     }));
     const result = childProcess.spawnSync(process.execPath, [filename, "--fixture", root, piRoot], {
       cwd: join(root, "cwd"), env: environment(root), encoding: "utf8", timeout: 45000,
