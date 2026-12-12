@@ -195,12 +195,14 @@ firebase emulators:start --only dataconnect --import=./seed-data
 
 ### Explicit Authorization and Target
 
-Deployment and Cloud SQL migration require explicit user instruction for each exact action. Confirm the project, service, connector, database, and requested scope. Read-only schema comparison is not migration permission. Local implementation can finish with deployment deferred.
+Deployment and Cloud SQL migration require explicit user instruction for each exact action. Confirm the project, service, connector, database, and requested scope. A schema comparison does not authorize migration. Local implementation can finish with deployment deferred.
+
+Firebase CLI 15.39.0 can enable `firebasedataconnect.googleapis.com` and `sqladmin.googleapis.com` before `dataconnect:sql:diff` or `dataconnect:services:list`. Verify both services are already enabled on the target project using independent read-only evidence. Otherwise stop unless the user explicitly authorizes the necessary enablement. Do not run either command as a service probe.
 
 Test locally and review the production SQL diff for breaking changes before any authorized deployment:
 
 ```bash
-# Read-only comparison against the selected live target
+# Only after satisfying the service-enablement gate above
 firebase dataconnect:sql:diff --project <project-id>
 
 # Deploy the service only when that exact deployment is authorized

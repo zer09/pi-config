@@ -57,7 +57,9 @@ Retain existing classifications, metadata and local gates. No CLI updates. Struc
 | impeccable | Explicit policy exclusion. Structural check only. | Excluded |
 | firebase-basics | npm 15.39.0. Refreshed grouped help and engine facts. Six help forms, version, seven tests and Ruff passed. | `786fb41` |
 | firebase-auth-basics | App authentication and privileged-write boundaries unchanged. Four tests passed. | No change |
-| firebase-firestore | Corrected 15.39.0 filter order. Creation still reads the original first entry. Synthetic selector checks and 18 contracts on each of 15.37.0 and 15.39.0 passed. | This unit |
+| firebase-firestore | Corrected 15.39.0 filter order. Creation still reads the original first entry. Synthetic selector checks and 18 contracts on each of 15.37.0 and 15.39.0 passed. | `dd006cc` |
+| firebase-app-hosting-basics | Backend API gates match 15.39.0. Static list/get help passed. Rollout listing still returns root help. | No change |
+| firebase-data-connect | Gated SQL diff and service listing. Four help forms and mocked enablement branches passed. | This unit |
 
 ## Pending package cutover
 

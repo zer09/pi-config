@@ -11,6 +11,7 @@ Firebase Data Connect was renamed to **Firebase SQL Connect**. Both names in the
 
 - Reads, local edits, emulation, compilation, and SDK generation are allowed within the requested local task. Deploys, Cloud SQL migrations, database/data writes, Firebase project mutations, service enablement, and other hosted mutations require explicit user instruction for the exact action and target.
 - Initialization is not blanket provisioning permission. Inspect existing configuration first; keep an authorized local init local. Stop before prompts that create hosted resources, enable services, or change project state without exact authorization. Login and active-project changes also require the user's request or agreement.
+- `dataconnect:sql:diff` and `dataconnect:services:list` can enable the Data Connect and Cloud SQL Admin APIs. Verify both are already enabled on the exact project through independent read-only evidence, or stop unless the user explicitly authorizes the necessary enablement. Neither command is a safe way to check service state.
 - Never print, save, or commit credentials, tokens, service account keys, or private keys. Configure test clients for the local emulator rather than a live backend.
 
 ## Operation strategy
