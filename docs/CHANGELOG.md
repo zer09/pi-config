@@ -10,7 +10,7 @@ With ChatGPT subscription authentication, `/fastlane` and `--fastlane` can now r
 
 ## Crit 0.25.1 and PostHog Printing Press 2026.12.1 installed
 
-Updated both Go executables and verified their installed versions and help offline. Both Crit skills now require approval for repository names sent when sharing. The PostHog skill prevents scoped live reads from falling back to unfiltered cached lists. The new 250-row test passed. Both PostHog releases had the same 186 failing upstream storage tests. See the [CLI verification and rollback notes](changelogs/pi-1.10.0-sequential-maintenance.md#cli-follow-up-and-rollback).
+Updated both Go executables and verified their installed versions and help offline. Both Crit skills now require approval for repository names sent when sharing. The PostHog skill prevents scoped live reads from falling back to unfiltered cached lists. It extracts the current project ID without saving the account response and stops if the lookup fails. The new 250-row test passed. Both PostHog releases had the same 186 failing upstream storage tests. See the [CLI verification and rollback notes](changelogs/pi-1.10.0-sequential-maintenance.md#cli-follow-up-and-rollback).
 
 ## Pi 1.10.0 verified, Blackhole and BTW repairs installed
 

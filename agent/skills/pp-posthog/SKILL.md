@@ -14,7 +14,7 @@ Use the local `posthog-pp-cli` for PostHog reads and carefully gated writes. Pos
 - Verify connectivity with `posthog-pp-cli doctor` only within an authorized authenticated-read task. For offline maintenance, use version and help checks only. Do not print tokens, OAuth headers, config secrets, cookies, `api_token`, or full config files.
 - For authorized live identity and project reads, use `--data-source live` to prevent fallback to unfiltered cached rows. For offline requests, skip connectivity and identity calls. Verify the cache belongs to the intended project before using it, or stop if scope is unclear.
 - Prefer `--agent` for read-only commands. Use `--select` for output filtering only when the subcommand's `--help` defines that meaning; see the [command reference](references/commands.md#project-scoped-reads) for the events exception.
-- Do not print raw `users retrieve @me` output. It can include email and team tokens; parse only the fields needed, usually `.results.team.project_id`.
+- Never print or save the raw `users retrieve @me` response. It can include email and team tokens. Extract only the fields needed in memory.
 - `posthog-pp-cli sync` reads from PostHog and writes local SQLite. Run it only for a requested sync, hydration or refresh. An offline search alone does not authorize it.
 - For remote mutations, do a `--dry-run` first when supported and ask for confirmation unless the user has already requested that exact mutation. Remember `--agent` includes `--yes`, so do not use it casually on destructive commands.
 - Never automatically replay a write after an ambiguous transport or 5xx failure. Inspect the target state before any separately authorized retry; the write may already have succeeded.
@@ -25,13 +25,7 @@ Use the local `posthog-pp-cli` for PostHog reads and carefully gated writes. Pos
    ```bash
    posthog-pp-cli doctor
    ```
-2. Resolve the current project ID without printing the full user response:
-   ```bash
-   tmp=$(mktemp)
-   trap 'rm -f "$tmp"' EXIT
-   posthog-pp-cli users retrieve @me --data-source live --agent > "$tmp"
-   project_id=$(jq -r '.results.team.project_id // .team.project_id' "$tmp")
-   ```
+2. If you need the current project ID, use the [identity filter](references/commands.md#health-and-identity). Stop if the lookup fails or the project does not match the requested target.
 3. Inspect help before syntax-sensitive commands:
    ```bash
    posthog-pp-cli --help

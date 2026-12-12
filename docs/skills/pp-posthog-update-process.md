@@ -68,7 +68,7 @@ Treat upstream as input, not final truth. Local Pi safety gates, compactness, an
 - PostHog is a hosted service: default to read-only.
 - Preserve the 2026.9.1 fail-closed write behavior: do not assume an ambiguous transport or 5xx write failed safely, and do not replay it automatically. Inspect the target state before any separately authorized retry.
 - Remote writes require explicit user instruction for the exact create/update/delete/import/bulk action.
-- Do not print secrets, OAuth headers, PostHog personal keys, config files, team `api_token`, cookies, or full `users retrieve @me` responses.
+- Do not print or save secrets, OAuth headers, PostHog personal keys, config files, team `api_token`, cookies, or full `users retrieve @me` responses. Test the project ID filter with synthetic direct and wrapped responses. Missing or invalid IDs, multiple responses and CLI errors must stop the workflow.
 - Use `--agent` for read-only commands, but avoid casual `--agent` on destructive commands because it includes `--yes`.
 - Use `--data-source live` on authorized identity and project reads. The automatic fallback can return cached rows across projects. Do not infer project scope from a local request path or page limit.
 - Treat `posthog-pp-cli sync` as local cache hydration: run when requested, summarize `sync_summary`, and do not dump large JSONL output.

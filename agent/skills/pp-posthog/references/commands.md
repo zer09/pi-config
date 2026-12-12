@@ -19,13 +19,15 @@ posthog-pp-cli doctor
 posthog-pp-cli users retrieve @me --data-source live --agent --select id,uuid,is_staff
 ```
 
-Do not print raw `users retrieve @me` output; it may include email or team token fields. For project ID, save to a temp file and parse only the needed field:
+For the current project ID, pipe the response directly to `jq`. Never print or save the full response because it can contain email and team tokens. Stop if the CLI fails or the response lacks a single positive project ID.
 
 ```bash
-tmp=$(mktemp)
-trap 'rm -f "$tmp"' EXIT
-posthog-pp-cli users retrieve @me --data-source live --agent > "$tmp"
-project_id=$(jq -r '.results.team.project_id // .team.project_id' "$tmp")
+project_id=$(
+  set -o pipefail
+  posthog-pp-cli users retrieve @me --data-source live --agent |
+    jq -ers 'select(length == 1) | .[0] | (.results // .) | .team.project_id |
+             tostring | select(test("^[1-9][0-9]*$"))'
+) || exit 1
 ```
 
 ## Discover commands
@@ -41,7 +43,7 @@ Known drift confirmed on `posthog-pp-cli 2026.12.1`: top-level `organizations` a
 
 ## Project-scoped reads
 
-Most resource commands need `<project_id>`. Resolve it from the current user response via the temp-file pattern above and avoid printing sensitive fields.
+Most resource commands need `<project_id>`. Verify it against the requested target. Do not substitute the current project for a different requested project.
 
 ```bash
 posthog-pp-cli projects feature-flags list <project_id> --data-source live --limit 20 --agent --select id,key,active,created_at
