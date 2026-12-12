@@ -13,7 +13,7 @@ The official guide recommends OAuth and manual keys only when OAuth is unavailab
 ## Preserve the local contract
 
 - Keep two-key frontmatter, quoted UI strings, a 25–64 character short description, and the exact `$outpour-mcp` token in a read-only default prompt. Route Outpour data/schema requests and explicitly requested contact/task changes, not generic CRM, writing, or other services.
-- Recommend Node.js 22+. The offline suite is tested on 24.22.1; Node 18 compatibility is not established. Do not turn an untested runtime floor into a tested claim.
+- Recommend Node.js 22+. The offline suite passed on 24.22.1 and 26.15.0 (229 tests on Pi 1.10.0); Node 18 compatibility is not established. Do not turn an untested runtime floor into a tested claim.
 - Require only environment-key presence. Never print or persist a key or put credentials in commands, logs, files, examples, or documentation. Preserve redaction of raw, JSON-escaped, and nested diagnostics; redaction does not make ministry records safe to retain.
 - Pin the exact endpoint `https://mcp.outpour.app/mcp`. Accept `OUTPOUR_MCP_URL` only when absent, empty, or exactly that string. Reject all alternatives and redirects before forwarding credentials; never relax this for troubleshooting.
 - Preserve the 30-second request deadline, 8 MiB response limit, 100-page catalog cap, validated `2025-03-26` negotiation, matching response IDs, and streaming server-sent event handling. Discover the complete validated tool catalog before selecting a tool, without enumerating ministry records.

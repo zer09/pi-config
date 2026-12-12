@@ -36,7 +36,12 @@ Retain existing classifications, metadata and local gates. No CLI updates. Struc
 | pp-posthog | Go 2026.10.1 `986b1df`. Corrected installer advice, implicit first-project selection and stale flag fields. Help and extracted Go selector passed offline. | `761996f` |
 | notion | Bun ntn 0.23.38: matched all ten files, compared eleven help pages. Version only. | `f0dbdb5` |
 | nlm-skill | uv 0.19.2: 147 files, 224 help schemas, 14 tests. Stop on unconfirmed import and reconcile sources. | `c7addbd` |
-| playwright-cli | npm 0.1.26: stable raw snapshot keys, inline and file paths. Version, root and 39 help pages, 8 tests and Ruff passed. | This unit |
+| playwright-cli | npm 0.1.26: stable raw snapshot keys, inline and file paths. Version, root and 39 help pages, 8 tests and Ruff passed. | `b5a80da` |
+| convert-documents-to-markdown | npx AnyDoc 0.2.5 cache matches the exact archive. Wrapper and OCR safety tests 41/41. | No change |
+| outpour-mcp | Updated the tested Node version. All 229 offline endpoint, authorization and helper tests passed on 26.15.0. | Small batch |
+| uv | Cargo uv/uvx 0.13.14. Clarified environment pre-check after reproducing `.venv` creation with `--no-sync`. | Small batch |
+| ruff | uv tool 0.17.7. Upstream guidance unchanged. Lint, format check, E501 and scoped fix flags verified. | No runtime change |
+| ty | uv tool 1.4.0. All four rules and scoped flags passed. Installed uv meets the integration minimum. | No runtime change |
 
 ## Pending package cutover
 

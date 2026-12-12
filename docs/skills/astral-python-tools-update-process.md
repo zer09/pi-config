@@ -9,9 +9,16 @@ Before and after syncing upstream, apply `local-skill-update-invariants.md`. Ups
 ## Source of truth
 
 - Canonical upstream repository: https://github.com/astral-sh/agent-plugins (verified redirect from `astral-sh/claude-code-plugins`).
-- Current upstream commit compared: `855418fb9ebfada49a8345a5c3ada9db2cdc2419` on `main`.
-- Prior comparison: `f3ce88a7ba830f53afd6d944c1d0278ed318e142`.
-- Current installed/latest captured CLIs reviewed: `uv`/`uvx 0.13.9`, `ruff 0.17.6`, and `ty 0.0.107` (Pi 1.6.0 post-upgrade check, 2026-11-21). The older versions below are historical, not downgrade targets.
+- Current upstream commit compared: `5909ea5a409ca1c5cd089c5129fcd0c3467cf67f` on `main`.
+- Prior comparison: `855418fb9ebfada49a8345a5c3ada9db2cdc2419`.
+- Historical versions reviewed: `uv`/`uvx 0.13.9`, `ruff 0.17.6`, and `ty 0.0.107` (Pi 1.6.0 post-upgrade check, 2026-11-21). The older versions below are historical, not downgrade targets.
+
+## Pi 1.10.0 post-upgrade check
+
+- Cargo `uv`/`uvx 0.13.14`: upstream skill unchanged at `5909ea5a`. Reviewed 0.13.10 through 0.13.14 and checked help offline. In a disposable project, `--no-sync` created a missing `.venv` but reused an existing matching environment without writing `uv.lock`. Verify the environment first. Missing script locks with `--locked` or `--frozen` now exit 1.
+
+- uv tool `ruff 0.17.7`: unchanged upstream guidance. Lint, format check, fix flags and E501 passed offline. The renamed rules do not affect the examples.
+- uv tool `ty 1.4.0`: unchanged upstream guidance. All four named rules resolved. Combined severity, platform and Python version flags passed a fixture check. Installed uv satisfies the new 0.13.2 integration minimum. No change to project dependencies or suppressions.
 
 ## Pi 1.6.0 post-upgrade check
 

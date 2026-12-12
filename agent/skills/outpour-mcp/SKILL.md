@@ -11,7 +11,7 @@ Use the bundled headless helper for Outpour reads by default. Contact and task w
 
 This helper is an intentional manual-key fallback, not an OAuth implementation. The [official setup guide](https://outpour.app/help/set-up-outpour-mcp) recommends OAuth for interactive clients and manual keys only when OAuth is unavailable. Point interactive users to that guide. Only owners enable MCP and create/revoke keys; admins can connect once enabled.
 
-- Recommend Node.js 22 or newer; offline tests ran on 24.22.1.
+- Recommend Node.js 22 or newer; offline tests passed on 24.22.1 and 26.15.0.
 - Require an existing `OUTPOUR_API_KEY` environment variable. Check only whether it exists; stop if missing. Never print, persist, or include the key in commands, logs, or files.
 - Use only `https://mcp.outpour.app/mcp`. `OUTPOUR_MCP_URL` may be absent, empty, or exactly that string; every different value and all redirects are rejected. Do not substitute another endpoint.
 - Each request has a 30-second deadline and an 8 MiB response limit. Tool discovery validates all catalog pages, up to 100, separately from ministry-record pagination. The helper requires protocol `2025-03-26`.
