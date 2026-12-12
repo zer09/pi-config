@@ -63,7 +63,7 @@
         }
       }
     },
-    "gpt-6.2-astra": {
+    "gpt-6.3-astra": {
       "providers": {
         "openai-codex": {
           "thinking": ["medium", "high", "xhigh", "max"],
@@ -410,7 +410,7 @@
     "gate-b": {
       "tiers": [
         {
-          "model": "gpt-6.2-astra",
+          "model": "gpt-6.3-astra",
           "thinking": "xhigh",
           "providers": [
             "openai-codex",
@@ -472,7 +472,7 @@
       "overridePolicy": "allowed",
       "tiers": [
         {
-          "model": "gpt-6.2-astra",
+          "model": "gpt-6.3-astra",
           "thinking": "max",
           "providers": [
             "openai-codex",
