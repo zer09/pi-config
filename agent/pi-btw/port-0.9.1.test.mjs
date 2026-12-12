@@ -9,12 +9,12 @@ import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { gunzipSync } from "node:zlib";
 import test from "node:test";
-import { reapplyModelRuntimePatch } from "./reapply-model-runtime-patch-0.8.1.mjs";
+import { reapplyModelRuntimePatch } from "./reapply-model-runtime-patch-0.9.1.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const integrity = "sha512-Aol1JFiillvkAjtv4elc9sVg8Cb8XqIvEsPUMm4AD4csLELHrqvcRqCEJxAH4oLFYjxJ3uHO+sPYz1BD1B6o9A==";
-const archive = process.env.PI_BTW_0_8_1_TARBALL;
-assert.ok(archive && isAbsolute(archive), "Supply the separately acquired, SRI-pinned pi-btw@0.8.1 archive");
+const integrity = "sha512-e3dI4NAFweXk2YmnfJ+72AYjpoTr7gEFBrQeT4XsvgZlO65CVJstXcuID+3o/cEVA9K3G3xPq8pdpTtHqUF0QA==";
+const archive = process.env.PI_BTW_0_9_1_TARBALL;
+assert.ok(archive && isAbsolute(archive), "Supply the separately acquired, SRI-pinned pi-btw@0.9.1 archive");
 assert.ok(process.env.TMPDIR && isAbsolute(process.env.TMPDIR), "Supply a disposable OS TMPDIR");
 const hostRoot = process.env.PI_BTW_HOST_ROOT;
 assert.ok(hostRoot && isAbsolute(hostRoot), "Bind explicitly to the isolated target host");
@@ -23,7 +23,7 @@ const ts = require("typescript");
 assert.equal(ts.version, "6.0.3");
 const manifest = JSON.parse(readFileSync(join(hostRoot, "package.json")));
 assert.equal(manifest.name, "@earendil-works/pi-coding-agent");
-assert.equal(manifest.version, "1.6.0");
+assert.equal(manifest.version, "1.10.0");
 const pi = await import(join(hostRoot, "dist/index.js"));
 const ai = await import(join(hostRoot, "../../@earendil-works/pi-ai/dist/index.js"));
 const stockCall = "await modelRuntime.setRuntimeApiKey(model.provider, auth.apiKey);";
@@ -71,7 +71,7 @@ function extract(bytes, target) {
 }
 
 function fixture(check) {
-  const root = mkdtempSync(join(tmpdir(), "pi-btw-0.8.1-port-"));
+  const root = mkdtempSync(join(tmpdir(), "pi-btw-0.9.1-port-"));
   assert.equal(statSync(root).mode & 0o777, 0o700);
   const packageRoot = join(root, "package");
   extract(readFileSync(archive), packageRoot);
@@ -96,7 +96,7 @@ function compile(source, startText, endText, expression, bindings) {
 }
 
 function runtimeOptions(source, ModelRuntime) {
-  return compile(source, "async function createBtwModelRuntimeOptions(", "\nfunction hasResolvedAuthValues", "createBtwModelRuntimeOptions", { ModelRuntime });
+  return compile(source, "async function createBtwModelRuntimeOptions(", "\nconst PROVIDER_OWNERSHIP_ERROR", "createBtwModelRuntimeOptions", { ModelRuntime });
 }
 
 test("SRI refusal precedes all extraction writes", () => {
@@ -113,12 +113,12 @@ test("clean application, reinstall, full fingerprints and byte/mtime idempotence
   fixture((root) => {
     const before = snapshot(root);
     const source = before["extensions/btw.ts"].bytes.toString();
-    assert.equal(source.split(stockCall).length - 1, 1, "stock 0.8.1 still omits the signal");
+    assert.equal(source.split(stockCall).length - 1, 1, "stock 0.9.1 still omits the signal");
     assert.equal(source.includes(patchedCall), false);
     assert.match(reapplyModelRuntimePatch(root), /^patched:/);
     const after = snapshot(root);
     assert.equal(after["extensions/btw.ts"].bytes.toString(), source.replace(stockCall, patchedCall));
-    assert.equal(hash(after["extensions/btw.ts"].bytes), "7ad87e46639723979d7e199f22db7739ced696efd3a8451afc69d86446eadc8d");
+    assert.equal(hash(after["extensions/btw.ts"].bytes), "a9e9ae8dd64790b949d1de95200fd721b042834bf23538d32cd8472c0cc1153d");
     for (const rel of Object.keys(before)) if (rel !== "extensions/btw.ts") assert.deepEqual(after[rel], before[rel]);
     assert.match(reapplyModelRuntimePatch(root), /^already patched:/);
     assert.deepEqual(snapshot(root), after);
@@ -133,7 +133,7 @@ test("clean application, reinstall, full fingerprints and byte/mtime idempotence
 });
 
 test("wrong identity/version, all-file drift, missing/extra files and partial anchors refuse before writing", () => {
-  for (const [field, value] of [["name", "other"], ["version", "0.7.1"], ["version", "0.8.0"]]) {
+  for (const [field, value] of [["name", "other"], ["version", "0.7.1"], ["version", "0.8.1"]]) {
     fixture((root) => {
       const path = join(root, "package.json");
       const pkg = JSON.parse(readFileSync(path));
@@ -176,7 +176,7 @@ test("wrong identity/version, all-file drift, missing/extra files and partial an
 
 test("implicit, linked/shared, repository, temp-root, outside-temp and node_modules targets refuse", () => {
   assert.throws(() => reapplyModelRuntimePatch(), /explicit isolated/);
-  assert.throws(() => execFileSync(process.execPath, [join(here, "reapply-model-runtime-patch-0.8.1.mjs")], { stdio: "pipe" }));
+  assert.throws(() => execFileSync(process.execPath, [join(here, "reapply-model-runtime-patch-0.9.1.mjs")], { stdio: "pipe" }));
   for (const path of [join(here, "../.."), tmpdir(), "/usr"]) assert.throws(() => reapplyModelRuntimePatch(path), /non-isolated/);
   fixture((root, parent) => {
     const link = join(parent, "linked");
@@ -280,6 +280,64 @@ test("stock ignores cancellation; patched target credential synchronization rece
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test("two BTW turns restore from the parent after shutdown without writing a child session", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "btw-restore-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const pkg = join(root, "package");
+  extract(readFileSync(archive), pkg);
+  reapplyModelRuntimePatch(pkg);
+  const parent = pi.SessionManager.inMemory(root);
+  const ctx = {
+    cwd: root, sessionManager: parent, hasUI: false, isProjectTrusted: () => false,
+    isIdle: () => true, getSystemPrompt: () => "fixture", model: { id: "fixture", provider: "offline", api: "test" },
+    modelRegistry: { getRegisteredNativeProvider() {}, getRegisteredProviderConfig() {},
+      getProviderAuthStatus: () => ({ source: "none" }), getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "fake" }) },
+  };
+  const seeds = [], prompts = [];
+  let disposed = 0;
+  const host = { ...pi, getAgentDir: () => root, async createAgentSession({ sessionManager }) {
+    assert.equal(sessionManager.isPersisted(), false);
+    assert.equal(sessionManager.getSessionFile(), undefined);
+    assert.equal(sessionManager.getCwd(), root);
+    const messages = sessionManager.buildSessionContext().messages;
+    seeds.push(structuredClone(messages));
+    return { session: { state: { messages }, subscribe: () => () => {}, async abort() {}, dispose() { disposed++; },
+      async prompt(question) {
+        prompts.push(question);
+        messages.push({ role: "user", content: question }, { role: "assistant", stopReason: "stop",
+          content: [{ type: "text", text: `reply ${question}` }] });
+      } } };
+  } };
+  const modules = { "@earendil-works/pi-coding-agent": host, "@earendil-works/pi-ai": ai,
+    "@earendil-works/pi-tui": await import(join(hostRoot, "../pi-tui/dist/index.js")), "./btw-ssh-workspace": {} };
+  for (const name of ["./btw-extension-tools", "./btw"]) {
+    const source = readFileSync(join(pkg, "extensions", `${name}.ts`), "utf8");
+    const code = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
+    modules[name] = {};
+    runInNewContext(code, { exports: modules[name], require: id => modules[id] ?? require(id), process, console, setTimeout, clearTimeout });
+  }
+  async function start() {
+    const events = {}, commands = {};
+    modules["./btw"].default({ on(name, fn) { events[name] = fn; }, registerCommand(name, cmd) { commands[name] = cmd; },
+      registerMessageRenderer() {}, registerShortcut() {}, getThinkingLevel: () => "off", sendMessage() {},
+      appendEntry: (type, data) => parent.appendCustomEntry(type, data) });
+    await events.session_start({}, ctx);
+    return { ask: question => commands.btw.handler(question, ctx), stop: () => events.session_shutdown({}, ctx) };
+  }
+  const first = await start();
+  await first.ask("first");
+  await first.ask("second");
+  await first.stop();
+  const restarted = await start();
+  await restarted.ask("third");
+  await restarted.stop();
+  assert.deepEqual(prompts, ["first", "second", "third"]);
+  assert.equal(disposed, 2);
+  assert.equal(seeds.length, 2);
+  assert.match(JSON.stringify(seeds[1]), /reply first.*reply second/);
+  assert.deepEqual(readdirSync(root), ["package"]);
+});
+
 test("inherited toolsAdded/toolsRemoved are stripped without changing canonical parent content; defaults remain empty/local", async () => {
   const root = mkdtempSync(join(tmpdir(), "pi-btw-defaults-"));
   try {
@@ -312,6 +370,7 @@ test("inherited toolsAdded/toolsRemoved are stripped without changing canonical 
     for (const projectTrusted of [false, true]) {
       const options = { cwd, agentDir, projectTrusted };
       assert.equal(JSON.stringify(await exports.readBtwExtensionSources(options)), "[]");
+      assert.equal(JSON.stringify(await exports.readBtwProviderExtensionSources(options)), "[]");
       assert.equal(await exports.readBtwWorkspaceMode(options), "local");
     }
     assert.deepEqual(readdirSync(agentDir), [], "no BTW install or configuration was created");

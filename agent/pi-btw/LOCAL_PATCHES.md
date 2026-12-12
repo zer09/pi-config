@@ -1,6 +1,10 @@
 # Local pi-btw patches
 
-The only maintained helper is `reapply-model-runtime-patch-0.8.1.mjs`. Run `port-0.8.1.test.mjs` with `PI_BTW_0_8_1_TARBALL`, `PI_BTW_HOST_ROOT` (the isolated Pi 1.6.0 package), and a disposable `TMPDIR`. It checks cancellation against stock and repaired code, exact output, refusals and repeated application. Past helpers and their upgrade tests are available at `d752800`.
+## Pi 1.10.0: 0.9.1 prepared, not installed
+
+Run `port-0.9.1.test.mjs` with `PI_BTW_0_9_1_TARBALL`, `PI_BTW_HOST_ROOT` (the isolated Pi 1.10.0 package), TypeScript 6.0.3 and a disposable `TMPDIR`. Use `reapply-model-runtime-patch-0.9.1.mjs` only on that archive's private extraction. The 0.8.1 pair remains available at `628e5f6`.
+
+Stock still leaves credential synchronization pending on abort. Only `extensions/btw.ts` changes (`8e2784c5` to `a9e9ae8d`), passing the command signal. The child and summarizer use in-memory sessions, not implicit `open(path)` directories. The seven checks include two turns, shutdown and parent-branch restore with a mocked prompt, cancellation on the real model runtime, and empty child tool and provider extension sources. No SSH, new provider or resource was enabled. The updated package-owned skill stays stock. See the [cutover record](../../docs/changelogs/pi-1.10.0-sequential-maintenance.md).
 
 ## Pi 1.6.0: installed bytes verified
 

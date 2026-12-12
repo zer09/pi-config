@@ -7,19 +7,19 @@ import { fileURLToPath } from "node:url";
 
 // Candidate only: an explicit extracted package under the isolated OS TMPDIR.
 // No default/live target, dependency loading, subprocesses, or downloads.
-// Verified pi-btw@0.8.1 archive:
-// sha512-Aol1JFiillvkAjtv4elc9sVg8Cb8XqIvEsPUMm4AD4csLELHrqvcRqCEJxAH4oLFYjxJ3uHO+sPYz1BD1B6o9A==
+// Verified pi-btw@0.9.1 archive:
+// sha512-e3dI4NAFweXk2YmnfJ+72AYjpoTr7gEFBrQeT4XsvgZlO65CVJstXcuID+3o/cEVA9K3G3xPq8pdpTtHqUF0QA==
 const fingerprints = [
-  ["package.json", "13638ba6fb0270cdffe994b705c1d50df6591bb12ca7ca151115c61df9e641cb"],
-  ["extensions/btw.ts", "2135f3dd58eac0dbba728982794ebba6a84bc2dcb372f4e89ce583749fd3e7b1"],
-  ["extensions/btw-extension-tools.ts", "4c4bbc2b675ab16b8330dcadb6acfe05678c3c36f62611f61bfecea297b9fe65"],
+  ["package.json", "741c0f6a12ddce128a1e24c9fc37663256846ed6fc9b770c2ffcb865b598321a"],
+  ["extensions/btw.ts", "8e2784c5dacc75e590f2157453c82aea36960c019ef9ed10a3d7f842d46b3336"],
+  ["extensions/btw-extension-tools.ts", "73981a403d8269f6a1f226036db4b53f63c413240d2a8ee80569ffa80306e46a"],
   ["extensions/btw-ssh-workspace.ts", "176aff249c75a46bc80c5c329a6c33ebfc99979f1fc039fb26670b85ada8b8db"],
-  ["skills/btw/SKILL.md", "f29ad6707c1440d4f14f9087f444989cfaf82efe8803f232f0e51aac606bee45"],
-  ["README.md", "84328b514388c3a8885b38fdf03385492c873a858f399dcedc9432c4b6269b07"],
+  ["skills/btw/SKILL.md", "dc160c69ad1f3935c7f7b5b86853877e6b093a58d1c0b53afd30766543611a72"],
+  ["README.md", "ab2cdaad715195904c3610b253f5ddc645bd1fc88e13658434cef06a1f118a5d"],
   ["LICENSE", "724b6178338d5b81f4f931d5d859dda625b961832c45f2b5eca71545bc6454bd"],
   ["docs/btw-overlay.png", "9beaf91173519378b3fbe866ebae349438a68b497e94aa7cc7204139c6a101b4"],
 ];
-const patchedFingerprint = "7ad87e46639723979d7e199f22db7739ced696efd3a8451afc69d86446eadc8d";
+const patchedFingerprint = "a9e9ae8dd64790b949d1de95200fd721b042834bf23538d32cd8472c0cc1153d";
 const stockCall = "await modelRuntime.setRuntimeApiKey(model.provider, auth.apiKey);";
 const patchedCall = "await modelRuntime.setRuntimeApiKey(model.provider, auth.apiKey, { signal: ctx.signal });";
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -55,7 +55,7 @@ function checkInventory(root, prefix = "") {
 
 export function reapplyModelRuntimePatch(target) {
   if (typeof target !== "string" || target.trim() === "") {
-    throw new Error("Supply an explicit isolated pi-btw@0.8.1 package directory under TMPDIR.");
+    throw new Error("Supply an explicit isolated pi-btw@0.9.1 package directory under TMPDIR.");
   }
   const root = resolve(target);
   const repository = realpathSync(resolve(dirname(fileURLToPath(import.meta.url)), "../.."));
@@ -70,8 +70,8 @@ export function reapplyModelRuntimePatch(target) {
 
   const manifest = readIsolatedFile(root, "package.json");
   const pkg = JSON.parse(manifest);
-  if (pkg.name !== "pi-btw" || pkg.version !== "0.8.1") {
-    throw new Error("Expected exactly pi-btw@0.8.1; no files changed.");
+  if (pkg.name !== "pi-btw" || pkg.version !== "0.9.1") {
+    throw new Error("Expected exactly pi-btw@0.9.1; no files changed.");
   }
   const actualFiles = checkInventory(root).sort();
   const expectedFiles = fingerprints.map(([rel]) => rel).sort();
@@ -95,12 +95,12 @@ export function reapplyModelRuntimePatch(target) {
       throw new Error(`Drifted file: ${rel}`);
     }
   }
-  if (alreadyPatched) return "already patched: isolated pi-btw@0.8.1 cancellation-aware runtime auth";
+  if (alreadyPatched) return "already patched: isolated pi-btw@0.9.1 cancellation-aware runtime auth";
   writeFileSync(join(root, "extensions", "btw.ts"), source.replace(stockCall, patchedCall));
-  return "patched: isolated pi-btw@0.8.1 cancellation-aware runtime auth";
+  return "patched: isolated pi-btw@0.9.1 cancellation-aware runtime auth";
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.length !== 3) throw new Error("Usage: helper $TMPDIR/isolated-pi-btw-0.8.1-package");
+  if (process.argv.length !== 3) throw new Error("Usage: helper $TMPDIR/isolated-pi-btw-0.9.1-package");
   console.log(reapplyModelRuntimePatch(process.argv[2]));
 }
