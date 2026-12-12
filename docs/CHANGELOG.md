@@ -6,7 +6,7 @@ Background memory work now incurs OpenAI API charges. The observer and reflector
 
 ## Fastlane supports GPT-6.3 Astra
 
-With ChatGPT subscription authentication, `/fastlane` and `--fastlane` can now request Fast mode for `gpt-6.3-astra`. Fastlane stays off by default. Fast mode increases subscription usage.
+The enabled model list replaces GPT-6.2 Astra with GPT-6.3 Astra. GPT-6.2 Sol remains the default. With ChatGPT subscription authentication, `/fastlane` and `--fastlane` can now request Fast mode for `gpt-6.3-astra`. Fastlane stays off by default. Fast mode increases subscription usage.
 
 ## Crit 0.25.1 and PostHog Printing Press 2026.12.1 installed
 

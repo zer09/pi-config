@@ -36,7 +36,7 @@ Current defaults:
 | Setting                | Value                       |
 | ---------------------- | --------------------------- |
 | Default provider       | `openai-codex`              |
-| Default model          | `gpt-6.2-sol` (GPT-6.2 Astra also enabled) |
+| Default model          | `gpt-6.2-sol` (GPT-6.3 Astra also enabled) |
 | Default thinking level | `xhigh`                     |
 | Theme                  | `dark` saved baseline; startup wrapper uses write-free `--use-theme` selection |
 | Transport              | `websocket-cached`          |
@@ -107,7 +107,7 @@ Local extensions live under `agent/extensions/`.
 
 Do not re-enable these resources, load them explicitly through CLI `-e` entries, alter child profiles to restore them, or bypass retirement with their CLIs. Use targeted native file reads and bounded shell searches/history/diagnostics instead. Preserve authenticated `gh` and the full unfiltered native Linear CLI exception. Sources, the prompt, installed dependencies, indexes, state, and caches remain retained; this retirement removes none of them.
 
-Normal loading exclusions and model instructions are not an OS security boundary. Shell access can still execute programs; no absolute shell prevention is claimed. Fresh synthetic Pi 1.6.0 parent discovery and RPC checks keep these resources excluded. A Pi process started before an upgrade keeps its old modules in memory until it fully restarts.
+Normal loading exclusions and model instructions are not an OS security boundary. Shell access can still execute programs; no absolute shell prevention is claimed. Synthetic Pi 1.10.0 parent discovery and RPC checks confirmed that these resources stay excluded. A Pi process started before an upgrade keeps its old modules in memory until it fully restarts.
 
 Delegated implementation follows one small, independently reviewable increment per fresh delegate, with code and regression tests together. The parent checks and reviews each increment before assigning the next, then reviews the integrated task. Children use small edit-and-check steps and existing patterns. These are model instructions, not runtime size limits; routing, supervision, fallback, and report parsing are unchanged. See [ADR 0019](docs/adr/0019-delegated-incremental-implementation.md).
 
