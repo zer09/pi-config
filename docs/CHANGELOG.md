@@ -2,7 +2,7 @@
 
 ## Blackhole workers use the OpenAI API first
 
-Background memory work now incurs OpenAI API charges. The observer and reflector use GPT-6.1 Terra at high reasoning. The dropper uses GPT-6 Luna at max. Each worker tries the same model on Codex next, then Google Gemini 3.5 Flash Lite. The active session model remains the last resort. Run `/reload` to apply the new order in an open session.
+Background memory work now incurs OpenAI API charges. The observer and reflector use GPT-6.1 Terra at high reasoning. The dropper uses GPT-6 Luna at max. Each worker tries the same model on Codex next, then Google Gemini 4 Hydrogen. Hydrogen replaces Gemini 3.5 Flash Lite and costs more when Google handles a request. The active session model remains the last resort. Run `/reload` to apply the new order in an open session.
 
 ## Fastlane supports GPT-6.3 Astra
 

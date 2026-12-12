@@ -45,7 +45,7 @@ for (const stage of ["observer", "reflector", "dropper"]) {
   workers[stage] = module[`run${stage[0].toUpperCase()}${stage.slice(1)}`];
 }
 const sourceConfigPath = new URL("./pi-blackhole-config.json", import.meta.url);
-assert.equal(hash(sourceConfigPath), "de809e405c2bd32c24e0b15c43d2d7b046aaf7a818ce2fd741974e61d7370f00");
+assert.equal(hash(sourceConfigPath), "1514750bb751b336ec17891ac3c5b9c7570be98658c4a491a1d28ae2807fbe89");
 const sourceConfig = json(sourceConfigPath);
 const configDir = join(process.env.PI_CODING_AGENT_DIR, "pi-blackhole");
 assert.ok(!existsSync(join(configDir, "pi-blackhole-config.json")), "use a fresh disposable agent directory");
@@ -129,7 +129,7 @@ for (const stage of ["observer", "reflector", "dropper"]) {
     for (const [provider, expectedId, level] of [
       ["openai", id, thinking],
       ["openai-codex", id, thinking],
-      ["google", "gemini-3.5-flash-lite", stage === "reflector" ? "medium" : "low"],
+      ["google", "gemini-4-hydrogen", stage === "reflector" ? "medium" : "low"],
     ]) {
       const resolved = await resolve(stage);
       assert.equal(resolved.source, "candidate");
@@ -139,6 +139,9 @@ for (const stage of ["observer", "reflector", "dropper"]) {
       assert.equal(stageThinkingLevel(blackhole, stage, resolved.candidateConfig), level);
       assert.equal(resolved.model.thinkingLevelMap[level], level);
       if (provider === "google") {
+        assert.equal(resolved.candidateConfig.contextWindow, 1_000_000);
+        assert.ok(resolved.candidateConfig.contextWindow <= resolved.model.contextWindow);
+        assert.equal(resolved.candidateConfig.cooldownHours, 1);
         // Skip Google for this stage without writing its one-hour cooldown to disk.
         blackhole.skipFailedForCycle(resolved.candidateConfig);
       } else {
