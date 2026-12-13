@@ -19,7 +19,7 @@ Use this Skill Maintenance Doc for the custom local `directus-browser` skill.
 - Keep the description focused on Directus Studio inspection/management through the user-authorized Browser Harness, not an enumeration of every Directus surface.
 - Before the root operating loop, explicitly load and apply `$pi-browser-harness` and its per-task Required User Setup Gate. Preserve the [Browser Harness update-process overlays](pi-browser-harness-update-process.md).
 - Require a supported running browser, debugging if needed, user-run `/browser-setup`, and explicit completion confirmation before any browser tool or state probe. Never call `browser_setup` for the user. Repeat the gate after disconnect.
-- Directus does not bypass consent, profile/account selection, manual login, dialog handling, or Browser Harness safety. Same-origin GET probes and scripts inherit this gate too.
+- Directus inherits consent, profile/account selection, [environment-specific login rules](../../agent/skills/pi-browser-harness/SKILL.md#login-by-environment), dialog handling, and Browser Harness safety. Same-origin GET probes and scripts inherit this gate too.
 - Keep snapshot as the default, surgical JavaScript reads, and screenshots only for visual verification. Preserve Directus vocabulary, task routing, OAS inspection, UI-first mutations, and fresh verification.
 - Keep `agents/openai.yaml` aligned with the description and exact `$directus-browser` token. Local routing changes do not constitute an upstream sync or a new review of official source versions.
 

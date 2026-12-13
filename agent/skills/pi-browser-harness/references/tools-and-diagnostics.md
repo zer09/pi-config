@@ -41,7 +41,7 @@ Keep tab operations inside the session's owned tabs. Isolation does not authoriz
 
 After setup confirmation, page-changing calls and supported reads can persist in a per-session journal. Password-field values are omitted, but ordinary typed values, URLs and page changes can remain. Pruning removes journal files idle for more than 30 days, not individual old entries; appending extends retention. Do not enter sensitive values merely because password fields are redacted.
 
-Use `browser_save_recipe` or `browser_run_recipe` only within the user's requested scope. Saving can write and trust a project recipe without a UI; replay runs steps without model review between them. Project approval covers exact file bytes and origin- or file-path-changing params, not permission for unrequested hosted writes. Recipes and setup capabilities do not bypass the root's per-task consent, chosen profile or manual-login boundaries.
+Use `browser_save_recipe` or `browser_run_recipe` only within the user's requested scope. Saving can write and trust a project recipe without a UI; replay runs steps without model review between them. Project approval covers exact file bytes and origin- or file-path-changing params, not permission for unrequested hosted writes. Keep the authorized profile and follow [Login by environment](../SKILL.md#login-by-environment). If replay stops for authentication, the user must sign in manually in every environment.
 
 ## Diagnose an action that appeared to do nothing
 

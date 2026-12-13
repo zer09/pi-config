@@ -16,7 +16,7 @@ Use this for token handling, script execution, API mutation gates, hosted-servic
 
 Allowed:
 
-- Ask the user to log in manually when the browser is unauthenticated.
+- Follow the Browser Harness [login rules for the environment](../../pi-browser-harness/SKILL.md#login-by-environment) when the browser is unauthenticated.
 - Use existing logged-in browser cookies implicitly through Studio UI or same-origin read-only `GET` probes.
 
 Not allowed by default:

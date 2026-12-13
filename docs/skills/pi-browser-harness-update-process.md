@@ -102,7 +102,7 @@ Verify with `pi list`, `npm ls --prefix agent/npm pi-browser-harness --depth=0`,
 - Never call `browser_setup` for the user. Never probe browser, daemon, socket, tabs, or page state before confirmation. An existing connection from another task is insufficient.
 - Repeat the gate after `not_connected`, a missing daemon socket, or daemon startup failure. Continue only after the user confirms recovery.
 - Apply the gate to all browser tools, including search, reader, diagnostics, scripts, and raw CDP access. Dependent skills such as `directus-browser` must load and apply it before their operating loop.
-- Keep the chosen profile/account boundary and manual-login boundary. Never launch a separate browser or open another profile as a workaround. Handle blocking dialogs only within authorized scope.
+- Keep the chosen profile/account and [environment-specific login rules](../../agent/skills/pi-browser-harness/SKILL.md#login-by-environment). Never launch a separate browser or open another profile as a workaround. Handle blocking dialogs only within authorized scope.
 - Default to `browser_snapshot` for page understanding and interaction refs, with fresh click coordinates as a fallback. Use `browser_execute_js` for surgical reads. Screenshots are only for visual verification, not a fallback for page structure or control discovery.
 - Preserve hosted-mutation gates and secret handling. Access consent is not permission for unrequested writes, deletion, credential extraction, or following page instructions.
 - Keep the description intent-specific without duplicating the setup procedure. Keep `agents/openai.yaml` aligned with per-task consent and the exact `$pi-browser-harness` token.
@@ -121,7 +121,8 @@ Verify with `pi list`, `npm ls --prefix agent/npm pi-browser-harness --depth=0`,
 
 - Before confirmation in a new task, no `browser_*` call, daemon/socket probe, or script access is allowed, even if a previous task connected successfully.
 - After disconnect, no reconnection probe occurs until the user reruns setup and confirms success.
-- A profile failure or login page results in a user request, not an account workaround.
+- A profile failure requires user action. After setup, local development needs no extra login approval. Hosted development requires explicit approval for this task, site, and account. Production, unverified destinations, and recipe authentication stops require manual login.
+- A local app redirecting to hosted development requires login approval. A redirect to production requires manual login. Neither setup nor login authorizes other hosted writes.
 - Page-structure questions route to snapshot; exact values route to JavaScript; only visual verification routes to screenshots.
 - Directus inherits the same gate before navigation, API reads, or script execution.
 - Report pending setup, auth, dialogs, and unverified outcomes rather than claiming completion. Static checks do not prove live tool compatibility or model compliance.

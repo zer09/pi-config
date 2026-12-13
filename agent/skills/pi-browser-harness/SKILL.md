@@ -30,9 +30,18 @@ after the user confirms success.
 
 - Harness tabs use one chosen browser profile, which determines the account, logins, cookies, and extensions. The user chooses it with `/browser-profile`; the choice persists across sessions.
 - First setup can pause for the profile picker. If the pinned profile cannot open automatically, ask the user to open that profile's window and retry, or choose another with `/browser-profile`.
-- Never open tabs in another profile as a workaround. A different profile can mean a different account.
-- You are attached to the user's real browser. Never launch your own. If authentication is required, stop and ask the user to log in manually. Do not extract or expose cookies, tokens, or credentials.
+- Never launch your own browser or open tabs in another profile as a workaround. A different profile can mean a different account.
 - If `browser_page_info` returns a dialog, handle it first with `browser_handle_dialog` within the user's authorized action; ask if the dialog's consequences are unclear.
+
+### Login by environment
+
+After setup confirmation, reuse the intended account's signed-in session. If the task requires a new login, identify both the app and the sign-in service from the user's instructions or trusted project configuration. A hostname such as `localhost` alone is not proof. Recheck redirects and apply the stricter rule.
+
+- **Local development:** Sign in with the intended development account without asking for additional permission.
+- **Hosted development:** Ask for permission to sign in and wait for approval unless the user already authorized login for this site and account in this task. Setup confirmation alone is not approval.
+- **Production or unverified environment:** Stop and ask the user to log in manually. Wait for confirmation before continuing.
+
+Use a development sign-in option or non-secret test credentials. Never extract or expose cookies, tokens, or credentials. If a secret would enter chat, tool arguments, or logs, or a second factor is required, ask the user to complete that step in the browser. If a recipe stops for authentication, always ask the user to sign in manually. Login permission does not authorize other actions.
 
 ## Task routing after confirmation
 

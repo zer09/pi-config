@@ -27,7 +27,7 @@ The async methods listed above return `{ success: true, data }` or `{ success: f
 - Scripts have full Node.js access in the Pi process. Path and timeout checks are not a sandbox or permission to exceed the task.
 - Do not use scripts for one-off actions; call `browser_*` tools directly after confirmation.
 - Do not call `browser_*` tools from inside a script. Sequence separate tool calls outside.
-- Keep the authorized profile/account. Do not launch a browser, bypass manual login, or extract credentials through script APIs.
+- Keep the authorized profile/account. Do not launch a browser, bypass the [login rules](../SKILL.md#login-by-environment), or extract credentials through script APIs.
 - A script must not turn inspection into hosted mutations or bulk changes without the user's exact request and target.
 - Keep output surgical and redact sensitive data. Do not save credentials or private page payloads in temporary scripts or logs.
 - Stop on disconnect and repeat the setup gate. Handle blocking dialogs under the root's authorization boundary, not by blindly accepting them.

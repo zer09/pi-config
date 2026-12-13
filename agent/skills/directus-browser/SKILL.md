@@ -13,12 +13,12 @@ For schema, permissions, flows, API/script use, or uncertain navigation, read `r
 
 Before the operating loop, load and apply [$pi-browser-harness](../pi-browser-harness/SKILL.md), including its Required User Setup Gate for every task. Stop until the user starts a supported browser, enables debugging if needed, runs `/browser-setup`, and explicitly confirms completion. Do not call `browser_setup` or probe browser/daemon/socket/tabs/page state before confirmation; repeat the gate after disconnect.
 
-Directus access does not bypass Browser Harness consent, the chosen profile/account, manual login, or its safety rules. Apply this boundary to navigation, same-origin GET probes, and scripts as well as UI actions.
+Directus inherits Browser Harness consent, the chosen profile/account, and all login and safety rules. Apply this boundary to navigation, same-origin GET probes, and scripts as well as UI actions.
 
 ## Operating loop
 
 1. Open the Directus URL. If unknown, ask for it.
-2. If login is required, stop and ask the user to log in manually in the browser.
+2. If login is required, follow [Login by environment](../pi-browser-harness/SKILL.md#login-by-environment) for the Directus instance and its sign-in service.
 3. Use `browser_snapshot` first for page structure and interaction refs. Prefer `[eN]` refs; use fresh snapshot coordinates only as a fallback.
 4. Navigate by visible labels and Directus concepts. Refresh the snapshot after navigation, major re-renders, or stale refs.
 5. Use `browser_execute_js` for precise DOM/form/table reads. Prefer Directus field data attributes when present: `data-collection`, `data-field`, `data-primary-key`.
