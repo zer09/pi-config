@@ -30,7 +30,7 @@ Safe default: additive nullable schema only.
 
 ## Required live inspection
 
-Only during an explicitly authorized schema API task, after the root's per-task Browser Harness gate, inspect the live instance before writes. Maintenance does not authorize these probes:
+Only during an explicitly authorized schema API task, after applying the [browser consent boundary](../SKILL.md#browser-consent-boundary), inspect the live instance before writes. Maintenance does not authorize these probes:
 
 ```js
 await fetch('/server/info', { credentials: 'include' });

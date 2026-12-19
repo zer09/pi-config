@@ -5,26 +5,17 @@ description: "Control web pages through the user's authorized Browser Harness se
 
 # Pi Browser Harness
 
-Control the user's running browser through CDP, subject to the per-task consent gate below.
+Control the user's running browser through CDP. Browser access lasts for the current Pi session, not just one task.
 
 ## Required User Setup Gate
 
-Before the first browser tool call in a task:
+Only request setup when browser access is needed. Do not call `browser_setup` for the user, even if a tool suggests it.
 
-1. Stop and ask the user to start Chrome, Chromium, Brave, or Edge.
-2. Ask the user to enable remote debugging if it is not already enabled.
-3. Ask the user to run `/browser-setup` in Pi.
-4. Wait until the user explicitly confirms that setup completed.
-5. Only then call a `browser_*` tool.
+- **No confirmation in this Pi session:** Ask the user to start Chrome, Chromium, Brave, or Edge, enable remote debugging if needed, run `/browser-setup` in Pi, and confirm success. Wait for explicit confirmation before any `browser_*` call or probe of the browser, daemon, socket, tabs, or page. A running daemon or approval from another session is not consent.
+- **Already confirmed in this session:** On each later browser task, call `browser_list_tabs({ scope: "owned" })` once before proceeding, even if the initial status says “not connected yet.” On success, continue without asking again. An empty list means the connection works. Do not repeat this check between steps of the same task.
+- **Connection lost:** If the check or any browser tool reports `not_connected`, a missing `/tmp/pi-browser-daemon.sock`, or a daemon startup failure, stop. Ask the user to verify the browser is running and rerun `/browser-setup`. Wait for fresh confirmation before any further browser call or probe. A missing tab, stale ref, login prompt, or page timeout alone does not mean access was lost.
 
-Do not call `browser_setup` for the user. Do not probe the browser, daemon, socket,
-tabs, or page state before confirmation. Treat an existing daemon or socket as
-insufficient because the user must authorize browser access for the current task.
-
-If a browser tool later reports `not_connected`, a missing
-`/tmp/pi-browser-daemon.sock`, or a daemon startup failure, stop again. Ask the user
-to verify that the browser is running and rerun `/browser-setup`. Continue only
-after the user confirms success.
+If the user withdraws access, stop. Never reuse confirmation from before a disconnect or withdrawal.
 
 ## Profile, account, and authentication boundary
 

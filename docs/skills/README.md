@@ -114,7 +114,7 @@ Installing a new skill means:
 - `notion-cli-update-process.md`: retired-skill notes for the former standalone Notion CLI skill, now superseded by the combined `notion` skill.
 - `openai-skills-update-process.md`: update workflow for OpenAI-derived skills, including skill-creator and Figma skills.
 - [outpour-mcp-update-process.md](outpour-mcp-update-process.md): update workflow for the custom Outpour headless helper, manual-key fallback, privacy/write gates, and offline acceptance checks.
-- `pi-browser-harness-update-process.md`: update workflow for the user-owned Browser Harness skill and durable per-task browser consent overlays.
+- `pi-browser-harness-update-process.md`: update workflow for the user-owned Browser Harness skill and per-session browser consent rules.
 - `planetscale-database-skills-update-process.md`: update workflow for PlanetScale MySQL and Postgres skills.
 - `playwright-cli-update-process.md`: update workflow for the package-derived Playwright CLI skill, isolated-session routing, and local openSUSE compatibility overlay.
 - `pp-klaviyo-update-process.md`: update workflow for the Printing Press Klaviyo CLI skill.

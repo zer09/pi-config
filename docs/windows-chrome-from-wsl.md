@@ -5,7 +5,7 @@ Pi stays in WSL2. The **Chrome for Pi** shortcut starts Windows Chrome with a se
 ## Everyday use
 
 1. Open **Chrome for Pi** on Windows and start `pi` in WSL, in either order. Keep Linux Chromium closed: `BU_CDP_PORTS=9223` adds port `9223` to discovery; it does not exclude the default port `9222` or a local browser.
-2. For each browser task, run `/browser-setup` yourself. Check that its GitHub test tab opens in **Chrome for Pi** and tell the agent setup succeeded. If Pi offers to open Linux Chromium, decline. Repeat setup and confirmation after a disconnect, as required by the [local browser skill](../agent/skills/pi-browser-harness/SKILL.md).
+2. The first time you need browser access in a Pi session, run `/browser-setup` yourself. Check that its GitHub test tab opens in **Chrome for Pi** and tell the agent setup succeeded. If Pi offers to open Linux Chromium, decline. On later tasks, the [local browser skill](../agent/skills/pi-browser-harness/SKILL.md#required-user-setup-gate) checks the connection first. Repeat setup and confirmation after a disconnect.
 3. Sign in manually if needed. The separate profile does not inherit your everyday logins. Quit **Chrome for Pi** when you no longer need browser access.
 
 Optional: `/browser-background on` asks the harness to keep Chrome in the background where possible. It affects window focus, not which browser Pi uses or how much memory Chrome uses.

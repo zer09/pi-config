@@ -1,6 +1,6 @@
 # Browser tool selection and diagnostics
 
-Apply the [Required User Setup Gate](../SKILL.md#required-user-setup-gate) before any browser tool call. This includes search, reader, diagnostics, and page-state probes. Repeat the gate after disconnect; tool availability or an existing socket is not consent.
+Follow the [Required User Setup Gate](../SKILL.md#required-user-setup-gate) for first use, reuse in the same Pi session, and disconnects. This includes search, reader, diagnostics, and page-state probes.
 
 ## Tool tree
 
@@ -33,7 +33,7 @@ Prefer snapshot refs such as `ref: "e7"` for `browser_click`, `browser_type`, `b
 
 For an authorized text change, use `browser_type({ ref: "e7", text: "example" })`. A `ref` or fallback `selector` focuses the field and replaces its value by default; `clear: false` appends, and `text: ""` empties it. Without a target, typing appends into the focused element. The tool sends real input events and reports the value read back; if typing into a named field fails, it can set the value directly and reports that fallback. Use `browser_select_option` for native selects and `browser_set_checked` for checkboxes or radios. Inspect the returned value and any "Page changes" diff, then verify the requested result with a fresh snapshot or surgical read. A page diff is not proof that a remote save succeeded.
 
-`browser_web_search` uses an isolated tab; `browser_read_page` with `url` opens, reads, and closes an isolated tab; `browser_read_page` with `targetId` reads that existing session-owned tab in place. They still require per-task setup confirmation and use the authorized profile. Search for candidate URLs, then read promising results; reader mode strips page boilerplate. The package no longer supplies a deep-research skill, command, or researcher agent.
+`browser_web_search` uses an isolated tab; `browser_read_page` with `url` opens, reads, and closes an isolated tab; `browser_read_page` with `targetId` reads that existing session-owned tab in place. Both use the authorized profile. Search for candidate URLs, then read promising results; reader mode strips page boilerplate. The package no longer supplies a deep-research skill, command, or researcher agent.
 
 Keep tab operations inside the session's owned tabs. Isolation does not authorize access to another profile or the user's unrelated tabs.
 

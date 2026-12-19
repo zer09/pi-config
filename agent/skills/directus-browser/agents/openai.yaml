@@ -1,4 +1,4 @@
 interface:
   display_name: "Directus Browser"
   short_description: "Inspect or manage Directus Studio"
-  default_prompt: "Use $directus-browser to inspect Directus Studio after I complete and confirm this task's Browser Harness setup."
+  default_prompt: "Use $directus-browser to inspect Directus Studio, reusing browser access if I already confirmed setup in this Pi session."
