@@ -74,3 +74,7 @@ Explicit `webSearch.model` and legacy model overrides remain supported, with `we
 The shared model for Gemini + Parallel and Gemini + Exa grounding now defaults to `gemini-4-hydrogen`. Explicit model overrides, Exa type `fast`, depth budgets, provider routing, citation handling, and transport remain unchanged. Requests still omit generation and thinking options, so Hydrogen uses its documented default `HIGH` thinking level.
 
 [Google's model documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) lists both grounding partners as supported and classifies Hydrogen as a short-term GA release with at least 45 days' retirement notice. This model update is verified with deterministic mocked HTTP only; the earlier Gemini 3.8 Flash live checks do not establish live Hydrogen compatibility.
+
+## Amendment: Gemini 4 Helium default
+
+`web_search` now defaults to `gemini-4-helium` for both Parallel and Exa at both search depths. Model overrides and fallback routing are unchanged. The tests verify the request URL with mocked HTTP, not live provider support.
