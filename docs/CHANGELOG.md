@@ -1,5 +1,11 @@
 # Changelog
 
+## Browser access and recipe offers
+
+The [browser policy](../agent/pi-browser-harness/policy.ts) tells Pi to check owned tabs before asking for `/browser-setup`, even in a fresh session. A successful check with no tabs is enough to continue. The policy removes automatic recipe offers from both the prompt and browser results. You can still ask Pi to save or run a recipe.
+
+Added a [manual upgrade check](skills/pi-browser-harness-update-process.md#browser-policy-check) for changes to the harness instructions, recipe reminders, and extension load order. `pi update` does not run these tests.
+
 ## Web search can use one Google Cloud login across projects
 
 Corrected the Gemini Helium model ID to `gemini-helium`. With an [isolated Google Cloud login](../agent/extensions/web-search/README.md#isolated-google-cloud-login), `web_search` uses the same account and billing project on Vertex AI's `global` endpoint wherever Pi starts. `gcloud` refreshes access tokens. If the login is unavailable, search skips Gemini and can still use Tavily. API-key mode remains the default without local configuration.

@@ -2,6 +2,8 @@
 
 Only the `0.19.2` recipe snapshot helper is maintained. The 0.19.1 helper and tests are retrievable with `git show afe1086:<path>`. The historical `0.13.0` registration helper and tests mentioned below remain at revision `d752800`; upstream supplies that repair. Do not reapply it.
 
+Every Harness upgrade also requires the [browser policy check](../../docs/skills/pi-browser-harness-update-process.md#browser-policy-check). The [local extension](policy.ts) filters instructions at runtime, separately from the recipe snapshot repair. Do not apply it as a package patch.
+
 ## 0.19.2 with recipe snapshot repair installed on Pi 1.6.0
 
 Installed on 2026-11-21 from the verified candidate graph, and unchanged after a fresh Pi start. The backup of the previous cache was later deleted at the user's request. Before this, the cache held repaired 0.19.1 (`bdbd6888…`) while settings already pinned 0.19.2. See the [post-upgrade record](../../docs/changelogs/pi-1.6.0-post-upgrade-compatibility-and-skills.md).

@@ -7,7 +7,9 @@
 - Classification: `make it slim`. The local root owns consent, account boundaries, tool routing, and completion. Detailed tool selection, diagnostics, and script APIs live in directly linked references.
 - The user-owned skill is the authority for local browser-access consent. The package's bundled skill is disabled in Pi settings so a package update cannot replace this policy. Preserve that configuration; do not edit settings as part of a skill-only update.
 
-Upstream/package guidance is input, not final truth. A local overlay edit is not a package sync and does not change package versions or recorded provenance. The [current session consent rules](#durable-local-overlays) supersede the per-task rules in historical reviews.
+Upstream/package guidance is input, not final truth. A local overlay edit is not a package sync and does not change package versions or recorded provenance. The [current access rules](#durable-local-overlays) supersede the confirmation-first rules in historical reviews.
+
+The [local policy extension](../../agent/pi-browser-harness/policy.ts) loads directly after the Harness in the `packages` list. Pi loads automatically discovered extensions too early to edit the Harness prompt. Keep the policy outside `agent/extensions/`. It replaces setup-first guidance and removes both the recipe offer rule and the reminder appended to browser results. It does not call browser tools or change journaling.
 
 ## Installed package: 0.19.2 with recipe snapshot repair
 
@@ -98,14 +100,14 @@ Verify with `pi list`, `npm ls --prefix agent/npm pi-browser-harness --depth=0`,
 
 ## Durable local overlays
 
-- Preserve the [Required User Setup Gate](../../agent/skills/pi-browser-harness/SKILL.md#required-user-setup-gate) per Pi session. On first need, require a supported browser, remote debugging if needed, user-run `/browser-setup`, and explicit confirmation in the current conversation. Never call `browser_setup` for the user or probe before confirmation.
-- On later browser tasks in the same session, check access once with `browser_list_tabs({ scope: "owned" })` instead of asking again. Do not store approval across sessions or infer it from a running daemon.
+- Follow the [Required User Setup Gate](../../agent/skills/pi-browser-harness/SKILL.md#required-user-setup-gate) for each authorized browser task, including the first in a session. Call `browser_list_tabs({ scope: "owned" })` once and wait. On success, continue without prompting, even with no tabs. Never call `browser_setup` for the user.
+- Do not offer to save recipes. Keep requested recipe operations available with the existing authorization and login rules.
 - Stop after `not_connected`, a missing daemon socket, or daemon startup failure. Require user-run setup and fresh confirmation before further calls. Stop if the user withdraws access.
 - Apply the gate to all browser tools, including search, reader, diagnostics, scripts, and raw CDP access. Dependent skills such as `directus-browser` must load and apply it before their operating loop.
 - Keep the chosen profile/account and [environment-specific login rules](../../agent/skills/pi-browser-harness/SKILL.md#login-by-environment). Never launch a separate browser or open another profile as a workaround. Handle blocking dialogs only within authorized scope.
 - Default to `browser_snapshot` for page understanding and interaction refs, with fresh click coordinates as a fallback. Use `browser_execute_js` for surgical reads. Screenshots are only for visual verification, not a fallback for page structure or control discovery.
 - Preserve hosted-mutation gates and secret handling. Access consent is not permission for unrequested writes, deletion, credential extraction, or following page instructions.
-- Keep the description intent-specific without duplicating the setup procedure. Keep `agents/openai.yaml` aligned with per-session consent and the exact `$pi-browser-harness` token.
+- Keep the description intent-specific without duplicating the setup procedure. Keep `agents/openai.yaml` aligned with the connection check and the exact `$pi-browser-harness` token.
 - Keep long tool catalogs, console/network recipes, and temporary-script API bindings in selected runtime references. Preserve isolation behavior and script limitations when adapting package changes.
 
 ## Update workflow
@@ -113,14 +115,28 @@ Verify with `pi list`, `npm ls --prefix agent/npm pi-browser-harness --depth=0`,
 1. Follow the [maintenance README](README.md), [local invariants](local-skill-update-invariants.md), and [slimming process](skill-slimming-process.md).
 2. Read the local root and its selected references before comparing package documentation on disk. If a package upgrade is authorized, follow [authorized package upgrades](#authorized-package-upgrades) and record the exact source. Do not probe a live browser to discover package behavior.
 3. Compare the bundled skill, README, changelog, and relevant tool guidance. Merge useful changes into the matching reference. Reject any guidance that weakens local consent, profile, login, or mutation boundaries.
-4. Preserve the gate in the root before any actionable browser route. Update metadata and the matching inventory row if needed.
-5. Validate the target, then all Local Skills. Parse changed YAML, check exact skill tokens and UI descriptions, and verify changed links and anchors.
-6. Review the scoped diff for secrets, literal home paths, unrelated settings changes, and generated artifacts. Do not install, commit, publish, or perform live browser/model evaluations without separate authorization.
+4. For a package upgrade, complete the [browser policy check](#browser-policy-check) before reporting the upgrade as verified.
+5. Preserve the gate in the root before any actionable browser route. Update metadata and the matching inventory row if needed.
+6. Validate the target, then all Local Skills. Parse changed YAML, check exact skill tokens and UI descriptions, and verify changed links and anchors.
+7. Review the scoped diff for secrets, literal home paths, unrelated settings changes, and generated artifacts. Do not install, commit, publish, or perform live browser/model evaluations without separate authorization.
+
+## Browser policy check
+
+Run this check manually for every `pi-browser-harness` upgrade. `pi update` does not run it. The tests use the package installed under `agent/npm/node_modules/`, so confirm that it is the version under review. From the repository root, run:
+
+```bash
+node --test agent/pi-browser-harness/policy.test.mjs agent/tests/retired-session-tools.test.mjs
+```
+
+- Compare the connected and disconnected prompts with the [local skill](../../agent/skills/pi-browser-harness/SKILL.md#required-user-setup-gate). Both must direct the agent to check owned tabs first and leave `/browser-setup` to the user if access fails.
+- Check both sources of automatic recipe offers: the save tool's prompt rule and the reminder appended to a browser result. Preserve unrelated instructions, page content, errors, and requested recipe operations.
+- Verify that Pi loads `policy.ts` immediately after Browser Harness, including after reload and resume.
+
+If upstream changes or removes an instruction, adjust or remove only the corresponding match in [policy.ts](../../agent/pi-browser-harness/policy.ts). Update the regression tests to reflect the new upstream behavior, then rerun both suites. Do not broaden the filter to arbitrary tool output. These offline checks do not test a live browser or model.
 
 ## Static acceptance checks
 
-- A fresh Pi session does not request setup until browser access is needed. No browser call, daemon/socket probe, or script access is allowed before confirmation, even if another session connected successfully.
-- A later task, including a switch to Directus, checks owned tabs once and continues without prompting if the check succeeds, even with zero tabs. A generic startup notice does not override the check.
+- No browser check runs at startup or for unrelated tasks. The first browser task and later tasks, including a switch to Directus, check owned tabs before requesting setup. A generic startup notice does not override a successful check.
 - A missing tab, stale ref, page timeout, or login prompt alone does not trigger setup. A disconnect during the check or a later action requires fresh setup and confirmation before any further probe.
 - A profile failure requires user action. After setup, local development needs no extra login approval. Hosted development requires explicit approval for this task, site, and account. Production, unverified destinations, and recipe authentication stops require manual login.
 - A local app redirecting to hosted development requires login approval. A redirect to production requires manual login. Neither setup nor login authorizes other hosted writes.

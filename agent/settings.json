@@ -11,6 +11,7 @@
       "source": "npm:pi-browser-harness@0.19.2",
       "skills": []
     },
+    "./pi-browser-harness/policy.ts",
     "npm:pi-claude-bridge@0.13.3"
   ],
   "extensions": [

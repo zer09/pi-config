@@ -47,7 +47,7 @@ Package pins:
 
 - `npm:pi-blackhole@0.5.20`
 - `npm:pi-btw@0.9.1`
-- object-form `npm:pi-browser-harness@0.19.2` with `skills: []`
+- object-form `npm:pi-browser-harness@0.19.2` with `skills: []`, followed by the local [browser policy](agent/pi-browser-harness/policy.ts)
 - `npm:pi-claude-bridge@0.13.3`
 
 Cursor is not configured. OpenAI Codex account aliases are configured separately under `agent/extensions/openai-codex-aliases/`; the canonical provider and every alias keep independent stored credentials. Cache warming is explicitly `off` to avoid automatic provider requests.
@@ -87,7 +87,7 @@ Project-local `AGENTS.md` or `CLAUDE.md` files may add more specific instruction
 
 ## Local extensions
 
-Local extensions live under `agent/extensions/`.
+Local extensions normally live under `agent/extensions/`. The [browser policy](agent/pi-browser-harness/policy.ts) loads as a local file in `packages` so it runs after Browser Harness. It tells the agent to check owned tabs before requesting setup and removes automatic recipe offers. Run the [browser policy check](docs/skills/pi-browser-harness-update-process.md#browser-policy-check) after changing the policy or upgrading the harness. `pi update` does not run it automatically.
 
 | Extension          | Purpose                                                                                                                                               |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |

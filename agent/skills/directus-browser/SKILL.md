@@ -11,7 +11,7 @@ For schema, permissions, flows, API/script use, or uncertain navigation, read `r
 
 ## Browser consent boundary
 
-Before the operating loop, load [$pi-browser-harness](../pi-browser-harness/SKILL.md) and follow its [Required User Setup Gate](../pi-browser-harness/SKILL.md#required-user-setup-gate). If the user already confirmed setup in this Pi session, use its connection check instead of asking for setup again.
+Before the operating loop, load [$pi-browser-harness](../pi-browser-harness/SKILL.md) and follow its [Required User Setup Gate](../pi-browser-harness/SKILL.md#required-user-setup-gate). Use its owned-tab check first, even in a new Pi session. Do not add a separate Directus setup prompt.
 
 Directus inherits Browser Harness consent, the chosen profile/account, and all login and safety rules. Apply this boundary to navigation, same-origin GET probes, and scripts as well as UI actions.
 
@@ -51,7 +51,7 @@ Directus inherits Browser Harness consent, the chosen profile/account, and all l
 
 Default to UI-first operation for mutations.
 
-After Browser Harness confirmation, allowed for read-only tasks:
+After the Browser Harness connection check succeeds, read-only tasks may use:
 
 - Small `browser_execute_js` snippets for DOM reads.
 - Same-origin, logged-in, read-only Directus `GET` requests from the browser context using `credentials: "include"`.

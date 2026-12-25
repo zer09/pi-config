@@ -41,7 +41,7 @@ Write the screens file, and a setup file if screens need mocked data. Read [refe
 
 ## 2. Present it live
 
-In Pi, follow the [Browser Harness setup gate](../pi-browser-harness/SKILL.md#required-user-setup-gate) before using any browser tool. If the user already confirmed setup in this session, use the connection check there. Use only a session-owned tab. The isolated recorder is not a substitute for a live preview.
+In Pi, start each live preview with the [Browser Harness connection check](../pi-browser-harness/SKILL.md#required-user-setup-gate). Use only a session-owned tab. The isolated recorder is not a substitute for a live preview.
 
 Start the app if it is not running, and wait for its first page to compile. Copy `presenter.js` and the screens file into one temporary folder and serve only that folder:
 

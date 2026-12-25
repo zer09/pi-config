@@ -1,6 +1,6 @@
 # Browser tool selection and diagnostics
 
-Follow the [Required User Setup Gate](../SKILL.md#required-user-setup-gate) for first use, reuse in the same Pi session, and disconnects. This includes search, reader, diagnostics, and page-state probes.
+Follow the [Required User Setup Gate](../SKILL.md#required-user-setup-gate) for each browser task and after disconnects. This includes search, reader, diagnostics, and page-state probes.
 
 ## Tool tree
 
@@ -39,7 +39,7 @@ Keep tab operations inside the session's owned tabs. Isolation does not authoriz
 
 ## Recipes and journals
 
-After setup confirmation, page-changing calls and supported reads can persist in a per-session journal. Password-field values are omitted, but ordinary typed values, URLs and page changes can remain. Pruning removes journal files idle for more than 30 days, not individual old entries; appending extends retention. Do not enter sensitive values merely because password fields are redacted.
+Page-changing calls and supported reads can persist in a per-session journal. Password-field values are omitted, but ordinary typed values, URLs and page changes can remain. Pruning removes journal files idle for more than 30 days, not individual old entries; appending extends retention. Do not enter sensitive values merely because password fields are redacted.
 
 Use `browser_save_recipe` or `browser_run_recipe` only within the user's requested scope. Saving can write and trust a project recipe without a UI; replay runs steps without model review between them. Project approval covers exact file bytes and origin- or file-path-changing params, not permission for unrequested hosted writes. Keep the authorized profile and follow [Login by environment](../SKILL.md#login-by-environment). If replay stops for authentication, the user must sign in manually in every environment.
 

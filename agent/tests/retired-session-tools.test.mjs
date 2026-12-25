@@ -18,6 +18,7 @@ if (process.argv[2] !== "--fixture") {
       "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--dir", "/tmp/home", "--dir", "/tmp/cwd",
       "--ro-bind", process.execPath, "/bin/node", "--ro-bind", modules, "/host/node_modules",
       "--ro-bind", join(agent, "npm"), "/tmp/agent/npm",
+      "--ro-bind", join(agent, "pi-browser-harness/policy.ts"), "/tmp/agent/pi-browser-harness/policy.ts",
       "--ro-bind", join(agent, "extensions/web-search"), "/tmp/agent/extensions/web-search",
       "--ro-bind", import.meta.filename, "/host/test.mjs", "--chdir", "/tmp/cwd",
       "--setenv", "HOME", "/tmp/home", "--setenv", "PI_CODING_AGENT_DIR", "/tmp/agent",
@@ -63,6 +64,8 @@ if (process.argv[2] !== "--fixture") {
     assert.deepEqual(loaded.errors, []);
     const sources = loaded.extensions.filter(e => e.sourceInfo?.origin === "package").map(e => e.sourceInfo.source);
     assert.deepEqual([...new Set(sources)].sort(), JSON.parse(process.argv[3]).packages.map(p => p.source ?? p).sort());
+    const harness = sources.findIndex(source => source.startsWith("npm:pi-browser-harness@"));
+    assert.ok(harness >= 0 && sources[harness + 1] === "./pi-browser-harness/policy.ts", "Browser policy must run after the harness");
     const active = session.getActiveToolNames();
     for (const name of ["fixture-on", "web_search", "recall", "browser_set_headers", "browser_clear_headers"]) assert.ok(active.includes(name), `Missing ${name}`);
     assert.ok(session.getAllTools().some(tool => tool.name === "fixture-off"));
@@ -81,6 +84,12 @@ if (process.argv[2] !== "--fixture") {
   const path = session.sessionFile;
   try {
     verify(session);
+    const run = await session.extensionRunner.emitBeforeAgentStart(
+      { messageType: "user", prompt: "Check browser access" }, { cwd, customPrompt: session.systemPrompt },
+    );
+    const prompt = run.systemPromptOptions.forceSystemPrompt;
+    assert.match(prompt, /browser_list_tabs\(\{ scope: "owned" \}\)/);
+    assert.doesNotMatch(prompt, /Call browser_setup first|After browser_setup succeeds|offer once to save/);
     await session.reload(); verify(session);
     for (const [id, expectedLeaf] of [[user, oldList], [leaf, leaf]]) {
       assert.notEqual(manager.getLeafId(), expectedLeaf, "Exercise real tree navigation");

@@ -17,7 +17,7 @@ Use this Skill Maintenance Doc for the custom local `directus-browser` skill.
 ## Routing and Browser Harness overlay
 
 - Keep the description focused on Directus Studio inspection/management through the user-authorized Browser Harness, not an enumeration of every Directus surface.
-- Before the root operating loop, load `$pi-browser-harness` and follow its [session consent rules](pi-browser-harness-update-process.md#durable-local-overlays). Reuse the same Pi session's confirmation through the owned-tab check. Do not add a separate Directus setup prompt.
+- Before the root operating loop, load `$pi-browser-harness` and follow its [access rules](pi-browser-harness-update-process.md#durable-local-overlays). Check owned tabs first, including on the first task of a new session. Do not add a separate Directus setup prompt.
 - Directus inherits consent, profile/account selection, [environment-specific login rules](../../agent/skills/pi-browser-harness/SKILL.md#login-by-environment), dialog handling, and Browser Harness safety. Same-origin GET probes and scripts inherit this gate too.
 - Keep snapshot as the default, surgical JavaScript reads, and screenshots only for visual verification. Preserve Directus vocabulary, task routing, OAS inspection, UI-first mutations, and fresh verification.
 - Keep `agents/openai.yaml` aligned with the description and exact `$directus-browser` token. Local routing changes do not constitute an upstream sync or a new review of official source versions.
@@ -96,7 +96,7 @@ Also verify:
 - `SKILL.md` frontmatter only has `name` and `description`.
 - `agents/openai.yaml` parses as YAML and `default_prompt` mentions `$directus-browser`.
 - Changed docs do not include real project/instance URLs, tokens, cookies, or user-specific paths. Public official documentation URLs are source provenance.
-- Static near miss: a Directus inspection request or existing login does not bypass Browser Harness confirmation for this Pi session, authorize writes/deletes, or permit token extraction.
+- Static near miss: a Directus inspection request or existing login does not bypass the Browser Harness connection check, authorize writes/deletes, or permit token extraction.
 - Directus loads `$pi-browser-harness` before the operating loop, inherits disconnect recovery, and keeps screenshots visual-only.
 - Runtime guidance still defaults to read-only for Directus API access. Exact delete requests and schema/permission/flow confirmation gates remain intact; an exact unambiguous change instruction needs no repeated approval.
 - Changed Markdown links and anchors resolve. Do not connect to Directus or call browser tools during static maintenance validation; live checks require separate authorization.
