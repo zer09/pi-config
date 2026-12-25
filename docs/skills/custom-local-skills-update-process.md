@@ -4,6 +4,7 @@ Use this Skill Maintenance Doc for Custom Local Skills whose source of truth is 
 
 ## Current scope
 
+- `review-handoff` prepares a prompt for a fresh reviewer. Check that “Give me another reviewer prompt” uses the current changes and any new focus. “Review this diff,” “Ask another agent to review it,” and “Save this session” should not trigger it.
 - Any new custom Local Skill with no dedicated upstream source.
 - `directus-browser` is a custom Local Skill with its own update process in `directus-browser-update-process.md`.
 

@@ -169,6 +169,14 @@ The canonical skill inventory and keep/slim/remove decisions live in:
 docs/skills/installed-skills-trim-verdict.md
 ```
 
+### Hand off a code review
+
+In the implementation session, ask **“Give me a fresh reviewer prompt.”** The [review-handoff skill](agent/skills/review-handoff/SKILL.md) returns a prompt you can paste into a new Pi session in the same checkout. It does not start the review. Use `/codex-review` instead if you want the current agent to review the code.
+
+The prompt explains what the code should do, which changes to inspect, and what remains unverified. It asks for two read-only passes: first check correctness, then look for simpler ways to preserve the same behavior. The reviewer reports defects separately from optional simplifications.
+
+After another round of edits, ask **“Refresh the reviewer prompt and focus on duplicate queries.”** The implementer checks the current changes again rather than reusing the previous scope.
+
 ## Skill maintenance policy
 
 Before updating or installing skills, read:

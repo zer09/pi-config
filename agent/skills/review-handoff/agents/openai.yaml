@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Handoff"
+  short_description: "Draft a code review prompt for a fresh agent"
+  default_prompt: "Use $review-handoff to give me a fresh reviewer prompt for the changes we just made."

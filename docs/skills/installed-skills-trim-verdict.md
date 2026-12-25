@@ -4,7 +4,7 @@ Basis: rating means how well I can do the task from base model memory without th
 
 Status legend: blank = not addressed yet; `✓` = addressed and retained/slimmed; `x` = addressed and removed.
 
-Current inventory: 39 installed `agent/skills/*/SKILL.md` roots, all retained/classified, including `outpour-mcp`. Impeccable is excluded from this update and remains untouched pending future removal; its existing row is unchanged.
+Current inventory: 40 installed `agent/skills/*/SKILL.md` roots, all retained/classified. Impeccable is excluded from this update and remains untouched pending future removal; its existing row is unchanged.
 
 Not installed as Local Skill roots: `context-mode`, `ctx-doctor`, `ctx-insight`, `ctx-purge`, `ctx-stats`, `ctx-upgrade`, and `librarian`. Earlier retained rows described package-provided workflows, not the current installed roots. Their absence does not authorize restoring skills; no current keep/slim/remove decision is assigned to them. CodeGraph and Context Mode extensions are separately retained-but-retired and excluded from normal loading. References in removed-skill rationale below describe historical replacements, not active tool recommendations.
 
@@ -62,6 +62,7 @@ All four `developing-genkit-*` skills remain `make it slim`. Their current origi
 | ✓ | pp-klaviyo | Medium | 5 | make it slim | Installed from Printing Press for exact Klaviyo CLI routing, customer-data controls, and hosted-service mutation gates. |
 | ✓ | pp-posthog | Medium | 5 | make it slim | Installed from Printing Press for exact PostHog CLI routing, local sync/search, and hosted-service safety gates. |
 | x | refine-linear-task | Very strong | 9 | remove it | Generic issue-writing task; no skill needed. |
+| ✓ | review-handoff | Strong | 8 | make it slim | Keep the prompt-only handoff, current change scope and separate checks for correctness and simplification. |
 | ✓ | ruff | Strong | 8 | make it slim | Commands are simple; keep only preferred invocation. |
 | ✓ | session-handoff | Medium | 6 | make it slim | Slimmed to explicit create/load intent, project-local document authorization, read-only resume verification, and completion; commands/chaining live in a runtime reference, with scaffold, validation/security, and staleness checks preserved. |
 | ✓ | skill-creator | Medium | 6 | keep it | Retained as the foundational unified skill creator: OpenAI scaffolding, Anthropic evaluation methodology, and Pi-native isolated execution. |

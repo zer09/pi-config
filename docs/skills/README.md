@@ -98,7 +98,7 @@ Installing a new skill means:
 - `chrome-devtools-skills-update-process.md`: retired-skill notes and reinstall checklist for the former Chrome DevTools MCP skill group.
 - `context7-cli-update-process.md`: retired-skill notes and reinstall checklist for the former Context7 CLI skill.
 - `crit-update-process.md`: update workflow for the local Crit review-loop and Crit CLI skills.
-- `custom-local-skills-update-process.md`: update workflow for custom Local Skills and retired notes for the former context-watcher/codegraph runtime skills.
+- [custom-local-skills-update-process.md](custom-local-skills-update-process.md): maintenance for `review-handoff` and other custom Local Skills, including retirement notes for context-watcher and codegraph.
 - `directus-browser-update-process.md`: update workflow for the custom Directus Studio browser-operation skill.
 - `delegated-pi-loop-update-process.md`: native TypeScript delegated Pi extension maintenance workflow and retired-skill migration notes.
 - `firebase-skills-update-process.md`: update workflow for Firebase and Genkit skills.
