@@ -5,6 +5,7 @@ Use this Skill Maintenance Doc for Custom Local Skills whose source of truth is 
 ## Current scope
 
 - `review-handoff` prepares a prompt for a fresh reviewer. Check that “Give me another reviewer prompt” uses the current changes and any new focus. “Review this diff,” “Ask another agent to review it,” and “Save this session” should not trigger it.
+- `ui-walkthrough` presents app screens side by side on desktop and mobile, then records them as MP4 and GIF from the same screens file. After changing a script, check a live run (Back, Pause, Next, looping) and a recording with one animated screen. Block an app script at startup and then on a later screen in separate runs. Both runs should stop immediately and name the blocked file. “Show me the changed screens on desktop and mobile” and “Make a walkthrough video for the PR” should trigger it. “Take a screenshot,” “Record a trace,” and “Generate a Playwright test” should not.
 - Any new custom Local Skill with no dedicated upstream source.
 - `directus-browser` is a custom Local Skill with its own update process in `directus-browser-update-process.md`.
 

@@ -4,6 +4,10 @@
 
 Corrected the Gemini Helium model ID to `gemini-helium`. With an [isolated Google Cloud login](../agent/extensions/web-search/README.md#isolated-google-cloud-login), `web_search` uses the same account and billing project on Vertex AI's `global` endpoint wherever Pi starts. `gcloud` refreshes access tokens. If the login is unavailable, search skips Gemini and can still use Tavily. API-key mode remains the default without local configuration.
 
+## Desktop and mobile walkthroughs
+
+Added the `ui-walkthrough` skill. Ask “Show me the changed screens on desktop and mobile” to step through them side by side in the browser. Ask for a walkthrough video to record the same screens as an MP4 and GIF for a PR.
+
 ## Review handoff for a fresh agent
 
 Added [review-handoff](../README.md#hand-off-a-code-review) to prepare a self-contained prompt for a fresh reviewer without starting a review. Ask for another prompt after edits to refresh the scope or change the focus. The prompt asks the reviewer to separate correctness issues from optional simplifications and explain what each simplification saves.

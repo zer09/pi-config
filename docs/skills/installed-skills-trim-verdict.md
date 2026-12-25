@@ -4,7 +4,7 @@ Basis: rating means how well I can do the task from base model memory without th
 
 Status legend: blank = not addressed yet; `✓` = addressed and retained/slimmed; `x` = addressed and removed.
 
-Current inventory: 40 installed `agent/skills/*/SKILL.md` roots, all retained/classified. Impeccable is excluded from this update and remains untouched pending future removal; its existing row is unchanged.
+Current inventory: 41 installed `agent/skills/*/SKILL.md` roots, all retained/classified. Impeccable is excluded from this update and remains untouched pending future removal; its existing row is unchanged.
 
 Not installed as Local Skill roots: `context-mode`, `ctx-doctor`, `ctx-insight`, `ctx-purge`, `ctx-stats`, `ctx-upgrade`, and `librarian`. Earlier retained rows described package-provided workflows, not the current installed roots. Their absence does not authorize restoring skills; no current keep/slim/remove decision is assigned to them. CodeGraph and Context Mode extensions are separately retained-but-retired and excluded from normal loading. References in removed-skill rationale below describe historical replacements, not active tool recommendations.
 
@@ -69,6 +69,7 @@ All four `developing-genkit-*` skills remain `make it slim`. Their current origi
 | x | tdd | Very strong | 9 | remove it | Generic methodology; no installed skill needed. |
 | x | troubleshooting | Medium | 6 | remove it | Retired with the old pasted Chrome DevTools MCP skill group; reinstall only when maintaining `chrome-devtools-mcp` itself. |
 | ✓ | ty | Medium | 6 | make it slim | Newer Python type checker; keep exact command guidance. |
+| ✓ | ui-walkthrough | Medium | 5 | keep it | Custom scripts present desktop and mobile side by side and record the same screens as MP4 and GIF. Keeps the read-only recorder and made-up data rules. |
 | x | understand | Low-medium | 4 | remove it | External/symlinked suite; remove unless actively used. |
 | x | understand-chat | Low-medium | 4 | remove it | Same as above; overlaps with CodeGraph/Context Mode tools. |
 | x | understand-dashboard | Low-medium | 4 | remove it | Same as above; optional visualization only. |
