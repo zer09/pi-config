@@ -8,7 +8,7 @@ const { createWebSearchCallRenderer, createWebSearchResultRenderer } = await imp
 const theme = { bold: (text: string) => text, fg: (_name: string, text: string) => text };
 
 function renderCall(toolName: "web_search" | "web_code_search" | "fetch_contents", args: unknown): string {
-  return (createWebSearchCallRenderer(toolName)(args, theme, {}) as { render: () => string[] }).render().join("\n");
+  return createWebSearchCallRenderer(toolName)(args, theme, {}).render(400).join("\n");
 }
 
 function detailsLine(
@@ -60,6 +60,15 @@ describe("call summary rendering", () => {
 });
 
 describe("web_search result details rendering", () => {
+  it("shows a safe login hint when gcloud fails even if Tavily answers", () => {
+    const line = detailsLine("web_search", {
+      answerProvider: "tavily-search", degraded: true, failureCategories: ["gcloud_auth_unavailable"],
+      fallbackReason: "private stderr",
+    });
+    expect(line).toContain("gcloud auth login");
+    expect(line).not.toContain("private stderr");
+  });
+
   it("describes a clean Parallel answer", () => {
     expect(
       detailsLine("web_search", {

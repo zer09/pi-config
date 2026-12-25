@@ -1,4 +1,5 @@
 import { Text } from "@earendil-works/pi-tui";
+import { GCLOUD_UNAVAILABLE } from "./google-auth.js";
 import { stripTerminalControlSequences } from "./terminal-sanitize.js";
 import { asFiniteNumber as asNumber, asNonEmptyString as asString, asRecordOrEmpty as asRecord } from "./value-guards.js";
 import type { ToolResult } from "./types.js";
@@ -121,9 +122,11 @@ function resultDetailsSummary(toolName: WebSearchToolName, result: ToolResult): 
     // something the final primary error label does not already say.
     const showFirstError = firstError !== undefined && attempts > 1 && firstError !== primaryError;
     const [providers, failures, elapsed] = attemptSummaryParts(details);
+    const needsLogin = stringArray(details.failureCategories)?.includes("gcloud_auth_unavailable");
     return [
       `provider=${provider}`,
       degraded ? "degraded=true" : "",
+      needsLogin ? GCLOUD_UNAVAILABLE : "",
       resultCount !== undefined ? `results=${resultCount}` : "",
       `attempts=${attempts}`,
       providers,

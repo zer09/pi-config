@@ -72,7 +72,17 @@ export type ExaGroundingBudget = {
 /** Token budget for the Exa Code client; `"dynamic"` or an integer 50..100000. */
 export type ExaCodeTokens = "dynamic" | number;
 
+export type GcloudSettings = {
+  authMode: "gcloud";
+  project: string;
+  location: "global";
+  configDir: string;
+  executable: string;
+  accountSha256: string;
+};
+
 export type SearchConfig = {
+  googleAuth: { authMode: "apiKey" } | GcloudSettings;
   googleCloudApiKeyEnv: string;
   parallelApiKeyEnv: string;
   exaApiKeyEnv: string;

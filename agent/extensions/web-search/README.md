@@ -27,17 +27,17 @@ fetch_contents({ uris: string[], maxCharacters?: number, maxAgeHours?: number })
 
 ## Environment variables
 
-Default names (all optional to set; when the Google key is absent, `web_search` skips both Gemini stages and can use Tavily when configured):
+Default names (all optional). `web_search` needs either a Google key in API-key mode or an isolated Google Cloud CLI login in `gcloud` mode for Gemini grounding.
 
 ```text
-GOOGLE_CLOUD_API_KEY   Google transport key, shared by both grounding partners
+GOOGLE_CLOUD_API_KEY   Google transport key for both grounding partners in API-key mode only
 PARALLEL_API_KEY       optional Parallel partner key; omitted from the request when unset
 EXA_API_KEY            Exa key for Exa grounding, Exa Code, and Exa Contents
 FIRECRAWL_API_KEY      optional Firecrawl bearer key; requests may run unauthenticated
 TAVILY_API_KEY         Tavily key for the final direct web_search fallback
 ```
 
-`PARALLEL_API_KEY` stays optional because Google Cloud Marketplace subscriptions can ground without a bring-your-own key. Firecrawl requests include `Authorization: Bearer` only when configured. A missing Google key is no longer terminal for `web_search`: both Gemini stages are recorded as skipped attempts and the Tavily fallback stays reachable; with Google, Exa, and Tavily all unconfigured the call makes zero HTTP requests and returns the unavailable outcome with three safe skips.
+`PARALLEL_API_KEY` stays optional because Google Cloud Marketplace subscriptions can ground without a bring-your-own key. Firecrawl requests include `Authorization: Bearer` only when configured. If the selected Google credentials are unavailable, both Gemini stages are recorded as skipped attempts and the Tavily fallback stays reachable. With all providers unconfigured the call makes zero HTTP requests and returns the unavailable outcome with three safe skips.
 
 ## Optional config
 
@@ -45,13 +45,13 @@ An optional `config.json` next to `index.ts` (not tracked; never put credentials
 
 ```json
 {
-  "google": { "cloudApiKeyEnv": "GOOGLE_CLOUD_API_KEY" },
+  "google": { "authMode": "apiKey", "cloudApiKeyEnv": "GOOGLE_CLOUD_API_KEY" },
   "parallel": { "apiKeyEnv": "PARALLEL_API_KEY" },
   "exa": { "apiKeyEnv": "EXA_API_KEY" },
   "firecrawl": { "apiKeyEnv": "FIRECRAWL_API_KEY" },
   "tavily": { "apiKeyEnv": "TAVILY_API_KEY" },
   "webSearch": {
-    "model": "gemini-4-helium",
+    "model": "gemini-helium",
     "defaultDepth": "standard",
     "parallel": { "standardMode": "basic", "deepMode": "advanced" },
     "exaGrounding": {
@@ -72,17 +72,58 @@ An optional `config.json` next to `index.ts` (not tracked; never put credentials
 }
 ```
 
-`webSearch.model` selects the shared model for both Gemini + Parallel and Gemini + Exa grounding and defaults to `gemini-4-helium`. Requests do not set generation or thinking options. Each depth in `webSearch.exaGrounding` supports only type `fast` (the default); missing types, `auto`, and other invalid values silently normalize to `fast` without changing valid numeric budgets.
+`webSearch.model` selects the shared model for both Gemini + Parallel and Gemini + Exa grounding and defaults to `gemini-helium`. Requests do not set generation or thinking options. Each depth in `webSearch.exaGrounding` supports only type `fast` (the default); missing types, `auto`, and other invalid values silently normalize to `fast` without changing valid numeric budgets.
 
-The tests check requests to Gemini 4 Helium with mocked HTTP. The earlier live check below used Gemini 3.8 Flash.
+[Google's Gemini Helium model card](https://docs.cloud.google.com/gemini/platform/models/gemini/helium) lists both grounding partners. Unlike Hydrogen, Helium uses a model ID without the `4-` prefix.
 
 This type policy belongs to Google's managed Exa grounding (`exaAiSearch`), not direct Exa Search. Google rejected a live `auto` request with HTTP 400: `Value 'auto' is not allowed for key 'type'. Allowed values: fast, instant.` Direct Exa Search describing `fast` as legacy does not make `fast` invalid through Google. A separate authorized live check of `gemini-3.8-flash` with `fast` returned HTTP 200 with a usable grounded answer.
 
 Legacy settings from `google.cloudApiKeyEnv`, `exa.apiKeyEnv`, and `geminiExaGrounding` (`model`, `cacheDir`, `rawResponseTtlMs`, `contentCacheTtlMs`, `numResults`, `maxHighlightCharacters`) keep loading when the new sections are absent. The legacy single Exa numeric budget applies to both depth budgets and inherits default type `fast`; the legacy `searchType` value stays ignored. Explicit `webSearch.model` and per-depth `webSearch.exaGrounding` values take precedence over legacy values. `contents.concurrency` is honored only for integers 1 through 10 (default 3); every other value silently falls back to 3, and the orchestrator additionally hard-caps concurrent scrapes at 10 even for injected configurations. `webSearch.tavily` accepts `searchDepth` only as `basic` or `advanced` and `maxResults` only as an integer 1 through 20; invalid fields silently use the corresponding depth default.
 
+### Isolated Google Cloud login
+
+Use `gcloud` mode to charge Gemini requests to one Google Cloud project regardless of where you launch Pi. Other commands keep the current project's Google Cloud settings. This mode uses your Google Cloud CLI login, not Application Default Credentials. It requires neither a service account key nor a `direnv` hook. The default `apiKey` mode still works without `gcloud`.
+
+Enable the Vertex AI API on the search project and use an account with `serviceusage.services.use` and `aiplatform.endpoints.predict` there. The account also needs access to the chosen model. Partner keys and billing are separate from Google authentication.
+
+**Sign in once per machine.** This Bash example uses a dedicated CLI directory on WSL. The parentheses keep the settings local to the example. Use the same trusted `gcloud` executable here and in the configuration below.
+
+```bash
+(
+  set -eu
+  export CLOUDSDK_CONFIG="$HOME/.config/gcloud-pi"
+  export CLOUDSDK_ACTIVE_CONFIG_NAME=default
+  unset CLOUDSDK_CORE_ACCOUNT
+  gcloud auth login --no-launch-browser
+  account=$(gcloud config get-value account)
+  printf '%s' "${account,,}" | sha256sum
+)
+```
+
+Confirm the account shown at login. The last command prints a fingerprint of its lowercase email, without a trailing newline in the input. Copy only the 64 hex characters. Do not copy tokens or the login code into Pi.
+
+**Configure the global extension.** In `~/.pi/agent/extensions/web-search/config.json`, set the `google` section as follows. Replace the project ID, executable path and fingerprint. Both paths must be absolute or start with `~/`. Only `global` is supported. Git ignores this file, so a fresh checkout uses API-key mode until you configure it.
+
+```json
+{
+  "google": {
+    "authMode": "gcloud",
+    "project": "your-project-id",
+    "location": "global",
+    "configDir": "~/.config/gcloud-pi",
+    "executable": "~/google-cloud-sdk/bin/gcloud",
+    "accountSha256": "<fingerprint>"
+  }
+}
+```
+
+Run `/reload` in any Pi session that was open during the extension update. Only `web_search` invokes the CLI. It checks the `default` profile against the fingerprint, then requests the current access token once per search. Both Gemini partners share that token. The CLI handles refresh on demand, so you do not need to log in hourly.
+
+**If Pi reports `gcloud_auth_unavailable`,** check the executable and the account in the dedicated directory. A different account, impersonation or a credential override in that profile prevents the search from using Gemini. If Google requires a new login, repeat the sign-in step with the original account. Search can still use Tavily when configured. It never silently switches to another Google account or key. To switch back explicitly, set `google.authMode` to `apiKey`.
+
 ## Provider request contracts
 
-- Gemini grounding: `POST https://aiplatform.googleapis.com/v1/publishers/google/models/<model>:generateContent` with `x-goog-api-key`. The raw REST tool is `parallelAiSearch` (optional `api_key`, `customConfigs.mode`) or `exaAiSearch` (`api_key`, `customConfigs` with `type`, `numResults`, `contents.highlights.maxCharacters`). This API-key transport is retained from the previous design; the documented OAuth/project-location endpoint migration is deferred.
+- Gemini grounding: API-key mode sends `POST https://aiplatform.googleapis.com/v1/publishers/google/models/<model>:generateContent` with `x-goog-api-key`. OAuth mode sends `POST https://aiplatform.googleapis.com/v1/projects/<project>/locations/global/publishers/google/models/<model>:generateContent` with `Authorization: Bearer` and `x-goog-user-project`. The raw REST tool is `parallelAiSearch` (optional `api_key`, `customConfigs.mode`) or `exaAiSearch` (`api_key`, `customConfigs` with `type`, `numResults`, `contents.highlights.maxCharacters`).
 - Firecrawl Developer Index: `POST https://api.firecrawl.dev/v2/search/developer` with `query`, `k`, `passages`, and optional `types`.
 - Exa Code: `POST https://api.exa.ai/context` with `query` and `tokensNum: "dynamic"`.
 - Firecrawl Scrape: `POST https://api.firecrawl.dev/v2/scrape` with `formats: ["markdown"]`, `onlyMainContent: true`, `maxAge` (milliseconds), and `timeout`. No LLM-based cleaning or extraction formats are enabled.
@@ -105,7 +146,7 @@ Results are provider-ordered; display indices are contiguous and zero-based over
 
 ## Fallback rules
 
-Fallback is operational, never a second opinion. It starts for missing optional partner credentials when the provider cannot operate, transport failures, timeouts, HTTP 401/402/403/429/5xx, nested adapter errors, malformed responses, empty answers or content, no usable grounding sources, non-`STOP` grounding finishes, zero usable code-search results, and Firecrawl Scrape target pages whose own status (`metadata.statusCode`) is 4xx or 5xx even when the Firecrawl wrapper response is 2xx with non-empty error-page Markdown. Such target pages are recorded as `unusable_response`, their error-page Markdown is never returned or cached, and the URL moves to the Exa Contents fallback; absent, 2xx, and 3xx target statuses stay usable. Fallback never starts for caller cancellation, invalid local input, or a prompt safety block, and those terminal causes after either Gemini stage also prevent the Tavily fallback. A missing Google key skips both Gemini stages (recorded as safe skips) instead of failing the call; a missing Tavily key appends one skipped `tavily-search` attempt and returns the unavailable outcome. The intermittent nested Exa empty-query failure is retried exactly once; no other Exa failure retries automatically, Tavily is never retried, and the worst case is four serial calls (Parallel, Exa, one Exa retry, Tavily).
+Fallback is operational, never a second opinion. It starts for missing optional partner credentials when the provider cannot operate, transport failures, timeouts, HTTP 401/402/403/429/5xx, nested adapter errors, malformed responses, empty answers or content, no usable grounding sources, non-`STOP` grounding finishes, zero usable code-search results, and Firecrawl Scrape target pages whose own status (`metadata.statusCode`) is 4xx or 5xx even when the Firecrawl wrapper response is 2xx with non-empty error-page Markdown. Such target pages are recorded as `unusable_response`, their error-page Markdown is never returned or cached, and the URL moves to the Exa Contents fallback; absent, 2xx, and 3xx target statuses stay usable. Fallback never starts for caller cancellation, invalid local input, or a prompt safety block, and those terminal causes after either Gemini stage also prevent the Tavily fallback. An unavailable Google credential skips both Gemini stages (recorded as safe skips) instead of failing the call; a missing Tavily key appends one skipped `tavily-search` attempt and returns the unavailable outcome. The intermittent nested Exa empty-query failure is retried exactly once; no other Exa failure retries automatically, Tavily is never retried, and the worst case is four serial calls (Parallel, Exa, one Exa retry, Tavily).
 
 ## Exa Contents result identity
 
@@ -127,10 +168,10 @@ Every tool call gets a `responseId` (form `wse_<time>_<random>`) generated at ex
 - `web_search` records (`schemaVersion: 3`, `tool` discriminator) add the authoritative bounded `selectedResult` discriminated by the exact provider (`provider: "gemini-parallel-grounding" | "gemini-exa-grounding" | "tavily-search"` with the bounded normalized payload, or null when nothing was selected), `selectedProvider` including `tavily-search`, and the chronological `attempts` list spanning both Gemini partners and the Tavily attempt. The legacy mirrored fields keep describing the final Gemini attempt: `provider` always keeps the final bounded Gemini attempt provider (`fallback?.provider ?? primary.provider`) and never stores `tavily-search`, a Tavily or none selection leaves the legacy `request`, `response`, and `normalized` mirrors absent or null and omits `googleResponseId` from storage entirely (safe details report it as null), while `primary`, `primaryAttempts`, and `fallback` keep the Gemini stage history even when Tavily was selected. Schema-2 and pre-schema legacy `web_search` records stay readable: a non-null legacy `normalized` mirror reads back as the Gemini selection its legacy provider fields describe.
 - `web_code_search` records keep `schemaVersion: 2` with selected provider, chronological `attempts`, and `degraded`.
 - `fetch_contents` records (`schemaVersion: 2`, `tool: "fetch_contents"`) carry safe request metadata (URL count, unique normalized URL count, effective `maxCharacters`, effective `maxAgeHours`), per-URL result metadata (provider, cache-hit status, bounded status label), and provider attempts in canonical dispatch order: one Firecrawl Scrape attempt per unique URL, one Exa Contents attempt per fallback batch, plus explicit `skipped` attempts when the Exa fallback is skipped for a missing Exa key or an abort. Every attempt receives a strictly increasing dispatch ordinal before it starts; stored attempts, tool details, and TUI attempt lists use that dispatch order, never completion order, and the Exa fallback always follows all Firecrawl attempts of the call. Each attempt records provider, affected URLs, `requestStartedAt`, `elapsedMs`, raw request/response when available, safe normalized metadata (status codes and character counts only), and a status class (`success`, `http_error`, `transport_error`, `unusable_response`, `aborted`, `skipped`). Full fetched Markdown is never duplicated into attempt metadata beyond the single retained raw provider body.
-- Preflight records (`phase: "preflight"`) are persisted when a tool fails locally after execution begins: invalid input (`category: "invalid_input"`, limited to invalid parameters and URL normalization failures) or a configuration-load failure (`category: "config_load_failure"`). Missing credentials are never terminal preflight failures: they are recorded as skipped operational attempts (failure category `skipped_missing_credentials`) so the remaining providers stay reachable. Operational failures after validation (corrupt cache JSON, cache read failures other than a missing entry, cache write failures, and unexpected operational rejections) are rethrown unchanged: they get no preflight record and no diagnostic suffix. Preflight records store only the tool name, category, bounded sanitized error text, safe metadata available at the failure stage (never raw invalid parameter values), and an empty attempt list. When the configuration itself failed to load, the record uses the default cache directory, the default raw-response TTL, and the default credential env names for redaction.
+- Preflight records (`phase: "preflight"`) are persisted when a tool fails locally after execution begins: invalid input (`category: "invalid_input"`, limited to invalid parameters and URL normalization failures) or a configuration-load failure (`category: "config_load_failure"`). Missing credentials are never terminal preflight failures: they are recorded as skipped operational attempts (failure category `skipped_missing_credentials` or `gcloud_auth_unavailable`) so the remaining providers stay reachable. Operational failures after validation (corrupt cache JSON, cache read failures other than a missing entry, cache write failures, and unexpected operational rejections) are rethrown unchanged: they get no preflight record and no diagnostic suffix. Preflight records store only the tool name, category, bounded sanitized error text, safe metadata available at the failure stage (never raw invalid parameter values), and an empty attempt list. When the configuration itself failed to load, the record uses the default cache directory, the default raw-response TTL, and the default credential env names for redaction.
 - Diagnostic writes are best-effort for every record a tool persists: a failed write never masks the original tool error, never fails a `fetch_contents` call that already produced entries, and never fails a `web_search` or `web_code_search` call that already produced a usable answer or an unavailable-provider outcome. Only diagnostic persistence failures are swallowed; provider, configuration, validation, and orchestration failures still surface unchanged. Preflight errors still throw through the normal tool error path with a stable generic suffix `Diagnostic responseId=<id>` attached (the ID contains only safe identifier characters).
 - Tool details and the TUI summary include the `responseId` for `fetch_contents`, and all three tools expose safe summaries: selected provider (or none), provider list/attempt count, failure categories, and elapsed time. A Tavily selection additionally reports `degraded: true` and the delivered `resultCount` (exactly the result blocks in the document, after URL drops and whole-block total-cap truncation), rendered by the TUI as `provider=tavily-search degraded=true results=n` next to the attempt order, failures, elapsed time, and response ID, with no grounding counts, error strings, or credential env names. Raw provider errors never appear in model-visible output, tool details, or TUI summaries; failed fetch entries keep the generic `fetch failed` label.
-- Failure categories classify by cause, checking the numeric HTTP status before any normalized body: `null` exactly when the same usability predicate that routes providers accepts the attempt (a parsed clean Gemini grounding answer, a Firecrawl success with artifacts, an Exa Code response with non-empty text and an absent or nonzero `resultsCount`, or a Tavily response with at least one surviving result). Any non-2xx status is `http_<status>` even when the body parsed, a 2xx body that did not parse is `unparsed`, grounding prompt blocks and non-`STOP` finishes are `blocked_<reason>` and `finish_<reason>`, a Tavily 2xx with a present but empty results array is `no_results`, and remaining causes are `no_results`, `provider_failure`, `empty_response`, `error`, `unusable`, or `skipped_missing_credentials`/`transport_error` when no HTTP status exists.
+- Failure categories classify by cause, checking the numeric HTTP status before any normalized body: `null` exactly when the same usability predicate that routes providers accepts the attempt (a parsed clean Gemini grounding answer, a Firecrawl success with artifacts, an Exa Code response with non-empty text and an absent or nonzero `resultsCount`, or a Tavily response with at least one surviving result). Any non-2xx status is `http_<status>` even when the body parsed, a 2xx body that did not parse is `unparsed`, grounding prompt blocks and non-`STOP` finishes are `blocked_<reason>` and `finish_<reason>`, a Tavily 2xx with a present but empty results array is `no_results`, and remaining causes are `no_results`, `provider_failure`, `empty_response`, `error`, `unusable`, or `skipped_missing_credentials`/`gcloud_auth_unavailable`/`transport_error` when no HTTP status exists.
 
 ### Retention bounds and inspection
 
@@ -147,6 +188,8 @@ Every tool call gets a `responseId` (form `wse_<time>_<random>`) generated at ex
 
 ## Privacy and redaction
 
+In `gcloud` mode the extension adds the bearer token only to the outgoing HTTP request. It excludes the authorization header from the diagnostic request, redacts echoed tokens and discards raw CLI errors. The CLI stores the login in its own directory. The extension never reads the refresh token. Diagnostic URLs and the `x-goog-user-project` header identify the Google Cloud project, so keep the cache private.
+
 Every stored request and response passes deep redaction covering `GOOGLE_CLOUD_API_KEY`, `PARALLEL_API_KEY`, `EXA_API_KEY`, `FIRECRAWL_API_KEY`, and `TAVILY_API_KEY`, including nested body copies, Tavily `Authorization` headers, normalized result fields, the selected result, and Tavily `request_id` values; preflight records use the configured (or default) credential env names for the same redaction. Complete secret values are replaced before any control stripping or truncation is applied, so a secret crossing a 500-, 4000-, or 20 000-character cutoff cannot survive as a partial fragment; storage-level deep redaction remains as defense in depth. Provider errors stay in private details and stored records; they never enter model-visible output, tool details, or the TUI summary.
 
 ## Tests
@@ -157,8 +200,12 @@ Deterministic, no network:
 cd agent/extensions/web-search && bun test
 ```
 
-All HTTP calls are stubbed, caches use temporary directories, and environment variables use test-only names.
+Tests stub HTTP, use temporary caches and pass test-only credentials. The OAuth tests use a fake executable in a temporary directory, not a real Google login.
 
 ## Live smoke testing
 
-An authorized isolated live smoke matrix for PR #13 passed 9/9 on 2026-08-27 using a temporary cache directory and real credentials supplied through the normal environment; the live checkout and live cache were verified unchanged afterward. The first deep `web_search` request received a transient Parallel HTTP 429: the Exa fallback succeeded for that answer, and a retry roughly 65 seconds later reached Parallel successfully in `advanced` mode. Any future smoke test is likewise a separate user-authorized action with an isolated cache directory.
+Live checks can incur Google and partner charges. Each smoke test requires separate user approval and an isolated cache directory. The number of internal queries Gemini reports is not a count of billable partner credits.
+
+On 2026-12-25, an isolated standard search launched outside `~/.pi` and a direct `web_search` call in Pi both returned HTTP 200 from `gemini-helium` with Parallel on the `global` endpoint. Both cited the official Python 3.13.0 release page in one attempt. The isolated check also verified that neither the access token nor the partner key appeared in the result or diagnostic record. These checks did not exercise deep search or live Exa fallback.
+
+An authorized isolated live smoke matrix for PR #13 passed 9/9 on 2026-08-27 using a temporary cache directory and real credentials supplied through the normal environment; the live checkout and live cache were verified unchanged afterward. The first deep `web_search` request received a transient Parallel HTTP 429: the Exa fallback succeeded for that answer, and a retry roughly 65 seconds later reached Parallel successfully in `advanced` mode. The matrix predates the Helium change.

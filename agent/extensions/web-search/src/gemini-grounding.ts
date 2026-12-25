@@ -5,6 +5,7 @@
  * Both partners share the Gemini request transport and response
  * normalization; only the raw REST tool payload differs.
  */
+import type { GoogleGroundingAuth } from "./google-auth.js";
 import { postJson } from "./http.js";
 import { normalizeGeminiGroundingResponse } from "./grounding-normalize.js";
 import { classifyPrimaryFailure } from "./grounding-failure.js";
@@ -14,25 +15,29 @@ import type {
   ParallelGroundingMode,
 } from "./types.js";
 
-function groundingUrl(model: string): string {
-  return `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent`;
-}
-
-async function postGrounding(params: {
+type GroundingParams = GoogleGroundingAuth & {
   model: string;
-  googleCloudApiKey: string;
-  tool: Record<string, unknown>;
   query: string;
   signal?: AbortSignal;
+};
+
+function groundingUrl(params: GroundingParams): string {
+  const scope = "oauth" in params ? `/projects/${params.oauth.project}/locations/${params.oauth.location}` : "";
+  return `https://aiplatform.googleapis.com/v1${scope}/publishers/google/models/${encodeURIComponent(params.model)}:generateContent`;
+}
+
+async function postGrounding(params: GroundingParams & {
+  tool: Record<string, unknown>;
   provider: GroundingAttempt["provider"];
   partner: GroundingAttempt["partner"];
 }): Promise<GroundingAttempt> {
   const raw = await postJson({
-    url: groundingUrl(params.model),
+    url: groundingUrl(params),
     headers: {
-      "x-goog-api-key": params.googleCloudApiKey,
       "Content-Type": "application/json; charset=utf-8",
+      ...("oauth" in params ? { "x-goog-user-project": params.oauth.project } : { "x-goog-api-key": params.googleCloudApiKey }),
     },
+    bearerToken: "oauth" in params ? params.oauth.accessToken : undefined,
     body: {
       contents: [
         {
@@ -67,16 +72,12 @@ async function postGrounding(params: {
  * The Parallel partner key is optional: `api_key` is omitted when not
  * configured so Google Cloud Marketplace subscriptions still operate.
  *
- * @param params - Query text, Google key, optional Parallel key, Parallel mode, model, and optional abort signal.
+ * @param params - Query text, Google credentials, optional Parallel key, Parallel mode, model, and optional abort signal.
  * @returns The grounding attempt record, including raw HTTP exchange data and normalized response data when available.
  */
-export async function callGeminiParallelGrounding(params: {
-  query: string;
-  googleCloudApiKey: string;
+export async function callGeminiParallelGrounding(params: GroundingParams & {
   parallelApiKey?: string;
   mode: ParallelGroundingMode;
-  model: string;
-  signal?: AbortSignal;
 }): Promise<GroundingAttempt> {
   const parallelAiSearch: Record<string, unknown> = {
     customConfigs: {
@@ -86,10 +87,7 @@ export async function callGeminiParallelGrounding(params: {
   if (params.parallelApiKey) parallelAiSearch.api_key = params.parallelApiKey;
 
   return postGrounding({
-    model: params.model,
-    googleCloudApiKey: params.googleCloudApiKey,
-    query: params.query,
-    signal: params.signal,
+    ...params,
     provider: "gemini-parallel-grounding",
     partner: "parallel",
     tool: { parallelAiSearch },
@@ -99,22 +97,15 @@ export async function callGeminiParallelGrounding(params: {
 /**
  * Calls Gemini generateContent with the native Exa grounding tool enabled.
  *
- * @param params - Query text, Google key, Exa key, Exa grounding budget, model, and optional abort signal.
+ * @param params - Query text, Google credentials, Exa key, Exa grounding budget, model, and optional abort signal.
  * @returns The grounding attempt record, including raw HTTP exchange data and normalized response data when available.
  */
-export async function callGeminiExaGrounding(params: {
-  query: string;
-  googleCloudApiKey: string;
+export async function callGeminiExaGrounding(params: GroundingParams & {
   exaApiKey: string;
   budget: ExaGroundingBudget;
-  model: string;
-  signal?: AbortSignal;
 }): Promise<GroundingAttempt> {
   return postGrounding({
-    model: params.model,
-    googleCloudApiKey: params.googleCloudApiKey,
-    query: params.query,
-    signal: params.signal,
+    ...params,
     provider: "gemini-exa-grounding",
     partner: "exa",
     tool: {

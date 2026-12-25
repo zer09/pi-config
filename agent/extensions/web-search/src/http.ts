@@ -10,6 +10,8 @@ import type { RawHttpRequest, RawHttpResponse } from "./types.js";
 export type PostJsonParams = {
   url: string;
   headers: Record<string, string>;
+  /** Added only on the wire so the token never enters the raw request snapshot. */
+  bearerToken?: string;
   body: unknown;
   signal?: AbortSignal;
 };
@@ -58,11 +60,16 @@ export async function postJson(params: PostJsonParams): Promise<PostJsonResult> 
   try {
     const response = await fetch(params.url, {
       method: "POST",
-      headers: params.headers,
+      headers: params.bearerToken
+        ? { ...params.headers, Authorization: `Bearer ${params.bearerToken}` }
+        : params.headers,
+      redirect: params.bearerToken ? "error" : "follow",
       body: JSON.stringify(params.body),
       signal: params.signal,
     });
-    const bodyText = await response.text();
+    let bodyText = await response.text();
+    // Remove an echoed token before parsing, including in arbitrary JSON keys and citation segments.
+    if (params.bearerToken) bodyText = bodyText.replaceAll(params.bearerToken, "[REDACTED_GOOGLE_ACCESS_TOKEN]");
     return {
       requestStartedAt,
       elapsedMs: Date.now() - startedMs,

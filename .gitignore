@@ -37,6 +37,7 @@ agent/pi-btw/**
 !agent/pi-btw/port-0.9.1.test.mjs
 
 # Local auth and sensitive local-only files
+/agent/extensions/web-search/config.json
 agent/auth.json
 agent/secrets/
 # agent/settings.json

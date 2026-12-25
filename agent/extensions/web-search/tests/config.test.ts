@@ -5,12 +5,13 @@ describe("config defaults", () => {
   it("uses the documented provider-neutral defaults", () => {
     const config = configFromRaw({});
 
+    expect(config.googleAuth).toEqual({ authMode: "apiKey" });
     expect(config.googleCloudApiKeyEnv).toBe("GOOGLE_CLOUD_API_KEY");
     expect(config.parallelApiKeyEnv).toBe("PARALLEL_API_KEY");
     expect(config.exaApiKeyEnv).toBe("EXA_API_KEY");
     expect(config.firecrawlApiKeyEnv).toBe("FIRECRAWL_API_KEY");
     expect(config.tavilyApiKeyEnv).toBe("TAVILY_API_KEY");
-    expect(config.model).toBe("gemini-4-helium");
+    expect(config.model).toBe("gemini-helium");
     expect(config.webSearch.defaultDepth).toBe("standard");
     expect(config.webSearch.parallel).toEqual({ standardMode: "basic", deepMode: "advanced" });
     expect(config.webSearch.exa.standard).toEqual({ type: "fast", numResults: 5, maxHighlightCharacters: 2000 });
@@ -23,6 +24,23 @@ describe("config defaults", () => {
     expect(config.rawResponseTtlMs).toBe(DEFAULT_CONFIG.rawResponseTtlMs);
     expect(config.contentCacheTtlMs).toBe(DEFAULT_CONFIG.contentCacheTtlMs);
     expect(config.cacheDir).toBe(expandHome("~/.pi/web_search_cache"));
+  });
+
+  it("expands isolated gcloud paths independently of the current directory and defaults to global", () => {
+    const google = {
+      authMode: "gcloud", project: "search-test", accountSha256: "a".repeat(64),
+      configDir: "~/.config/search", executable: "~/sdk/bin/gcloud",
+    } as const;
+    expect(configFromRaw({ google }).googleAuth).toEqual({
+      ...google, location: "global", configDir: expandHome(google.configDir), executable: expandHome(google.executable),
+    });
+    for (const invalid of [
+      { authMode: "unknown" }, { project: undefined }, { project: "../another" }, { location: "us" },
+      { configDir: "." }, { executable: "gcloud" }, { accountSha256: "" },
+    ]) {
+      expect(() => configFromRaw({ google: { ...google, ...invalid } })).toThrow(/google\./);
+    }
+    expect(configFromRaw({ google: { authMode: "apiKey" } }).googleAuth).toEqual({ authMode: "apiKey" });
   });
 
   it("loads the new provider-neutral sections", () => {
@@ -191,7 +209,7 @@ describe("legacy config compatibility", () => {
       webSearch: { exaGrounding: { standard: { type: "instant" }, deep: {} } },
     });
     const expected = {
-      type: "fast",
+      type: "fast" as const,
       numResults: budget.numResults === 7 ? 7 : 5,
       maxHighlightCharacters: budget.maxHighlightCharacters === 1500 ? 1500 : 2000,
     };

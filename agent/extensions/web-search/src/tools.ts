@@ -1,4 +1,5 @@
 import { callExaCodeSearch, isUsableExaCodeSearch } from "./exa-code.js";
+import { googleGroundingAuth } from "./google-auth.js";
 import { callFirecrawlDeveloperSearch, isUsableFirecrawlDeveloperSearch } from "./firecrawl-developer.js";
 import {
   callGeminiExaGroundingAttempts,
@@ -72,7 +73,7 @@ import type {
   WebSearchAttempt,
   WebSearchDepth,
 } from "./types.js";
-import type { SecretForRedaction } from "./redact.js";
+import { redactString, type SecretForRedaction } from "./redact.js";
 
 /** Options injected by deterministic tests; production calls omit them. */
 export type ExecuteOptions = {
@@ -468,30 +469,12 @@ export async function executeWebSearch(
     });
 
     const mode = depth === "deep" ? config.webSearch.parallel.deepMode : config.webSearch.parallel.standardMode;
-
-    // Both grounding partners share the Google transport, so a missing Google
-    // credential skips both Gemini stages instead of failing the call: the
-    // Tavily direct-search fallback stays reachable without any Google quota.
-    const parallelAttempts: [GroundingAttempt, ...GroundingAttempt[]] = googleCloudApiKey
-      ? [
-          await callGeminiParallelGrounding({
-            query,
-            googleCloudApiKey,
-            parallelApiKey,
-            mode,
-            model: config.model,
-            signal,
-          }),
-        ]
-      : [
-          makeSkippedGrounding(
-            "gemini-parallel-grounding",
-            "parallel",
-            config.model,
-            `Missing required environment variable ${config.googleCloudApiKeyEnv}`,
-          ),
-        ];
-    const parallelFinal = parallelAttempts[0]!;
+    // Resolve credentials once per search. Neither partner can switch accounts on fallback.
+    const auth = await googleGroundingAuth(config, googleCloudApiKey, signal);
+    if ("oauth" in auth) secrets.unshift({ label: "GOOGLE_ACCESS_TOKEN", value: auth.oauth.accessToken });
+    const parallelFinal = "error" in auth
+      ? makeSkippedGrounding("gemini-parallel-grounding", "parallel", config.model, auth.error)
+      : await callGeminiParallelGrounding({ ...auth, query, parallelApiKey, mode, model: config.model, signal });
 
     let selected: WebSearchAttempt | undefined;
     if (isUsableGroundingAttempt(parallelFinal)) {
@@ -502,22 +485,14 @@ export async function executeWebSearch(
     // either Gemini stage: they stop the chain and prevent the Tavily stage.
     let exaAttempts: GroundingAttempt[] = [];
     if (selected === undefined && isGroundingFallbackAllowed(parallelFinal, signal)) {
-      if (!googleCloudApiKey || !exaApiKey) {
-        exaAttempts = [
-          makeSkippedGrounding(
-            "gemini-exa-grounding",
-            "exa",
-            config.model,
-            `Missing required environment variable ${
-              !googleCloudApiKey ? config.googleCloudApiKeyEnv : config.exaApiKeyEnv
-            }`,
-          ),
-        ];
+      if ("error" in auth || !exaApiKey) {
+        const reason = "error" in auth ? auth.error : `Missing required environment variable ${config.exaApiKeyEnv}`;
+        exaAttempts = [makeSkippedGrounding("gemini-exa-grounding", "exa", config.model, reason)];
       } else {
         const budget = depth === "deep" ? config.webSearch.exa.deep : config.webSearch.exa.standard;
         exaAttempts = await callGeminiExaGroundingAttempts({
+          ...auth,
           query,
-          googleCloudApiKey,
           exaApiKey,
           budget,
           model: config.model,
@@ -568,7 +543,7 @@ export async function executeWebSearch(
     ttlMs: config.rawResponseTtlMs,
     query,
     depth,
-    parallelAttempts,
+    parallelAttempts: [parallelFinal],
     exaAttempts,
     tavilyAttempt,
     selected,
@@ -598,7 +573,7 @@ export async function executeWebSearch(
       content: [
         {
           type: "text",
-          text: formatCleanGeminiSuccess(selected.normalized, responseId),
+          text: redactString(formatCleanGeminiSuccess(selected.normalized, responseId), secrets),
         },
       ],
       details: detailsForSearch(record, Date.now() - startedAt),

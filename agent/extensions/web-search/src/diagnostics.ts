@@ -9,6 +9,7 @@
  */
 import { createHash } from "node:crypto";
 import { configLoaderFallbackCacheDirForTests, DEFAULT_CONFIG, readConfiguredEnv } from "./config.js";
+import { GCLOUD_UNAVAILABLE } from "./google-auth.js";
 import { isUsableGroundingAttempt } from "./grounding-failure.js";
 import { isUsableTavilySearch } from "./tavily-search.js";
 import { MAX_TAVILY_RESULTS } from "./limits.js";
@@ -703,6 +704,7 @@ export function groundingFailureCategory(attempt: GroundingAttempt): string | nu
   // status can never masquerade as a usable attempt.
   const status = attempt.rawResponse?.status;
   if (typeof status !== "number") {
+    if (attempt.error === GCLOUD_UNAVAILABLE) return "gcloud_auth_unavailable";
     if (attempt.error) return missingCredentials(attempt.error) ? "skipped_missing_credentials" : "transport_error";
     return "unusable";
   }

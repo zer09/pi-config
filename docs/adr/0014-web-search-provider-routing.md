@@ -26,12 +26,12 @@ Rejected alternatives:
 - Add an `auto` code focus or a public provider selector. Rejected: both reintroduce hidden routing decisions and provider names into the model-visible surface.
 - Call the Parallel Search API directly. Rejected for this change: Parallel is consumed only through Gemini native grounding, keeping one transport and one billing path for web answers.
 - Firecrawl general web search, full-site crawl/map, and LLM extraction formats. Rejected: out of scope for the accepted narrow migration and some carry extra cost.
-- Migrate Gemini calls to the documented OAuth/project-location endpoint. Deferred: the current global endpoint with `x-goog-api-key` is operational and was proven against the Exa adapter in the 2026-08 empty-query finding; combining provider routing with an auth migration would make either failure unattributable.
+- Change Google authentication at the same time as provider routing. Originally deferred to keep failures attributable to one change. The [isolated login amendment](#amendment-isolated-google-cloud-login) adds OAuth as a separate option.
 - Provider SDKs. Rejected: direct REST calls through the existing `fetch` transport keep the extension dependency-free.
 
 ## Operational fallback and cancellation rules
 
-Fallback starts only for operational causes: missing optional partner credential when the provider cannot operate, transport failure, timeout, HTTP 401/402/403/429/5xx, provider-specific nested adapter errors, malformed responses, empty answers or content, no usable grounding sources, non-`STOP` grounding finishes, and zero usable code-search results. Fallback never starts after caller cancellation or an already-aborted signal, for invalid local input, or for a prompt safety block. A missing Google credential is terminal for `web_search` because both grounding partners share the Google transport. The known nested Exa empty-query failure retries exactly once; no other Exa failure retries automatically.
+Fallback starts only for operational causes: missing optional partner credential when the provider cannot operate, transport failure, timeout, HTTP 401/402/403/429/5xx, provider-specific nested adapter errors, malformed responses, empty answers or content, no usable grounding sources, non-`STOP` grounding finishes, and zero usable code-search results. Fallback never starts after caller cancellation or an already-aborted signal, for invalid local input, or for a prompt safety block. Both Gemini partners share Google credentials. If those credentials are unavailable, `web_search` skips both partners and can still use Tavily, as described in the 2026-08-28 amendment. The known nested Exa empty-query failure retries exactly once; no other Exa failure retries automatically.
 
 ## Freshness versus retention
 
@@ -46,7 +46,7 @@ Stored raw requests and responses pass deep redaction covering `GOOGLE_CLOUD_API
 - The agent now expresses research intent explicitly (web answer, developer sources, implementation examples, URL content), and both web tools may be used in one task.
 - Tool metadata grows by a measured 463 local `o200k_base` tokens at startup (see `docs/config-context-cost.md`); no provider-calibrated numbers are claimed.
 - Parallel, Firecrawl Developer, Firecrawl Scrape, Exa Code, and Exa Contents compatibility is implemented from official request documentation and deterministic mocked HTTP. A separate user-authorized 9/9 live smoke matrix passed on 2026-08-27 using an isolated temporary cache; no live call is part of the automated test suite.
-- The Gemini OAuth/project-location endpoint migration remains open and is now the main known transport follow-up.
+- The original API-key route remains available. The isolated Google Cloud login amendment below adds the project-scoped OAuth route.
 
 ## Amendment (2026-08-28): Tavily final fallback for web_search
 
@@ -75,6 +75,14 @@ The shared model for Gemini + Parallel and Gemini + Exa grounding now defaults t
 
 [Google's model documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) lists both grounding partners as supported and classifies Hydrogen as a short-term GA release with at least 45 days' retirement notice. This model update is verified with deterministic mocked HTTP only; the earlier Gemini 3.8 Flash live checks do not establish live Hydrogen compatibility.
 
-## Amendment: Gemini 4 Helium default
+## Amendment: Gemini Helium default
 
-`web_search` now defaults to `gemini-4-helium` for both Parallel and Exa at both search depths. Model overrides and fallback routing are unchanged. The tests verify the request URL with mocked HTTP, not live provider support.
+`web_search` defaults to `gemini-helium` for both Parallel and Exa at both search depths. The initial switch used Hydrogen's naming pattern, but [Google's migration guide](https://docs.cloud.google.com/gemini/platform/models/guides/gemini-helium) specifies `gemini-helium` without the version number. The correction leaves model overrides, the endpoint, and fallback routing unchanged.
+
+## Amendment: Isolated Google Cloud login
+
+`web_search` can use one Google account and billing project from every working directory. Relying on the active shell profile would let a change of directory change which project pays for a search. The [isolated login settings](../../agent/extensions/web-search/README.md#isolated-google-cloud-login) belong to the global extension, not the calling project. `google.authMode` defaults to `apiKey` for compatibility.
+
+In `gcloud` mode, the extension runs a trusted CLI executable with its own configuration directory and a restricted environment. It verifies the account fingerprint and rejects credential overrides before requesting an access token. The CLI owns refresh because a token it returns may already be partway through its lifetime. Both Gemini partners share the token for one search against the configured project's `global` Vertex AI endpoint. The extension omits the bearer token from stored requests and redacts provider echoes. If the login fails, it skips Gemini rather than trying a different identity or API key. Tavily remains available.
+
+On 2026-12-25, the updated extension returned grounded Helium answers with Parallel both outside `~/.pi` and in a reloaded Pi session. The earlier API-key request to the projectless endpoint returned HTTP 404. The successful route changed both authentication and endpoint, so the checks do not establish which change resolved that error.

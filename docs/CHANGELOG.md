@@ -1,5 +1,9 @@
 # Changelog
 
+## Web search can use one Google Cloud login across projects
+
+Corrected the Gemini Helium model ID to `gemini-helium`. With an [isolated Google Cloud login](../agent/extensions/web-search/README.md#isolated-google-cloud-login), `web_search` uses the same account and billing project on Vertex AI's `global` endpoint wherever Pi starts. `gcloud` refreshes access tokens. If the login is unavailable, search skips Gemini and can still use Tavily. API-key mode remains the default without local configuration.
+
 ## Blackhole workers use the OpenAI API first
 
 Background memory work now incurs OpenAI API charges. The observer and reflector use GPT-6.1 Terra at high reasoning. The dropper uses GPT-6 Luna at max. Each worker tries the same model on Codex next, then Google Gemini 4 Hydrogen. Hydrogen replaces Gemini 3.5 Flash Lite and costs more when Google handles a request. The active session model remains the last resort. Run `/reload` to apply the new order in an open session.

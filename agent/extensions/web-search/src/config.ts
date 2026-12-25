@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { MAX_CONTENT_CONCURRENCY, MAX_TAVILY_RESULTS } from "./limits.js";
 import { asPositiveInteger, asRecordOrEmpty, asTrimmedNonEmptyString } from "./value-guards.js";
@@ -15,12 +15,13 @@ export const MS_PER_HOUR = 3_600_000;
 const CONFIG_FILE_PATH = resolve(dirname(fileURLToPath(import.meta.url)), "../config.json");
 
 export const DEFAULT_CONFIG: SearchConfig = {
+  googleAuth: { authMode: "apiKey" },
   googleCloudApiKeyEnv: "GOOGLE_CLOUD_API_KEY",
   parallelApiKeyEnv: "PARALLEL_API_KEY",
   exaApiKeyEnv: "EXA_API_KEY",
   firecrawlApiKeyEnv: "FIRECRAWL_API_KEY",
   tavilyApiKeyEnv: "TAVILY_API_KEY",
-  model: "gemini-4-helium",
+  model: "gemini-helium",
   webSearch: {
     defaultDepth: "standard",
     parallel: { standardMode: "basic", deepMode: "advanced" },
@@ -55,6 +56,30 @@ export function expandHome(path: string): string {
 
 function optionalString(value: unknown, fallback: string): string {
   return asTrimmedNonEmptyString(value) ?? fallback;
+}
+
+function googleAuthSettings(google: Record<string, unknown>): SearchConfig["googleAuth"] {
+  if (google.authMode === undefined || google.authMode === "apiKey") return { authMode: "apiKey" };
+  // A typo must not silently switch the account billed for a search.
+  if (google.authMode !== "gcloud") throw new Error("google.authMode must be apiKey or gcloud");
+
+  const project = asTrimmedNonEmptyString(google.project);
+  const accountSha256 = asTrimmedNonEmptyString(google.accountSha256);
+  const configDir = expandHome(optionalString(google.configDir, ""));
+  const executable = expandHome(optionalString(google.executable, ""));
+  if (!project || !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(project)) {
+    throw new Error("google.project must be a Google Cloud project ID");
+  }
+  if (google.location !== undefined && google.location !== "global") {
+    throw new Error("google.location must be global");
+  }
+  if (!isAbsolute(configDir) || !isAbsolute(executable)) {
+    throw new Error("google.configDir and google.executable must be absolute or start with ~/");
+  }
+  if (!accountSha256 || !/^[a-f0-9]{64}$/.test(accountSha256)) {
+    throw new Error("google.accountSha256 must be the fingerprint of the isolated gcloud account");
+  }
+  return { authMode: "gcloud", project, location: "global", configDir, executable, accountSha256 };
 }
 
 function optionalPositiveInteger(value: unknown, fallback: number): number {
@@ -176,6 +201,7 @@ export function configFromRaw(raw: Record<string, unknown>): SearchConfig {
   );
 
   return {
+    googleAuth: googleAuthSettings(google),
     googleCloudApiKeyEnv: optionalString(google.cloudApiKeyEnv, DEFAULT_CONFIG.googleCloudApiKeyEnv),
     parallelApiKeyEnv: optionalString(parallel.apiKeyEnv, DEFAULT_CONFIG.parallelApiKeyEnv),
     exaApiKeyEnv: optionalString(exa.apiKeyEnv, DEFAULT_CONFIG.exaApiKeyEnv),
