@@ -8,6 +8,8 @@ Corrected the Gemini Helium model ID to `gemini-helium`. With an [isolated Googl
 
 Added the `ui-walkthrough` skill. Ask “Show me the changed screens on desktop and mobile” to step through them side by side in the browser. Ask for a walkthrough video to record the same screens as an MP4 and GIF for a PR.
 
+Ask “Compare this screen at five phone widths” for a responsive comparison, or “Run these mobile scenarios side by side” for independent checks and controls. The views share one browser session.
+
 ## Review handoff for a fresh agent
 
 Added [review-handoff](../README.md#hand-off-a-code-review) to prepare a self-contained prompt for a fresh reviewer without starting a review. Ask for another prompt after edits to refresh the scope or change the focus. The prompt asks the reviewer to separate correctness issues from optional simplifications and explain what each simplification saves.

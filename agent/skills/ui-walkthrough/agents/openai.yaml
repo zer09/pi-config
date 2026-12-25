@@ -1,4 +1,4 @@
 interface:
   display_name: "UI Walkthrough"
-  short_description: "Show and record desktop and mobile side by side"
+  short_description: "Compare layouts and run mobile scenarios side by side"
   default_prompt: "Use $ui-walkthrough to show me the changed screens on desktop and mobile, then record a video for the PR."

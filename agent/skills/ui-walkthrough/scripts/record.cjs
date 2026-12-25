@@ -139,17 +139,7 @@ const ffmpeg = (...a) => run("ffmpeg", ["-v", "error", "-y", ...a]);
     await page.goto(`${origin}/__walkthrough`);
     await page.addScriptTag({ path: path.resolve(args.screens) });
     await page.addScriptTag({ path: path.join(__dirname, "presenter.js") });
-    const size = await page.evaluate(() => {
-      const c = window.WALKTHROUGH;
-      const views = c.views ?? [{ width: 1440 }, { width: 390 }];
-      const even = (n) => n + (n % 2);
-      return {
-        width: even(
-          views.reduce((sum, v) => sum + v.width, 0) + 30 * (views.length + 1)
-        ),
-        height: even((c.height ?? 900) + 100),
-      };
-    });
+    const size = await page.evaluate(() => window.startWalkthrough.recordingSize());
     await page.setViewportSize(size);
     const count = await Promise.race([
       page.evaluate(() => window.startWalkthrough({ controls: false })),
@@ -172,24 +162,30 @@ const ffmpeg = (...a) => run("ffmpeg", ["-v", "error", "-y", ...a]);
         page.evaluate((n) => window.walkthrough.show(n), i),
         broken,
       ]);
-      const screen = await page.evaluate((n) => {
-        const { animate, seconds: s, hold } = window.WALKTHROUGH.screens[n];
-        return { animate, seconds: s, hold };
-      }, i);
+      // Advance the recording together, even when phones have different steps and durations.
+      const { length, duration } = await page.evaluate(({ n, seconds }) => {
+        let length = 0;
+        let duration = 0;
+        window.__animations = [];
+        for (const view of window.walkthrough.views) {
+          const screen = view.screens[n];
+          if (!screen) continue;
+          if (!screen.animate) {
+            duration = Math.max(duration, screen.seconds ?? seconds);
+            continue;
+          }
+          const ends = view.animations.map((a) => a.effect.getComputedTiming().endTime);
+          const end = Math.max(0, ...ends.filter(Number.isFinite));
+          if (!end)
+            throw new Error(`${view.name} (${screen.caption}): no finite animation in ${screen.animate}`);
+          window.__animations.push(...view.animations);
+          length = Math.max(length, end);
+          duration = Math.max(duration, end / 1000 + (screen.hold ?? 1.5));
+        }
+        return { length, duration };
+      }, { n: i, seconds });
       const from = clock;
-      if (screen.animate) {
-        const length = await page.evaluate((selector) => {
-          window.__animations = window.walkthrough.views.flatMap((view) =>
-            view.$(selector).getAnimations({ subtree: true })
-          );
-          const ends = window.__animations.map((a) => {
-            a.pause();
-            return a.effect.getComputedTiming().endTime;
-          });
-          return Math.max(0, ...ends.filter(Number.isFinite));
-        }, screen.animate);
-        if (!length)
-          throw new Error(`"${caption}": no finite animation in ${screen.animate}`);
+      if (length) {
         const frames = Math.ceil((length / 1000) * fps);
         for (let f = 0; f <= frames; f++) {
           await page.evaluate((t) => {
@@ -197,13 +193,13 @@ const ffmpeg = (...a) => run("ffmpeg", ["-v", "error", "-y", ...a]);
           }, Math.min(length, (f * 1000) / fps));
           await snap(1 / fps);
         }
-        const hold = screen.hold ?? 1.5;
+        const hold = duration - length / 1000;
         list.at(-1).duration += hold;
         samples.push(from + (length / 1000) * 0.4);
         clock += hold;
         samples.push(clock - hold / 2);
       } else {
-        await snap(screen.seconds ?? seconds);
+        await snap(duration);
         samples.push((from + clock) / 2);
       }
       console.log(`${i + 1}/${count} ${caption}`);

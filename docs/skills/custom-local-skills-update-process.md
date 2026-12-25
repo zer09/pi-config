@@ -5,7 +5,11 @@ Use this Skill Maintenance Doc for Custom Local Skills whose source of truth is 
 ## Current scope
 
 - `review-handoff` prepares a prompt for a fresh reviewer. Check that “Give me another reviewer prompt” uses the current changes and any new focus. “Review this diff,” “Ask another agent to review it,” and “Save this session” should not trigger it.
-- `ui-walkthrough` presents app screens side by side on desktop and mobile, then records them as MP4 and GIF from the same screens file. After changing a script, check a live run (Back, Pause, Next, looping) and a recording with one animated screen. Block an app script at startup and then on a later screen in separate runs. Both runs should stop immediately and name the blocked file. “Show me the changed screens on desktop and mobile” and “Make a walkthrough video for the PR” should trigger it. “Take a screenshot,” “Record a trace,” and “Generate a Playwright test” should not.
+- `ui-walkthrough` presents and records desktop/mobile walkthroughs, responsive comparisons and parallel mobile scenarios. “Show the changed screens on desktop and mobile,” “Compare five phone widths,” “Run these mobile scenarios side by side” and “Make a walkthrough video for the PR” should trigger it. “Take a screenshot,” “Record a trace,” and “Generate a Playwright test” should not.
+  - Check Back, Pause, Next and looping in the default mode. Resize a responsive comparison and verify that the frames retain their widths and state.
+  - Run five parallel scenarios. Pause one and fail another. Verify that the rest finish, then resume, retry and restart individual views without resetting the others.
+  - Record unequal scenarios with an animated step next to a still. Check labels, held final screens and the absence of controls. Verify that a failed check names its view and step.
+  - Block an app script at startup and then on a later screen in separate runs. Both runs should stop immediately and name the blocked file.
 - Any new custom Local Skill with no dedicated upstream source.
 - `directus-browser` is a custom Local Skill with its own update process in `directus-browser-update-process.md`.
 

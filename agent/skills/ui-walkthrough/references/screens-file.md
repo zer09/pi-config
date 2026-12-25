@@ -6,7 +6,7 @@ A plain browser script that sets `window.WALKTHROUGH`. It runs in the outer page
 
 ```js
 window.WALKTHROUGH = {
-  start: "/", // first page loaded in both frames
+  start: "/", // first page loaded in every frame
   ready: "#main", // selector that proves the app has started
   busy: [".spinner"], // loaders that must be gone before a still is taken
   // height: 900,
@@ -34,7 +34,7 @@ window.WALKTHROUGH = {
 
 | Screen option | Meaning |
 | --- | --- |
-| `run(view)` | Brings one frame to the screen. Runs in every frame at the same time |
+| `run(view)` | Sets up and checks one frame. Throw on failure. Only change this frame's state |
 | `settle` | Wait before a still, in ms. Default 1000. Raise it for images or entrance animations |
 | `seconds` | How long the screen stays. Default 5 |
 | `animate` | Record its finite CSS or Web Animations frame by frame |
@@ -52,6 +52,47 @@ window.WALKTHROUGH = {
 Make each `run` work from any earlier screen, because Back and looping jump around. Wait for the real content, not just the route.
 
 Only CSS and Web Animations can be stepped. For video, canvas or script-driven motion, show the end state as a still and say so.
+
+## Responsive comparison
+
+Add `mode: "responsive"` to the first example. The same `screens` run together at 320, 360, 390, 412 and 430 CSS pixels. Override `views` for specific breakpoints, for example `views: [{ name: "Small", width: 360 }, { name: "Large", width: 428 }]`. The labels show actual frame widths even when the preview scales down. Resizing the window reflows the views without restarting them.
+
+## Parallel mobile scenarios
+
+Set `mode: "parallel"` and put `screens` **inside each view** instead of at the top level. Each view defaults to 390px. Use short, distinct names. This example assumes the local app provides read-only fixture routes:
+
+```js
+function check(caption, path, selector, expected) {
+  return {
+    caption,
+    async run(view) {
+      await view.load(path);
+      const result = await view.see(selector);
+      if (result.textContent.trim() !== expected) throw new Error(`Unexpected ${caption}`);
+    },
+  };
+}
+
+window.WALKTHROUGH = {
+  mode: "parallel",
+  start: "/",
+  ready: "#main",
+  views: [
+    { name: "Basket", screens: [
+      check("Items", "/demo/full", ".count", "2 items"),
+      check("Total", "/demo/full", ".total", "$20"),
+    ] },
+    { name: "Empty", screens: [check("Message", "/demo/empty", "h1", "Your cart is empty")] },
+    { name: "Coupon", screens: [check("Error", "/demo/expired", ".error", "Code expired")] },
+    { name: "Delivery", screens: [check("Fee", "/demo/pickup", ".fee", "Free")] },
+    { name: "Receipt", screens: [check("Status", "/demo/paid", ".status", "Paid")] },
+  ],
+};
+```
+
+- **Run all** starts each scenario from step one. The live scenarios advance independently and stop on completion. **Pause** stops the next step, not an app change already in progress. **Resume** continues. **Restart** reruns that phone from its first step. **Retry** reruns only the failed step. Make steps repeatable without submissions or writes.
+- **Passed** means the scripted checks completed without throwing, not that the layout is correct. Still inspect the view. Use `view.until` for content that changes after an element appears.
+- **Recording** runs all views side by side without buttons. It groups first steps together, then second steps, and so on. Each group lasts for the longest requested duration. Shorter scenarios stay on their final screen. A failed check stops recording and names the view and step. Use the MP4 for detail when many phones share the frame.
 
 ## Setup file
 

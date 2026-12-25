@@ -1,15 +1,19 @@
 ---
 name: ui-walkthrough
-description: "Present a web app's screens side by side on desktop and mobile in the browser, and record that walkthrough as an MP4 and GIF. Use when the user wants to step through UI changes screen by screen, compare desktop and mobile together, or get a walkthrough video or GIF for PR evidence. Not for recording live clicks, debugging traces, or single screenshots."
+description: "Show web UI changes side by side, compare responsive layouts at multiple phone widths, or run different mobile scenarios in parallel. Use for live screen walkthroughs, visual checks across views, and MP4 or GIF walkthroughs for PR evidence. Not for recording live clicks, debugging traces, generating Playwright tests, or single screenshots."
 ---
 
 # UI Walkthrough
 
-Show every changed screen, desktop on the left and mobile on the right, one at a time. The user approves it live, then the same screens are recorded without the controls.
+Choose the mode that matches the request:
+
+- **Walkthrough** (default): show the same screen on desktop and mobile, then advance together.
+- **Responsive**: compare the same screen at several mobile widths.
+- **Parallel**: give each mobile view a named scenario with its own steps, checks and controls.
 
 One **screens file** drives both, so what the user approved is what gets recorded:
 
-- `scripts/presenter.js` builds the side-by-side page, with Back, Pause and Next when live.
+- `scripts/presenter.js` builds the live page with controls. Mobile views wrap onto more rows as needed.
 - `scripts/record.cjs` opens the same page headless and writes the MP4, GIF and a contact sheet.
 
 Go straight to recording when the user only wants the video.
@@ -17,7 +21,8 @@ Go straight to recording when the user only wants the video.
 ## Boundaries
 
 - Run against a local app. The live view is the real app: tell the user not to submit forms in it. Never submit, sign up, or send anything to reach a screen; set the screen's state instead.
-- The recorder blocks every request that is not a read. Mock the ones a screen needs in a setup file.
+- All views share cookies and browser storage. Use local fixtures or per-view state, not different logins. These are viewport checks, not separate devices.
+- The recorder blocks non-read HTTP methods by default. Mock required responses in a setup file. These mocks do not protect the live app.
 - Record with made-up people and data. Real profiles from a local database must not reach a PR.
 - Uploading a recording needs the user's explicit request.
 - Keep screens files and recordings outside shared repositories, in the project's personal evidence folder when it has one.
@@ -32,7 +37,7 @@ Follow the order a person meets them. Give each one a short plain caption. Inclu
 
 Five seconds each is comfortable. Beyond about 12 screens, split into two walkthroughs.
 
-Write the screens file, and a setup file if screens need mocked data. Read [references/screens-file.md](references/screens-file.md) for the format, helpers and mocking traps.
+Write the screens file, and a setup file if screens need mocked data. Read [references/screens-file.md](references/screens-file.md) for mode examples, helpers and mocking traps. In parallel mode, check the expected result in every step and throw a short, non-sensitive error on mismatch.
 
 ## 2. Present it live
 
@@ -50,6 +55,7 @@ In a browser tab you opened, go to a small non-app file on the app's own origin,
 for (const file of ["screens.js", "presenter.js"])
   await new Promise((ok, fail) => {
     const script = document.createElement("script");
+    script.charset = "utf-8";
     script.src = `http://127.0.0.1:8123/${file}`;
     script.onload = ok;
     script.onerror = fail;
@@ -58,9 +64,10 @@ for (const file of ["screens.js", "presenter.js"])
 await startWalkthrough();
 ```
 
-Step through every screen yourself first with `await walkthrough.show(0)`, `await walkthrough.show(1)` and so on. In Pi, use `browser_snapshot` to check the page and `browser_screenshot` to verify each layout. Fix anything half-loaded. Then start it with `await walkthrough.play()`.
+- **Walkthrough or responsive:** check each screen with `await walkthrough.show(0)`, `await walkthrough.show(1)` and so on. Start the loop with `await walkthrough.play()`.
+- **Parallel:** use **Run all** or `walkthrough.play()`. Watch each phone independently until it passes or fails. Check `walkthrough.views.map(v => [v.name, v.card.dataset.state])` for all results, including rows below the fold. Retry failed steps after correcting the issue. A paused or failed scenario is not a pass.
 
-Tell the user which tab it is in, list the numbered screens, and ask for the number of any screen that looks wrong. After a code change, reload the tab and run the snippet again.
+In Pi, use `browser_snapshot` to check the page and `browser_screenshot` to verify each layout. Inspect every row. Tell the user which tab it is in and list the screens or scenario results. After a code change, reload the tab and run the snippet again.
 
 ## 3. Record it
 
@@ -79,7 +86,7 @@ Give both paths and sizes. Recommend the MP4 for a PR because it is sharper and 
 
 Stop the file server when finished. Leave the app running if the user is still looking.
 
-Done means the user has seen or received every listed screen on both sizes, and the contact sheet shows no defects.
+Done means the user has seen or received every requested view, scenario checks passed, and any recording passed the contact sheet review. Report anything that remains blocked or failed.
 
 ## Maintenance
 
