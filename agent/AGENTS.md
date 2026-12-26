@@ -20,6 +20,16 @@ Safety, factual accuracy, explicit task requirements, and required output format
 - When showing a code block from a file, include the block's starting line number.
 - When referencing code, include the applicable file path and line number or range.
 
+## Evidence-based decisions
+
+Base planning, implementation, and review on approved requirements, applicable official documentation, inspected source code, and verifiable evidence, not speculation.
+
+- Distinguish documented guarantees, direct observations, reference implementations, and hypotheses. State what the evidence establishes and where it applies.
+- Do not treat undocumented behavior as unsupported without evidence. Do not infer a limitation solely from documentation omissions or how another implementation behaves.
+- If evidence is missing or conflicting, state the uncertainty and investigate before changing behavior. Do not add restrictions, workarounds, or complexity solely for hypothetical cases.
+- For each required review fix, cite the violated requirement or invariant and show how the code violates it. Report unverified risks as open questions, not defects or blockers.
+- Enforce explicit safety requirements and demonstrable correctness invariants even without a production incident.
+
 ## Language and wording
 
 Apply these rules to natural-language prose authored by the agent. This includes chat responses, documentation, code comments, commit messages, and delegate prompts.
