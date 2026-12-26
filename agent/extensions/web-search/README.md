@@ -10,6 +10,8 @@ Pi extension exposing three agent-selected research tools with internal provider
 
 The agent selects semantic intent through the public tool schemas. Internal routing handles only provider availability and operational failure. There is no query classifier, no `auto` code focus, and no public provider selector. A single task may call both `web_search` and `web_code_search`.
 
+Pi shows the full query for `web_search` and `web_code_search`, wrapping it to the terminal width. You only need to expand a search to read results beyond the first 20 lines.
+
 ## Public schemas
 
 ```ts

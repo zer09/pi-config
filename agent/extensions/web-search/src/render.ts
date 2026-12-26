@@ -13,7 +13,6 @@ type RenderContext = { lastComponent?: unknown };
 type RenderOptions = { expanded?: boolean; isPartial?: boolean };
 
 const COLLAPSED_RESULT_LINES = 20;
-const MAX_CALL_SUMMARY_CHARS = 480;
 const TOOL_LABELS: Record<WebSearchToolName, string> = {
   web_search: "Web Search",
   web_code_search: "Web Code Search",
@@ -30,12 +29,6 @@ function fg(theme: RenderTheme, name: string, value: string): string {
 
 function bold(theme: RenderTheme, value: string): string {
   return typeof theme.bold === "function" ? theme.bold(value) : value;
-}
-
-function truncate(value: string, maxChars: number): string {
-  const compact = value.replace(/\s+/g, " ").trim();
-  if (compact.length <= maxChars) return compact;
-  return `${compact.slice(0, maxChars - 1)}…`;
 }
 
 function extractText(result: ToolResult): string {
@@ -57,13 +50,13 @@ function formatCallSummary(toolName: WebSearchToolName, args: unknown): string {
   if (toolName === "web_search") {
     const query = asString(record.query);
     const depth = asString(record.depth);
-    return truncate([query ? `query=${JSON.stringify(query)}` : "", depth ? `depth=${depth}` : ""].filter(Boolean).join(" "), MAX_CALL_SUMMARY_CHARS);
+    return [query ? `query=${JSON.stringify(query)}` : "", depth ? `depth=${depth}` : ""].filter(Boolean).join(" ");
   }
 
   if (toolName === "web_code_search") {
     const query = asString(record.query);
     const focus = asString(record.focus);
-    return truncate([query ? `query=${JSON.stringify(query)}` : "", focus ? `focus=${focus}` : ""].filter(Boolean).join(" "), MAX_CALL_SUMMARY_CHARS);
+    return [query ? `query=${JSON.stringify(query)}` : "", focus ? `focus=${focus}` : ""].filter(Boolean).join(" ");
   }
 
   const urls = Array.isArray(record.uris) ? record.uris.length : undefined;

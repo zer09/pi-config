@@ -1,5 +1,9 @@
 # Changelog
 
+## Full search queries in Pi
+
+`web_search` and `web_code_search` now wrap long queries instead of cutting them off at 480 characters. You can read the entire query without expanding the results.
+
 ## Browser access and recipe offers
 
 The [browser policy](../agent/pi-browser-harness/policy.ts) tells Pi to check owned tabs before asking for `/browser-setup`, even in a fresh session. A successful check with no tabs is enough to continue. The policy removes automatic recipe offers from both the prompt and browser results. You can still ask Pi to save or run a recipe.

@@ -32,6 +32,14 @@ describe("call summary rendering", () => {
     expect(summary).toContain("depth=deep");
   });
 
+  it("shows the full query and trailing search options without expanding the call", () => {
+    const query = "Compare these versions: " + "1.0, 1.1, ".repeat(60) + "and 2.0.";
+    expect(renderCall("web_search", { query, depth: "deep" })).toBe(`Web Search query="${query}" depth=deep`);
+    expect(renderCall("web_code_search", { query, focus: "developer_sources" })).toBe(
+      `Web Code Search query="${query}" focus=developer_sources`,
+    );
+  });
+
   it("omits the depth label when not requested", () => {
     expect(renderCall("web_search", { query: "q" })).not.toContain("depth=");
   });
