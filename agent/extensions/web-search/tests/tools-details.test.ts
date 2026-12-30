@@ -1,5 +1,5 @@
-import "./pi-tui-mock.js";
-import { describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import type {
   CodeSearchAttempt,
   GroundingAttempt,
@@ -11,7 +11,6 @@ import type {
   StoredSearchResponse,
 } from "../src/types.js";
 
-// Imported dynamically so the pi-tui stub is registered before tools.ts loads render.ts.
 const { buildStoredRecord, buildStoredCodeSearchRecord, detailsForSearch, detailsForCodeSearch } = await import("../src/tools.js");
 const { expectNoSecretFragments } = await import("./helpers.js");
 
@@ -108,18 +107,18 @@ describe("stored web_search record construction", () => {
       selected: parallel,
     });
 
-    expect(built.schemaVersion).toBe(3);
-    expect(built.tool).toBe("web_search");
-    expect(built.depth).toBe("standard");
-    expect(built.selectedProvider).toBe("gemini-parallel-grounding");
-    expect(built.selectedResult.provider).toBe("gemini-parallel-grounding");
-    expect(built.attempts).toHaveLength(1);
-    expect(built.primaryAttempts).toBeUndefined();
-    expect(JSON.parse(JSON.stringify(built))).not.toHaveProperty("primaryAttempts");
-    expect(built.provider).toBe("gemini-parallel-grounding");
-    expect(built.normalized?.cleanSuccess).toBe(true);
-    expect(built.googleResponseId).toBe("google-response-1");
-    expect(detailsForSearch(built).attemptCount).toBe(1);
+    assert.equal(built.schemaVersion, 3);
+    assert.equal(built.tool, "web_search");
+    assert.equal(built.depth, "standard");
+    assert.equal(built.selectedProvider, "gemini-parallel-grounding");
+    assert.equal(built.selectedResult.provider, "gemini-parallel-grounding");
+    assert.equal(built.attempts.length, 1);
+    assert.equal(built.primaryAttempts, undefined);
+    assert.ok(!("primaryAttempts" in JSON.parse(JSON.stringify(built))));
+    assert.equal(built.provider, "gemini-parallel-grounding");
+    assert.equal(built.normalized?.cleanSuccess, true);
+    assert.equal(built.googleResponseId, "google-response-1");
+    assert.equal(detailsForSearch(built).attemptCount, 1);
   });
 
   it("stores Parallel and Exa attempts chronologically", () => {
@@ -134,7 +133,7 @@ describe("stored web_search record construction", () => {
       selected: final,
     });
 
-    expect(built.attempts.map((attempt) => attempt.provider)).toEqual([
+    assert.deepEqual(built.attempts.map((attempt) => attempt.provider), [
       "gemini-parallel-grounding",
       "gemini-exa-grounding",
       "gemini-exa-grounding",
@@ -142,23 +141,23 @@ describe("stored web_search record construction", () => {
     // Storage normalization applies to every stored attempt: the duplicate
     // parsed bodyJson copy is dropped and the request body is stored as a
     // bounded serialized string.
-    expect(built.attempts.map((attempt) => attempt.rawResponse?.bodyJson)).toEqual([undefined, undefined, undefined]);
-    expect(built.attempts.map((attempt) => attempt.rawRequest?.body)).toEqual([
+    assert.deepEqual(built.attempts.map((attempt) => attempt.rawResponse?.bodyJson), [undefined, undefined, undefined]);
+    assert.deepEqual(built.attempts.map((attempt) => attempt.rawRequest?.body), [
       undefined,
       JSON.stringify({ attempt: "first" }),
       JSON.stringify({ attempt: "final" }),
     ]);
     // Legacy mirrors all derive from the same bounded attempts.
-    expect(built.fallback).toBe(built.attempts[2]);
-    expect(built.request).toBe(built.attempts[2]!.rawRequest);
-    expect(built.response).toBe(built.attempts[2]!.rawResponse);
-    expect(built.response?.status).toBe(200);
+    assert.equal(built.fallback, built.attempts[2]);
+    assert.equal(built.request, built.attempts[2]!.rawRequest);
+    assert.equal(built.response, built.attempts[2]!.rawResponse);
+    assert.equal(built.response?.status, 200);
     // The top-level normalized references the bounded selected attempt's
     // normalized copy, never an unbounded duplicate of the raw value.
-    expect(built.normalized).toBe(built.attempts[2]!.normalized);
-    expect(built.normalized).not.toBe(final.normalized);
-    expect(built.normalized?.sourcesTotal).toBe(2);
-    expect(detailsForSearch(built).attemptCount).toBe(3);
+    assert.equal(built.normalized, built.attempts[2]!.normalized);
+    assert.notEqual(built.normalized, final.normalized);
+    assert.equal(built.normalized?.sourcesTotal, 2);
+    assert.equal(detailsForSearch(built).attemptCount, 3);
   });
 });
 
@@ -174,17 +173,17 @@ describe("web_search details contract", () => {
     });
     const details = detailsForSearch(built);
 
-    expect(details.answerProvider).toBe("gemini-parallel-grounding");
-    expect(details.depth).toBe("standard");
-    expect(details.attemptCount).toBe(1);
-    expect(details.sourceCount).toBe(2);
-    expect(details.supportCount).toBe(1);
-    expect(details.queryCount).toBe(2);
-    expect(details.primaryFirstFailureCode).toBeNull();
-    expect(details.primaryFinalFailureCode).toBeNull();
-    expect(details.primaryStatus).toBe(200);
-    expect(details.fallbackUsed).toBe(false);
-    expect(details.fallbackFrom).toBeNull();
+    assert.equal(details.answerProvider, "gemini-parallel-grounding");
+    assert.equal(details.depth, "standard");
+    assert.equal(details.attemptCount, 1);
+    assert.equal(details.sourceCount, 2);
+    assert.equal(details.supportCount, 1);
+    assert.equal(details.queryCount, 2);
+    assert.equal(details.primaryFirstFailureCode, null);
+    assert.equal(details.primaryFinalFailureCode, null);
+    assert.equal(details.primaryStatus, 200);
+    assert.equal(details.fallbackUsed, false);
+    assert.equal(details.fallbackFrom, null);
   });
 
   it("reports the Exa fallback answer with its own grounding counts", () => {
@@ -199,12 +198,12 @@ describe("web_search details contract", () => {
     });
     const details = detailsForSearch(built);
 
-    expect(details.answerProvider).toBe("gemini-exa-grounding");
-    expect(details.fallbackUsed).toBe(true);
-    expect(details.fallbackFrom).toBe("parallel");
-    expect(details.fallbackReason).toContain("Gemini+Parallel returned HTTP 429");
-    expect(details.sourceCount).toBe(2);
-    expect(details.attemptProviders).toEqual(["gemini-parallel-grounding", "gemini-exa-grounding"]);
+    assert.equal(details.answerProvider, "gemini-exa-grounding");
+    assert.equal(details.fallbackUsed, true);
+    assert.equal(details.fallbackFrom, "parallel");
+    assert.ok(details.fallbackReason.includes("Gemini+Parallel returned HTTP 429"));
+    assert.equal(details.sourceCount, 2);
+    assert.deepEqual(details.attemptProviders, ["gemini-parallel-grounding", "gemini-exa-grounding"]);
   });
 
   it("suppresses grounding counts and provider labels when both partners fail", () => {
@@ -218,14 +217,14 @@ describe("web_search details contract", () => {
     });
     const details = detailsForSearch(built);
 
-    expect(details.answerProvider).toBeNull();
-    expect(details.selectedProvider).toBe("none");
-    expect(details.sourceCount).toBeNull();
-    expect(details.supportCount).toBeNull();
-    expect(details.queryCount).toBeNull();
-    expect(details.primaryStatus).toBe(500);
-    expect(details.primaryFirstFailureCode).toBeNull();
-    expect(details.primaryFinalFailureCode).toBeNull();
+    assert.equal(details.answerProvider, null);
+    assert.equal(details.selectedProvider, "none");
+    assert.equal(details.sourceCount, null);
+    assert.equal(details.supportCount, null);
+    assert.equal(details.queryCount, null);
+    assert.equal(details.primaryStatus, 500);
+    assert.equal(details.primaryFirstFailureCode, null);
+    assert.equal(details.primaryFinalFailureCode, null);
   });
 
   it("tolerates legacy records without schema, attempts, or depth fields", () => {
@@ -244,10 +243,10 @@ describe("web_search details contract", () => {
 
     const details = detailsForSearch(legacy);
 
-    expect(details.attemptCount).toBe(1);
-    expect(details.depth).toBe("standard");
-    expect(details.answerProvider).toBe("gemini-exa-grounding");
-    expect(details.sourceCount).toBe(2);
+    assert.equal(details.attemptCount, 1);
+    assert.equal(details.depth, "standard");
+    assert.equal(details.answerProvider, "gemini-exa-grounding");
+    assert.equal(details.sourceCount, 2);
   });
 });
 
@@ -264,19 +263,19 @@ describe("web_code_search stored record and details", () => {
       degraded: true,
     });
 
-    expect(built.schemaVersion).toBe(2);
-    expect(built.tool).toBe("web_code_search");
-    expect(built.focus).toBe("developer_sources");
-    expect(built.selectedProvider).toBe("exa-code");
-    expect(built.degraded).toBe(true);
+    assert.equal(built.schemaVersion, 2);
+    assert.equal(built.tool, "web_code_search");
+    assert.equal(built.focus, "developer_sources");
+    assert.equal(built.selectedProvider, "exa-code");
+    assert.equal(built.degraded, true);
 
     const details = detailsForCodeSearch(built);
-    expect(details.answerProvider).toBe("exa-code");
-    expect(details.fallbackUsed).toBe(true);
-    expect(details.fallbackFrom).toBe("firecrawl-developer");
-    expect(details.degraded).toBe(true);
-    expect(details.resultCount).toBe(15);
-    expect(details.requestId).toBe("req-1");
+    assert.equal(details.answerProvider, "exa-code");
+    assert.equal(details.fallbackUsed, true);
+    assert.equal(details.fallbackFrom, "firecrawl-developer");
+    assert.equal(details.degraded, true);
+    assert.equal(details.resultCount, 15);
+    assert.equal(details.requestId, "req-1");
   });
 
   it("reports coverage and reranked for a selected Firecrawl result", () => {
@@ -295,10 +294,10 @@ describe("web_code_search stored record and details", () => {
     });
 
     const details = detailsForCodeSearch(built);
-    expect(details.fallbackUsed).toBe(false);
-    expect(details.resultCount).toBe(1);
-    expect(details.coverage).toEqual({ doc: "ok" });
-    expect(details.reranked).toBe(true);
+    assert.equal(details.fallbackUsed, false);
+    assert.equal(details.resultCount, 1);
+    assert.deepEqual(details.coverage, { doc: "ok" });
+    assert.equal(details.reranked, true);
   });
 
   it("reports a null provider and zero fallback when nothing succeeded", () => {
@@ -310,9 +309,9 @@ describe("web_code_search stored record and details", () => {
     });
 
     const details = detailsForCodeSearch(built);
-    expect(details.answerProvider).toBeNull();
-    expect(details.fallbackUsed).toBe(false);
-    expect(details.resultCount).toBeNull();
+    assert.equal(details.answerProvider, null);
+    assert.equal(details.fallbackUsed, false);
+    assert.equal(details.resultCount, null);
   });
 });
 
@@ -381,31 +380,31 @@ describe("stored-record storage normalization bounds", () => {
     });
 
     const stored = built.attempts[0]!;
-    expect(stored.error!.length).toBeLessThanOrEqual(500);
-    expect(stored.error).toContain(redacted);
-    expect(stored.rawResponse!.statusText.length).toBeLessThanOrEqual(500);
-    expect(stored.rawResponse!.statusText).toContain(redacted);
-    expect(stored.rawResponse!.headers["x-long"]!.length).toBeLessThanOrEqual(500);
-    expect(stored.rawResponse!.headers["x-long"]).toContain(redacted);
-    expect(stored.rawResponse!.bodyText!.length).toBeLessThanOrEqual(20_000);
-    expect(stored.rawResponse!.bodyText).toContain(redacted);
-    expect(stored.rawResponse!.bodyJson).toBeUndefined();
-    expect(stored.rawRequest!.headers["x-goog-api-key"]).toBe(redacted);
-    expect(stored.rawRequest!.headers["x-long"]!.length).toBeLessThanOrEqual(500);
+    assert.ok(stored.error!.length <= 500);
+    assert.ok(stored.error.includes(redacted));
+    assert.ok(stored.rawResponse!.statusText.length <= 500);
+    assert.ok(stored.rawResponse!.statusText.includes(redacted));
+    assert.ok(stored.rawResponse!.headers["x-long"]!.length <= 500);
+    assert.ok(stored.rawResponse!.headers["x-long"].includes(redacted));
+    assert.ok(stored.rawResponse!.bodyText!.length <= 20_000);
+    assert.ok(stored.rawResponse!.bodyText.includes(redacted));
+    assert.equal(stored.rawResponse!.bodyJson, undefined);
+    assert.equal(stored.rawRequest!.headers["x-goog-api-key"], redacted);
+    assert.ok(stored.rawRequest!.headers["x-long"]!.length <= 500);
     // The serialized request body is capped at 20 000 characters with the
     // deterministic marker; the nested secret was replaced before bounding so
     // even the truncated copy carries only the redaction label.
-    expect(typeof stored.rawRequest!.body).toBe("string");
-    expect(stored.rawRequest!.body!.length).toBe(20_000);
-    expect(stored.rawRequest!.body!.endsWith("[truncated at 20000 characters]")).toBe(true);
-    expect(stored.rawRequest!.body).toContain(redacted);
-    expect(JSON.stringify(built)).not.toContain(secret);
+    assert.equal(typeof stored.rawRequest!.body, "string");
+    assert.equal(stored.rawRequest!.body!.length, 20_000);
+    assert.equal(stored.rawRequest!.body!.endsWith("[truncated at 20000 characters]"), true);
+    assert.ok(stored.rawRequest!.body.includes(redacted));
+    assert.ok(!JSON.stringify(built).includes(secret));
     expectNoSecretFragments(JSON.stringify(built), secret);
     // Every legacy mirror derives from the same bounded attempt.
-    expect(built.primary).toBe(stored);
-    expect(built.request).toBe(stored.rawRequest);
-    expect(built.response).toBe(stored.rawResponse);
-    expect(built.selectedProvider).toBe("gemini-parallel-grounding");
+    assert.equal(built.primary, stored);
+    assert.equal(built.request, stored.rawRequest);
+    assert.equal(built.response, stored.rawResponse);
+    assert.equal(built.selectedProvider, "gemini-parallel-grounding");
   });
 
   it("bounds web_code_search attempts with redaction before truncation", () => {
@@ -419,21 +418,21 @@ describe("stored-record storage normalization bounds", () => {
     });
 
     const stored = built.attempts[0]!;
-    expect(stored.error!.length).toBeLessThanOrEqual(500);
-    expect(stored.error).toContain(redacted);
-    expect(stored.rawResponse!.statusText.length).toBeLessThanOrEqual(500);
-    expect(stored.rawResponse!.statusText).toContain(redacted);
-    expect(stored.rawResponse!.headers["x-long"]!.length).toBeLessThanOrEqual(500);
-    expect(stored.rawResponse!.headers["x-long"]).toContain(redacted);
-    expect(stored.rawResponse!.bodyText!.length).toBeLessThanOrEqual(20_000);
-    expect(stored.rawResponse!.bodyText).toContain(redacted);
-    expect(stored.rawResponse!.bodyJson).toBeUndefined();
-    expect(stored.rawRequest!.headers.Authorization).toBe(`Bearer ${redacted}`);
-    expect(typeof stored.rawRequest!.body).toBe("string");
-    expect(JSON.parse(stored.rawRequest!.body as string)).toEqual({ query: "q", k: 10, passages: 2 });
-    expect(JSON.stringify(built)).not.toContain(secret);
+    assert.ok(stored.error!.length <= 500);
+    assert.ok(stored.error.includes(redacted));
+    assert.ok(stored.rawResponse!.statusText.length <= 500);
+    assert.ok(stored.rawResponse!.statusText.includes(redacted));
+    assert.ok(stored.rawResponse!.headers["x-long"]!.length <= 500);
+    assert.ok(stored.rawResponse!.headers["x-long"].includes(redacted));
+    assert.ok(stored.rawResponse!.bodyText!.length <= 20_000);
+    assert.ok(stored.rawResponse!.bodyText.includes(redacted));
+    assert.equal(stored.rawResponse!.bodyJson, undefined);
+    assert.equal(stored.rawRequest!.headers.Authorization, `Bearer ${redacted}`);
+    assert.equal(typeof stored.rawRequest!.body, "string");
+    assert.deepEqual(JSON.parse(stored.rawRequest!.body as string), { query: "q", k: 10, passages: 2 });
+    assert.ok(!JSON.stringify(built).includes(secret));
     expectNoSecretFragments(JSON.stringify(built), secret);
-    expect(built.selectedProvider).toBe("firecrawl-developer");
+    assert.equal(built.selectedProvider, "firecrawl-developer");
   });
 });
 
@@ -456,10 +455,10 @@ describe("arbitrary diagnostic metadata hardening", () => {
       secrets: [],
     });
 
-    expect(built.attempts[0]!.normalized!.usage).toEqual(omission);
+    assert.deepEqual(built.attempts[0]!.normalized!.usage, omission);
     // The usable outcome survives; only the pathological metadata is omitted.
-    expect(built.attempts[0]!.normalized!.answer).toBe("Grounded answer.");
-    expect(built.normalized!.answer).toBe("Grounded answer.");
+    assert.equal(built.attempts[0]!.normalized!.answer, "Grounded answer.");
+    assert.equal(built.normalized!.answer, "Grounded answer.");
   });
 
   it("replaces a cyclic injected usage value with the exact omission marker without throwing", () => {
@@ -477,10 +476,10 @@ describe("arbitrary diagnostic metadata hardening", () => {
       secrets: [],
     });
 
-    expect(built.attempts[0]!.normalized!.usage).toEqual(omission);
-    expect(built.attempts[0]!.normalized!.answer).toBe("Grounded answer.");
+    assert.deepEqual(built.attempts[0]!.normalized!.usage, omission);
+    assert.equal(built.attempts[0]!.normalized!.answer, "Grounded answer.");
     // Ordinary small metadata keeps its shape on the same record.
-    expect(built.attempts[0]!.normalized!.googleResponseId).toBe("google-response-1");
+    assert.equal(built.attempts[0]!.normalized!.googleResponseId, "google-response-1");
   });
 
   it("keeps code-search coverage hardening so a pathological value cannot mask a usable outcome", () => {
@@ -503,11 +502,11 @@ describe("arbitrary diagnostic metadata hardening", () => {
       secrets: [],
     });
 
-    expect(built.attempts[0]!.normalized!.coverage).toEqual(omission);
+    assert.deepEqual(built.attempts[0]!.normalized!.coverage, omission);
     const stored = built.attempts[0]!.normalized as NormalizedFirecrawlDeveloperSearch;
-    expect(stored.artifacts[0]!.title).toBe("Usable");
-    expect(stored.artifacts[0]!.passages).toEqual(["passage"]);
-    expect(built.selectedProvider).toBe("firecrawl-developer");
+    assert.equal(stored.artifacts[0]!.title, "Usable");
+    assert.deepEqual(stored.artifacts[0]!.passages, ["passage"]);
+    assert.equal(built.selectedProvider, "firecrawl-developer");
   });
 });
 
@@ -566,40 +565,40 @@ describe("stored normalized grounding bounds", () => {
     });
 
     const stored = built.attempts[0]!.normalized!;
-    expect(stored.answer.length).toBe(20_000);
-    expect(stored.answer.endsWith("[truncated at 20000 characters]")).toBe(true);
-    expect(stored.sources).toHaveLength(25);
-    expect(stored.sourcesTotal).toBe(40);
-    expect(stored.sourcesOmitted).toBe(15);
-    expect(stored.sources[0]!.title!.length).toBeLessThanOrEqual(500);
-    expect(stored.sources[0]!.url!.length).toBeLessThanOrEqual(500);
-    expect(stored.sources[0]!.url).toMatch(/\[\+sha256:[0-9a-f]{12}\]$/);
-    expect(stored.sources[0]!.domain!.length).toBeLessThanOrEqual(500);
-    expect(stored.supports).toHaveLength(25);
-    expect(stored.supportsTotal).toBe(40);
-    expect(stored.supportsOmitted).toBe(15);
-    expect(stored.supports[0]!.groundingChunkIndices).toHaveLength(25);
-    expect(stored.supports[0]!.chunkIndicesTotal).toBe(40);
-    expect(stored.supports[0]!.chunkIndicesOmitted).toBe(15);
-    expect(stored.supports[0]!.text.length).toBeLessThanOrEqual(500);
-    expect(stored.webSearchQueries).toHaveLength(25);
-    expect(stored.webSearchQueriesTotal).toBe(40);
-    expect(stored.webSearchQueriesOmitted).toBe(15);
-    expect(stored.webSearchQueries[0]!.length).toBeLessThanOrEqual(500);
-    expect(stored.googleResponseId!.length).toBeLessThanOrEqual(500);
-    expect(stored.modelVersion!.length).toBeLessThanOrEqual(500);
+    assert.equal(stored.answer.length, 20_000);
+    assert.equal(stored.answer.endsWith("[truncated at 20000 characters]"), true);
+    assert.equal(stored.sources.length, 25);
+    assert.equal(stored.sourcesTotal, 40);
+    assert.equal(stored.sourcesOmitted, 15);
+    assert.ok(stored.sources[0]!.title!.length <= 500);
+    assert.ok(stored.sources[0]!.url!.length <= 500);
+    assert.match(stored.sources[0]!.url, /\[\+sha256:[0-9a-f]{12}\]$/);
+    assert.ok(stored.sources[0]!.domain!.length <= 500);
+    assert.equal(stored.supports.length, 25);
+    assert.equal(stored.supportsTotal, 40);
+    assert.equal(stored.supportsOmitted, 15);
+    assert.equal(stored.supports[0]!.groundingChunkIndices.length, 25);
+    assert.equal(stored.supports[0]!.chunkIndicesTotal, 40);
+    assert.equal(stored.supports[0]!.chunkIndicesOmitted, 15);
+    assert.ok(stored.supports[0]!.text.length <= 500);
+    assert.equal(stored.webSearchQueries.length, 25);
+    assert.equal(stored.webSearchQueriesTotal, 40);
+    assert.equal(stored.webSearchQueriesOmitted, 15);
+    assert.ok(stored.webSearchQueries[0]!.length <= 500);
+    assert.ok(stored.googleResponseId!.length <= 500);
+    assert.ok(stored.modelVersion!.length <= 500);
     // Oversized arbitrary usage becomes the explicit bounded preview wrapper.
     const usage = stored.usage as Record<string, unknown>;
-    expect(typeof usage.diagnosticPreview).toBe("string");
-    expect((usage.diagnosticPreview as string).length).toBe(20_000);
-    expect(usage.diagnosticPreviewTruncated).toBe(true);
+    assert.equal(typeof usage.diagnosticPreview, "string");
+    assert.equal((usage.diagnosticPreview as string).length, 20_000);
+    assert.equal(usage.diagnosticPreviewTruncated, true);
     // The bounded request URL keeps the digest suffix.
-    expect(built.attempts[0]!.rawRequest!.url.length).toBe(500);
-    expect(built.attempts[0]!.rawRequest!.url).toMatch(/\[\+sha256:[0-9a-f]{12}\]$/);
+    assert.equal(built.attempts[0]!.rawRequest!.url.length, 500);
+    assert.match(built.attempts[0]!.rawRequest!.url, /\[\+sha256:[0-9a-f]{12}\]$/);
     // The raw oversized values never survive anywhere in the record.
     const serialized = JSON.stringify(built);
-    expect(serialized).not.toContain(secret);
-    expect(serialized).not.toContain("a".repeat(21_000));
+    assert.ok(!serialized.includes(secret));
+    assert.ok(!serialized.includes("a".repeat(21_000)));
   });
 
   it("keeps ordinary small usage and small collections in their normal shape", () => {
@@ -627,9 +626,9 @@ describe("stored normalized grounding bounds", () => {
     });
 
     const stored = built.attempts[0]!.normalized!;
-    expect(stored.usage).toEqual({ promptTokenCount: 3, candidatesTokenCount: 4, totalTokenCount: 7 });
-    expect(stored.sources).toEqual([{ groundingId: 0, title: "Docs", url: "https://example.com/docs", domain: undefined }]);
-    expect(stored.answer).toBe("short answer");
+    assert.deepEqual(stored.usage, { promptTokenCount: 3, candidatesTokenCount: 4, totalTokenCount: 7 });
+    assert.deepEqual(stored.sources, [{ groundingId: 0, title: "Docs", url: "https://example.com/docs", domain: undefined }]);
+    assert.equal(stored.answer, "short answer");
   });
 
   it("bounds the stored main-record query at 2000 characters with redaction before truncation", () => {
@@ -645,10 +644,10 @@ describe("stored normalized grounding bounds", () => {
       selected: attempt,
     });
 
-    expect(built.query.length).toBe(2_000);
-    expect(built.query.endsWith("[truncated at 2000 characters]")).toBe(true);
-    expect(built.query).toContain("[REDACTED_WSE_TEST_GOOGLE_KEY]");
-    expect(built.query).not.toContain(secret);
+    assert.equal(built.query.length, 2_000);
+    assert.equal(built.query.endsWith("[truncated at 2000 characters]"), true);
+    assert.ok(built.query.includes("[REDACTED_WSE_TEST_GOOGLE_KEY]"));
+    assert.ok(!built.query.includes(secret));
     expectNoSecretFragments(JSON.stringify(built), secret);
   });
 
@@ -681,12 +680,12 @@ describe("stored normalized grounding bounds", () => {
     });
 
     const details = detailsForSearch(built);
-    expect(details.fallbackUsed).toBe(true);
-    expect(typeof details.fallbackReason).toBe("string");
+    assert.equal(details.fallbackUsed, true);
+    assert.equal(typeof details.fallbackReason, "string");
     // The embedded error comes from the bounded stored attempt: bounded and
     // redacted, while raw provider errors stay absent from details.
-    expect((details.fallbackReason as string).length).toBeLessThanOrEqual(800);
-    expect(details.fallbackReason).not.toContain(secret);
+    assert.ok((details.fallbackReason as string).length <= 800);
+    assert.ok(!details.fallbackReason.includes(secret));
     expectNoSecretFragments(details.fallbackReason as string, secret);
   });
 });
@@ -724,23 +723,23 @@ describe("stored normalized code-search bounds", () => {
     });
 
     const stored = built.attempts[0]!.normalized! as NormalizedFirecrawlDeveloperSearch;
-    expect(stored.artifacts).toHaveLength(25);
-    expect(stored.artifactsTotal).toBe(40);
-    expect(stored.artifactsOmitted).toBe(15);
+    assert.equal(stored.artifacts.length, 25);
+    assert.equal(stored.artifactsTotal, 40);
+    assert.equal(stored.artifactsOmitted, 15);
     const artifact = stored.artifacts[0]!;
-    expect(artifact.passages).toHaveLength(25);
-    expect(artifact.passagesTotal).toBe(40);
-    expect(artifact.passagesOmitted).toBe(15);
-    expect(artifact.passages[0]!.length).toBeLessThanOrEqual(500);
-    expect(artifact.id!.length).toBeLessThanOrEqual(500);
-    expect(artifact.title!.length).toBeLessThanOrEqual(500);
-    expect(artifact.url!.length).toBeLessThanOrEqual(500);
-    expect(artifact.url).toMatch(/\[\+sha256:[0-9a-f]{12}\]$/);
+    assert.equal(artifact.passages.length, 25);
+    assert.equal(artifact.passagesTotal, 40);
+    assert.equal(artifact.passagesOmitted, 15);
+    assert.ok(artifact.passages[0]!.length <= 500);
+    assert.ok(artifact.id!.length <= 500);
+    assert.ok(artifact.title!.length <= 500);
+    assert.ok(artifact.url!.length <= 500);
+    assert.match(artifact.url, /\[\+sha256:[0-9a-f]{12}\]$/);
     // Ordinary small coverage keeps its normal shape.
-    expect(stored.coverage).toEqual({ doc: "ok", note: "n".repeat(30) });
-    expect(stored.reranked).toBe(true);
+    assert.deepEqual(stored.coverage, { doc: "ok", note: "n".repeat(30) });
+    assert.equal(stored.reranked, true);
     const serialized = JSON.stringify(built);
-    expect(serialized).not.toContain(secret);
+    assert.ok(!serialized.includes(secret));
     expectNoSecretFragments(serialized, secret);
   });
 
@@ -781,17 +780,17 @@ describe("stored normalized code-search bounds", () => {
 
     const firecrawlStored = built.attempts[0]!.normalized! as NormalizedFirecrawlDeveloperSearch;
     const coverage = firecrawlStored.coverage as Record<string, unknown>;
-    expect(typeof coverage.diagnosticPreview).toBe("string");
-    expect((coverage.diagnosticPreview as string).length).toBeLessThanOrEqual(500);
-    expect(coverage.diagnosticPreviewTruncated).toBe(true);
+    assert.equal(typeof coverage.diagnosticPreview, "string");
+    assert.ok((coverage.diagnosticPreview as string).length <= 500);
+    assert.equal(coverage.diagnosticPreviewTruncated, true);
 
     const exaStored = built.attempts[1]!.normalized as Extract<NormalizedCodeSearchResult, { response: string }>;
-    expect(exaStored.response.length).toBe(20_000);
-    expect(exaStored.response.endsWith("[truncated at 20000 characters]")).toBe(true);
-    expect(exaStored.requestId!.length).toBeLessThanOrEqual(500);
+    assert.equal(exaStored.response.length, 20_000);
+    assert.equal(exaStored.response.endsWith("[truncated at 20000 characters]"), true);
+    assert.ok(exaStored.requestId!.length <= 500);
     // Ordinary numeric cost fields keep their shape.
-    expect(exaStored.costDollars).toBe(0.0123);
-    expect(exaStored.searchTime).toBe(0.5);
-    expect(exaStored.outputTokens).toBe(4_000);
+    assert.equal(exaStored.costDollars, 0.0123);
+    assert.equal(exaStored.searchTime, 0.5);
+    assert.equal(exaStored.outputTokens, 4_000);
   });
 });

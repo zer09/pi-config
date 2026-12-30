@@ -9,3 +9,9 @@ Run `node --test agent/skills/linear-cli/scripts/generate-docs.test.ts` from the
 ## Retained theme tests
 
 Run `node --test agent/extensions/theme-overrides/index.test.ts`. The test redirects the Pi import while loading the fixture and restores built-in methods after each case. All 16 tests passed under Node. The historical upgrade check still extracts the same `ExecResult` contract. No theme entry point was restored.
+
+## Web search tests
+
+Run `npm --prefix agent/extensions/web-search test`. The loader runs only in test processes. Provider code, HTTP mocks, fake Google Cloud commands and private configuration boundaries stay unchanged. Each table row registers its own Node test.
+
+All 459 tests passed. Strict equality exposed a difference in the Tavily fixture. The parser returns an explicit `score: undefined` for a nonnumeric score, so the test now checks that exact object. Two response-length assertions also check the exact character count.

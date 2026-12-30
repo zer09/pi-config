@@ -6,8 +6,8 @@
  * HTTP calls are stubbed, caches use temporary directories, and environment
  * variables use test-only names.
  */
-import "./pi-tui-mock.js";
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -23,7 +23,6 @@ import type {
   ToolResult,
 } from "../src/types.js";
 
-// Imported dynamically so the pi-tui stub is registered before tools.ts loads render.ts.
 const { executeWebSearch, executeWebCodeSearch } = await import("../src/tools.js");
 const { codeFailureCategory, groundingFailureCategory } = await import("../src/diagnostics.js");
 const { isUsableGroundingAttempt } = await import("../src/grounding-failure.js");
@@ -202,9 +201,9 @@ describe("groundingFailureCategory parity table", () => {
   for (const row of table) {
     it(`classifies ${row.name} as ${row.expected ?? "null"}`, () => {
       const attempt = groundingAttempt(row.fields);
-      expect(groundingFailureCategory(attempt)).toBe(row.expected);
+      assert.equal(groundingFailureCategory(attempt), row.expected);
       // Parity: null exactly when the routing usability predicate accepts.
-      expect(groundingFailureCategory(attempt) === null).toBe(isUsableGroundingAttempt(attempt));
+      assert.equal(groundingFailureCategory(attempt) === null, isUsableGroundingAttempt(attempt));
     });
   }
 });
@@ -250,13 +249,13 @@ describe("codeFailureCategory parity table", () => {
   for (const row of table) {
     it(`classifies ${row.name} as ${row.expected ?? "null"}`, () => {
       const attempt = codeAttempt(row.provider, row.fields);
-      expect(codeFailureCategory(attempt)).toBe(row.expected);
+      assert.equal(codeFailureCategory(attempt), row.expected);
       // Parity: null exactly when the routing usability predicate for the
       // attempt's provider accepts.
       const usable = row.provider === "firecrawl-developer"
         ? isUsableFirecrawlDeveloperSearch(attempt)
         : isUsableExaCodeSearch(attempt);
-      expect(codeFailureCategory(attempt) === null).toBe(usable);
+      assert.equal(codeFailureCategory(attempt) === null, usable);
     });
   }
 });
@@ -273,13 +272,13 @@ describe("groundingFailureCategory integration", () => {
       { config: config() },
     );
 
-    expect(result.details!.answerProvider).toBe("gemini-exa-grounding");
-    expect(result.details!.fallbackUsed).toBe(true);
-    expect(result.details!.failureCategories).toEqual(["http_503"]);
-    expect(result.content[0].text).toContain("Exa fallback answer [0].");
+    assert.equal(result.details!.answerProvider, "gemini-exa-grounding");
+    assert.equal(result.details!.fallbackUsed, true);
+    assert.deepEqual(result.details!.failureCategories, ["http_503"]);
+    assert.ok(result.content[0].text.includes("Exa fallback answer [0]."));
     const summary = renderDetailsLine("web_search", result);
-    expect(summary).toContain("failures=http_503");
-    expect(summary).toContain("provider=gemini-exa-grounding");
+    assert.ok(summary.includes("failures=http_503"));
+    assert.ok(summary.includes("provider=gemini-exa-grounding"));
   });
 });
 
@@ -295,15 +294,15 @@ describe("codeFailureCategory integration", () => {
       { config: config() },
     );
 
-    expect(result.details!.answerProvider).toBe("firecrawl-developer");
-    expect(result.details!.fallbackUsed).toBe(true);
-    expect(result.details!.fallbackFrom).toBe("exa-code");
-    expect(result.details!.resultCount).toBe(1);
-    expect(result.details!.failureCategories).toEqual(["no_results"]);
-    expect(result.content[0].text).toContain("Zod API");
+    assert.equal(result.details!.answerProvider, "firecrawl-developer");
+    assert.equal(result.details!.fallbackUsed, true);
+    assert.equal(result.details!.fallbackFrom, "exa-code");
+    assert.equal(result.details!.resultCount, 1);
+    assert.deepEqual(result.details!.failureCategories, ["no_results"]);
+    assert.ok(result.content[0].text.includes("Zod API"));
     const summary = renderDetailsLine("web_code_search", result);
-    expect(summary).toContain("failures=no_results");
-    expect(summary).toContain("fallbackFrom=exa-code");
+    assert.ok(summary.includes("failures=no_results"));
+    assert.ok(summary.includes("fallbackFrom=exa-code"));
   });
 
   it("classifies a parsed Firecrawl 500 body as http_500 in details and TUI", async () => {
@@ -317,13 +316,13 @@ describe("codeFailureCategory integration", () => {
       { config: config() },
     );
 
-    expect(result.details!.answerProvider).toBe("exa-code");
-    expect(result.details!.degraded).toBe(true);
-    expect(result.details!.failureCategories).toEqual(["http_500"]);
-    expect(result.content[0].text).toContain("z.object");
+    assert.equal(result.details!.answerProvider, "exa-code");
+    assert.equal(result.details!.degraded, true);
+    assert.deepEqual(result.details!.failureCategories, ["http_500"]);
+    assert.ok(result.content[0].text.includes("z.object"));
     const summary = renderDetailsLine("web_code_search", result);
-    expect(summary).toContain("failures=http_500");
-    expect(summary).toContain("fallbackFrom=firecrawl-developer");
+    assert.ok(summary.includes("failures=http_500"));
+    assert.ok(summary.includes("fallbackFrom=firecrawl-developer"));
   });
 
   it("classifies a parsed Exa 503 body with response text as http_503 in details and TUI", async () => {
@@ -337,12 +336,12 @@ describe("codeFailureCategory integration", () => {
       { config: config() },
     );
 
-    expect(result.details!.answerProvider).toBe("firecrawl-developer");
-    expect(result.details!.failureCategories).toEqual(["http_503"]);
-    expect(result.content[0].text).toContain("Zod API");
+    assert.equal(result.details!.answerProvider, "firecrawl-developer");
+    assert.deepEqual(result.details!.failureCategories, ["http_503"]);
+    assert.ok(result.content[0].text.includes("Zod API"));
     const summary = renderDetailsLine("web_code_search", result);
-    expect(summary).toContain("failures=http_503");
-    expect(summary).toContain("fallbackFrom=exa-code");
+    assert.ok(summary.includes("failures=http_503"));
+    assert.ok(summary.includes("fallbackFrom=exa-code"));
   });
 });
 
@@ -359,15 +358,15 @@ describe("best-effort main record writes", () => {
 
   /** Asserts the blocker is intact, proving no diagnostic record was written. */
   async function expectNoRecordsWritten(blocker: string): Promise<void> {
-    expect(await readFile(blocker, "utf8")).toBe("blocker");
-    await expect(readdir(blocker)).rejects.toMatchObject({ code: "ENOTDIR" });
+    assert.equal(await readFile(blocker, "utf8"), "blocker");
+    await assert.rejects(readdir(blocker), { code: "ENOTDIR" });
   }
 
   beforeEach(() => {
     // Every write stays inside the temporary test cache; the live default
     // cache directory is never read or written by these tests.
-    expect(cacheDir.startsWith(tmpdir())).toBe(true);
-    expect(cacheDir).not.toBe(DEFAULT_CONFIG.cacheDir);
+    assert.equal(cacheDir.startsWith(tmpdir()), true);
+    assert.notEqual(cacheDir, DEFAULT_CONFIG.cacheDir);
   });
 
   it("web_search still returns the usable answer when the record write is blocked", async () => {
@@ -379,9 +378,9 @@ describe("best-effort main record writes", () => {
       { config: config() },
     );
 
-    expect(result.content[0].text).toContain("Grounded answer [0].");
-    expect(result.details!.responseId).toMatch(/^wse_/);
-    expect(result.details!.answerProvider).toBe("gemini-parallel-grounding");
+    assert.ok(result.content[0].text.includes("Grounded answer [0]."));
+    assert.match(result.details!.responseId, /^wse_/);
+    assert.equal(result.details!.answerProvider, "gemini-parallel-grounding");
     await expectNoRecordsWritten(responsesDir);
   });
 
@@ -397,12 +396,12 @@ describe("best-effort main record writes", () => {
       { config: config() },
     );
 
-    expect(result.content[0].text).toContain("Web search could not produce usable results");
-    expect(result.details!.responseId).toMatch(/^wse_/);
-    expect(result.details!.answerProvider).toBeNull();
+    assert.ok(result.content[0].text.includes("Web search could not produce usable results"));
+    assert.match(result.details!.responseId, /^wse_/);
+    assert.equal(result.details!.answerProvider, null);
     // Both partners fail operationally, then the unconfigured Tavily fallback
     // is recorded as a credential skip.
-    expect(result.details!.failureCategories).toEqual(["http_503", "http_500", "skipped_missing_credentials"]);
+    assert.deepEqual(result.details!.failureCategories, ["http_503", "http_500", "skipped_missing_credentials"]);
     await expectNoRecordsWritten(responsesDir);
   });
 
@@ -415,10 +414,10 @@ describe("best-effort main record writes", () => {
       { config: config() },
     );
 
-    expect(result.content[0].text).toContain("z.object");
-    expect(result.details!.responseId).toMatch(/^wse_/);
-    expect(result.details!.answerProvider).toBe("exa-code");
-    expect(result.details!.resultCount).toBe(12);
+    assert.ok(result.content[0].text.includes("z.object"));
+    assert.match(result.details!.responseId, /^wse_/);
+    assert.equal(result.details!.answerProvider, "exa-code");
+    assert.equal(result.details!.resultCount, 12);
     await expectNoRecordsWritten(responsesDir);
   });
 
@@ -434,10 +433,10 @@ describe("best-effort main record writes", () => {
       { config: config() },
     );
 
-    expect(result.content[0].text).toContain("Code search could not produce results");
-    expect(result.details!.responseId).toMatch(/^wse_/);
-    expect(result.details!.answerProvider).toBeNull();
-    expect(result.details!.failureCategories).toEqual(["http_500", "http_503"]);
+    assert.ok(result.content[0].text.includes("Code search could not produce results"));
+    assert.match(result.details!.responseId, /^wse_/);
+    assert.equal(result.details!.answerProvider, null);
+    assert.deepEqual(result.details!.failureCategories, ["http_500", "http_503"]);
     await expectNoRecordsWritten(responsesDir);
   });
 });

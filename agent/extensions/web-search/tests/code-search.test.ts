@@ -1,10 +1,9 @@
-import "./pi-tui-mock.js";
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// Imported dynamically so the pi-tui stub is registered before tools.ts loads render.ts.
 const { executeWebCodeSearch } = await import("../src/tools.js");
 const { responsePath } = await import("../src/storage.js");
 const {
@@ -77,44 +76,44 @@ describe("web_code_search routing", () => {
     install([jsonResponse(firecrawlSuccess)]);
     const result = await run("developer_sources");
 
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe(FIRECRAWL_URL);
-    expect(calls[0]!.headers.Authorization).toBe(`Bearer ${TEST_KEYS.firecrawl}`);
-    expect(calls[0]!.body.k).toBe(10);
-    expect(calls[0]!.body.passages).toBe(2);
-    expect(result.details.answerProvider).toBe("firecrawl-developer");
-    expect(result.details.fallbackUsed).toBe(false);
-    expect(result.details.degraded).toBe(false);
-    expect(result.details.resultCount).toBe(1);
-    expect(result.details.coverage).toEqual({ doc: "ok" });
-    expect(result.details.reranked).toBe(true);
-    expect(result.content[0].text).toContain("Zod API");
-    expect(result.content[0].text).toContain("Use z.object to validate shapes.");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.url, FIRECRAWL_URL);
+    assert.equal(calls[0]!.headers.Authorization, `Bearer ${TEST_KEYS.firecrawl}`);
+    assert.equal(calls[0]!.body.k, 10);
+    assert.equal(calls[0]!.body.passages, 2);
+    assert.equal(result.details.answerProvider, "firecrawl-developer");
+    assert.equal(result.details.fallbackUsed, false);
+    assert.equal(result.details.degraded, false);
+    assert.equal(result.details.resultCount, 1);
+    assert.deepEqual(result.details.coverage, { doc: "ok" });
+    assert.equal(result.details.reranked, true);
+    assert.ok(result.content[0].text.includes("Zod API"));
+    assert.ok(result.content[0].text.includes("Use z.object to validate shapes."));
   });
 
   it("falls back to Exa Code after Firecrawl operational failure and marks degraded", async () => {
     install([jsonResponse({ success: false }, 500), jsonResponse(exaCodeSuccess)]);
     const result = await run("developer_sources");
 
-    expect(calls).toHaveLength(2);
-    expect(calls[1]!.url).toBe(EXA_CONTEXT_URL);
-    expect(calls[1]!.headers["x-api-key"]).toBe(TEST_KEYS.exa);
-    expect(result.details.answerProvider).toBe("exa-code");
-    expect(result.details.fallbackUsed).toBe(true);
-    expect(result.details.fallbackFrom).toBe("firecrawl-developer");
-    expect(result.details.degraded).toBe(true);
-    expect(result.details.resultCount).toBe(12);
-    expect(result.details.requestId).toBe("req-9");
-    expect(result.content[0].text).toContain("z.object");
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1]!.url, EXA_CONTEXT_URL);
+    assert.equal(calls[1]!.headers["x-api-key"], TEST_KEYS.exa);
+    assert.equal(result.details.answerProvider, "exa-code");
+    assert.equal(result.details.fallbackUsed, true);
+    assert.equal(result.details.fallbackFrom, "firecrawl-developer");
+    assert.equal(result.details.degraded, true);
+    assert.equal(result.details.resultCount, 12);
+    assert.equal(result.details.requestId, "req-9");
+    assert.ok(result.content[0].text.includes("z.object"));
   });
 
   it("treats zero usable Firecrawl results as an operational failure", async () => {
     install([jsonResponse({ success: true, results: [] }), jsonResponse(exaCodeSuccess)]);
     const result = await run("developer_sources");
 
-    expect(calls).toHaveLength(2);
-    expect(result.details.answerProvider).toBe("exa-code");
-    expect(result.details.degraded).toBe(true);
+    assert.equal(calls.length, 2);
+    assert.equal(result.details.answerProvider, "exa-code");
+    assert.equal(result.details.degraded, true);
   });
 
   it("treats Firecrawl artifacts without a URL as unusable and runs the Exa fallback", async () => {
@@ -128,39 +127,39 @@ describe("web_code_search routing", () => {
     install([jsonResponse(urlLess), jsonResponse(exaCodeSuccess)]);
     const result = await run("developer_sources");
 
-    expect(calls).toHaveLength(2);
-    expect(calls[1]!.url).toBe(EXA_CONTEXT_URL);
-    expect(result.details.answerProvider).toBe("exa-code");
-    expect(result.details.degraded).toBe(true);
-    expect(result.details.resultCount).toBe(12);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1]!.url, EXA_CONTEXT_URL);
+    assert.equal(result.details.answerProvider, "exa-code");
+    assert.equal(result.details.degraded, true);
+    assert.equal(result.details.resultCount, 12);
     // URL-less artifacts never reach model-visible output.
-    expect(result.content[0].text).not.toContain("No URL artifact");
-    expect(result.content[0].text).not.toContain("Orphan passage.");
-    expect(result.content[0].text).toContain("z.object");
+    assert.ok(!result.content[0].text.includes("No URL artifact"));
+    assert.ok(!result.content[0].text.includes("Orphan passage."));
+    assert.ok(result.content[0].text.includes("z.object"));
   });
 
   it("calls Exa Code first for implementation_examples and stops on usable output", async () => {
     install([jsonResponse(exaCodeSuccess)]);
     const result = await run("implementation_examples");
 
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe(EXA_CONTEXT_URL);
-    expect(calls[0]!.body).toEqual({ query: "How do I validate a request body with Zod?", tokensNum: "dynamic" });
-    expect(result.details.answerProvider).toBe("exa-code");
-    expect(result.details.fallbackUsed).toBe(false);
-    expect(result.content[0].text).toContain("z.object");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.url, EXA_CONTEXT_URL);
+    assert.deepEqual(calls[0]!.body, { query: "How do I validate a request body with Zod?", tokensNum: "dynamic" });
+    assert.equal(result.details.answerProvider, "exa-code");
+    assert.equal(result.details.fallbackUsed, false);
+    assert.ok(result.content[0].text.includes("z.object"));
   });
 
   it("falls back from Exa failure to Firecrawl restricted to doc and readme types", async () => {
     install([jsonResponse({ error: "upstream" }, 503), jsonResponse(firecrawlSuccess)]);
     const result = await run("implementation_examples");
 
-    expect(calls).toHaveLength(2);
-    expect(calls[1]!.url).toBe(FIRECRAWL_URL);
-    expect(calls[1]!.body.types).toEqual(["doc", "readme"]);
-    expect(result.details.answerProvider).toBe("firecrawl-developer");
-    expect(result.details.fallbackFrom).toBe("exa-code");
-    expect(result.details.degraded).toBe(false);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1]!.url, FIRECRAWL_URL);
+    assert.deepEqual(calls[1]!.body.types, ["doc", "readme"]);
+    assert.equal(result.details.answerProvider, "firecrawl-developer");
+    assert.equal(result.details.fallbackFrom, "exa-code");
+    assert.equal(result.details.degraded, false);
   });
 
   it("runs the restricted doc/readme Firecrawl fallback when Exa reports resultsCount 0", async () => {
@@ -170,22 +169,22 @@ describe("web_code_search routing", () => {
     ]);
     const result = await run("implementation_examples");
 
-    expect(calls).toHaveLength(2);
-    expect(calls[1]!.url).toBe(FIRECRAWL_URL);
-    expect(calls[1]!.body.types).toEqual(["doc", "readme"]);
-    expect(result.details.answerProvider).toBe("firecrawl-developer");
-    expect(result.details.fallbackFrom).toBe("exa-code");
-    expect(result.content[0].text).toContain("Zod API");
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1]!.url, FIRECRAWL_URL);
+    assert.deepEqual(calls[1]!.body.types, ["doc", "readme"]);
+    assert.equal(result.details.answerProvider, "firecrawl-developer");
+    assert.equal(result.details.fallbackFrom, "exa-code");
+    assert.ok(result.content[0].text.includes("Zod API"));
   });
 
   it("routes by focus, not by query keywords: the same query flips provider order", async () => {
     install([jsonResponse(firecrawlSuccess)]);
     await run("developer_sources");
-    expect(calls[0]!.url).toBe(FIRECRAWL_URL);
+    assert.equal(calls[0]!.url, FIRECRAWL_URL);
 
     install([jsonResponse(exaCodeSuccess)]);
     await run("implementation_examples");
-    expect(calls[0]!.url).toBe(EXA_CONTEXT_URL);
+    assert.equal(calls[0]!.url, EXA_CONTEXT_URL);
   });
 
   it("does not start the fallback after an abort", async () => {
@@ -194,9 +193,9 @@ describe("web_code_search routing", () => {
     controller.abort();
     const result = await run("developer_sources", controller.signal);
 
-    expect(calls).toHaveLength(1);
-    expect(result.details.answerProvider).toBeNull();
-    expect(result.details.fallbackUsed).toBe(false);
+    assert.equal(calls.length, 1);
+    assert.equal(result.details.answerProvider, null);
+    assert.equal(result.details.fallbackUsed, false);
   });
 
   it("keeps provider failures out of model-visible output", async () => {
@@ -207,12 +206,12 @@ describe("web_code_search routing", () => {
     const result = await run("developer_sources");
     const text = result.content[0].text;
 
-    expect(text).not.toContain("402");
-    expect(text).not.toContain("401");
-    expect(text).not.toContain("test-firecrawl-key");
-    expect(text).not.toContain("test-exa-key");
-    expect(text).toContain("Code search could not produce results");
-    expect(result.details.attemptProviders).toEqual(["firecrawl-developer", "exa-code"]);
+    assert.ok(!text.includes("402"));
+    assert.ok(!text.includes("401"));
+    assert.ok(!text.includes("test-firecrawl-key"));
+    assert.ok(!text.includes("test-exa-key"));
+    assert.ok(text.includes("Code search could not produce results"));
+    assert.deepEqual(result.details.attemptProviders, ["firecrawl-developer", "exa-code"]);
   });
 
   it("runs the keyless Firecrawl fallback for implementation_examples without an Exa key", async () => {
@@ -220,12 +219,12 @@ describe("web_code_search routing", () => {
     install([jsonResponse(firecrawlSuccess)]);
     const result = await run("implementation_examples");
 
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe(FIRECRAWL_URL);
-    expect(calls[0]!.headers.Authorization).toBeUndefined();
-    expect(result.details.answerProvider).toBe("firecrawl-developer");
-    expect(result.details.attemptProviders).toEqual(["exa-code", "firecrawl-developer"]);
-    expect(result.details.attemptCount).toBe(2);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.url, FIRECRAWL_URL);
+    assert.equal(calls[0]!.headers.Authorization, undefined);
+    assert.equal(result.details.answerProvider, "firecrawl-developer");
+    assert.deepEqual(result.details.attemptProviders, ["exa-code", "firecrawl-developer"]);
+    assert.equal(result.details.attemptCount, 2);
   });
 
   it("records a skipped Exa attempt and bounded output when both providers are unavailable", async () => {
@@ -233,10 +232,10 @@ describe("web_code_search routing", () => {
     install([jsonResponse({ success: false }, 429)]);
     const result = await run("developer_sources");
 
-    expect(calls).toHaveLength(1);
-    expect(result.details.answerProvider).toBeNull();
-    expect(result.details.attemptProviders).toEqual(["firecrawl-developer", "exa-code"]);
-    expect(result.content[0].text).toContain("Code search could not produce results");
+    assert.equal(calls.length, 1);
+    assert.equal(result.details.answerProvider, null);
+    assert.deepEqual(result.details.attemptProviders, ["firecrawl-developer", "exa-code"]);
+    assert.ok(result.content[0].text.includes("Code search could not produce results"));
   });
 
   it("redacts Exa and Firecrawl credentials from the stored record", async () => {
@@ -244,16 +243,16 @@ describe("web_code_search routing", () => {
     const result = await run("implementation_examples");
 
     const stored = await readFile(responsePath(cacheDir, result.details.responseId as string), "utf8");
-    expect(stored).not.toContain(TEST_KEYS.exa);
-    expect(stored).not.toContain(TEST_KEYS.firecrawl);
-    expect(stored).not.toContain(TEST_KEYS.google);
-    expect(stored).not.toContain(TEST_KEYS.parallel);
-    expect(stored).toContain("[REDACTED_WSE_TEST_EXA_KEY]");
+    assert.ok(!stored.includes(TEST_KEYS.exa));
+    assert.ok(!stored.includes(TEST_KEYS.firecrawl));
+    assert.ok(!stored.includes(TEST_KEYS.google));
+    assert.ok(!stored.includes(TEST_KEYS.parallel));
+    assert.ok(stored.includes("[REDACTED_WSE_TEST_EXA_KEY]"));
     const record = JSON.parse(stored);
-    expect(record.schemaVersion).toBe(2);
-    expect(record.tool).toBe("web_code_search");
-    expect(record.focus).toBe("implementation_examples");
-    expect(record.attempts[0].rawRequest.headers["x-api-key"]).toBe("[REDACTED_WSE_TEST_EXA_KEY]");
+    assert.equal(record.schemaVersion, 2);
+    assert.equal(record.tool, "web_code_search");
+    assert.equal(record.focus, "implementation_examples");
+    assert.equal(record.attempts[0].rawRequest.headers["x-api-key"], "[REDACTED_WSE_TEST_EXA_KEY]");
   });
 });
 
@@ -264,13 +263,13 @@ describe("web_code_search model-visible output cap", () => {
     const result = await run("implementation_examples");
 
     const text = result.content[0].text;
-    expect(text.length).toBeLessThanOrEqual(50_000);
-    expect(text).toContain("[Output truncated at 50000 characters.");
-    expect(text.startsWith('const snippet = "xxxx')).toBe(true);
+    assert.ok(text.length <= 50_000);
+    assert.ok(text.includes("[Output truncated at 50000 characters."));
+    assert.equal(text.startsWith('const snippet = "xxxx'), true);
     // Provider selection and details stay unchanged by the output cap.
-    expect(result.details.answerProvider).toBe("exa-code");
-    expect(result.details.resultCount).toBe(12);
-    expect(calls).toHaveLength(1);
+    assert.equal(result.details.answerProvider, "exa-code");
+    assert.equal(result.details.resultCount, 12);
+    assert.equal(calls.length, 1);
   });
 
   it("caps oversized Firecrawl artifact and passage output at 50000 characters", async () => {
@@ -289,12 +288,12 @@ describe("web_code_search model-visible output cap", () => {
     const result = await run("developer_sources");
 
     const text = result.content[0].text;
-    expect(text.length).toBeLessThanOrEqual(50_000);
-    expect(text).toContain("[Output truncated at 50000 characters.");
-    expect(text).toContain("Doc 0");
-    expect(result.details.answerProvider).toBe("firecrawl-developer");
-    expect(result.details.resultCount).toBe(30);
-    expect(result.details.fallbackUsed).toBe(false);
+    assert.ok(text.length <= 50_000);
+    assert.ok(text.includes("[Output truncated at 50000 characters."));
+    assert.ok(text.includes("Doc 0"));
+    assert.equal(result.details.answerProvider, "firecrawl-developer");
+    assert.equal(result.details.resultCount, 30);
+    assert.equal(result.details.fallbackUsed, false);
   });
 
   it("keeps raw provider errors out of the capped output and terminal controls out of the TUI", async () => {
@@ -307,16 +306,16 @@ describe("web_code_search model-visible output cap", () => {
     const result = await run("developer_sources");
 
     const text = result.content[0].text;
-    expect(text).not.toContain(sentinel);
-    expect(text).not.toContain("firecrawl rejected");
-    expect(JSON.stringify(result.details)).not.toContain(sentinel);
-    expect(text).toContain("const ok = true;");
-    expect(text.length).toBeLessThanOrEqual(50_000);
-    expect(result.details.answerProvider).toBe("exa-code");
+    assert.ok(!text.includes(sentinel));
+    assert.ok(!text.includes("firecrawl rejected"));
+    assert.ok(!JSON.stringify(result.details).includes(sentinel));
+    assert.ok(text.includes("const ok = true;"));
+    assert.ok(text.length <= 50_000);
+    assert.equal(result.details.answerProvider, "exa-code");
 
     // The TUI render path strips terminal control sequences from the output.
     const { createWebSearchResultRenderer } = await import("../src/render.js");
     const lines = createWebSearchResultRenderer("web_code_search")(result, { expanded: true }, {}, {}).render(400) as string[];
-    expect(lines.join("\n")).not.toContain("\x1b");
+    assert.ok(!lines.join("\n").includes("\x1b"));
   });
 });

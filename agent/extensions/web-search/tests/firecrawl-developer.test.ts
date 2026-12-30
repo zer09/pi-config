@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { afterEach, describe, it } from "node:test";
 import {
   callFirecrawlDeveloperSearch,
   isUsableFirecrawlDeveloperSearch,
@@ -44,11 +45,11 @@ describe("Firecrawl Developer Index parsing", () => {
   it("normalizes result fields, passages, coverage, and reranking", () => {
     const normalized = parseFirecrawlDeveloperResponse(fullResponse);
 
-    expect(normalized.success).toBe(true);
-    expect(normalized.resultCount).toBe(2);
-    expect(normalized.coverage).toEqual(fullResponse.coverage);
-    expect(normalized.reranked).toBe(true);
-    expect(normalized.artifacts[0]).toEqual({
+    assert.equal(normalized.success, true);
+    assert.equal(normalized.resultCount, 2);
+    assert.deepEqual(normalized.coverage, fullResponse.coverage);
+    assert.equal(normalized.reranked, true);
+    assert.deepEqual(normalized.artifacts[0], {
       id: "issue:owner/repo#123",
       type: "issue",
       url: "https://github.com/owner/repo/issues/123",
@@ -60,7 +61,7 @@ describe("Firecrawl Developer Index parsing", () => {
   it("tolerates absent titles and drops unusable passages", () => {
     const normalized = parseFirecrawlDeveloperResponse(fullResponse);
 
-    expect(normalized.artifacts[1]).toEqual({
+    assert.deepEqual(normalized.artifacts[1], {
       id: "readme:owner/repo",
       type: "readme",
       url: "https://github.com/owner/repo#readme",
@@ -80,9 +81,9 @@ describe("Firecrawl Developer Index parsing", () => {
       ],
     });
 
-    expect(normalized.artifacts).toHaveLength(1);
-    expect(normalized.artifacts[0].id).toBe("issue:owner/repo#123");
-    expect(normalized.resultCount).toBe(1);
+    assert.equal(normalized.artifacts.length, 1);
+    assert.equal(normalized.artifacts[0].id, "issue:owner/repo#123");
+    assert.equal(normalized.resultCount, 1);
   });
 
   it("reports zero usable results when every artifact lacks a URL", () => {
@@ -91,36 +92,36 @@ describe("Firecrawl Developer Index parsing", () => {
       results: [{ id: "title-only", type: "issue", title: "No URL artifact", passages: [{ text: "Orphan passage." }] }],
     });
 
-    expect(normalized.resultCount).toBe(0);
-    expect(isUsableFirecrawlDeveloperSearch({
+    assert.equal(normalized.resultCount, 0);
+    assert.equal(isUsableFirecrawlDeveloperSearch({
       provider: "firecrawl-developer",
       requestStartedAt: "",
       elapsedMs: 0,
       rawResponse: { status: 200, statusText: "", headers: {}, bodyText: "" },
       normalized,
-    })).toBe(false);
+    }), false);
   });
 
   it("treats success !== true and zero usable results as unusable", () => {
     const failing = parseFirecrawlDeveloperResponse({ success: false, results: fullResponse.results });
-    expect(failing.success).toBe(false);
-    expect(isUsableFirecrawlDeveloperSearch({
+    assert.equal(failing.success, false);
+    assert.equal(isUsableFirecrawlDeveloperSearch({
       provider: "firecrawl-developer",
       requestStartedAt: "",
       elapsedMs: 0,
       rawResponse: { status: 200, statusText: "", headers: {}, bodyText: "" },
       normalized: failing,
-    })).toBe(false);
+    }), false);
 
     const empty = parseFirecrawlDeveloperResponse({ success: true, results: [] });
-    expect(empty.resultCount).toBe(0);
-    expect(isUsableFirecrawlDeveloperSearch({
+    assert.equal(empty.resultCount, 0);
+    assert.equal(isUsableFirecrawlDeveloperSearch({
       provider: "firecrawl-developer",
       requestStartedAt: "",
       elapsedMs: 0,
       rawResponse: { status: 200, statusText: "", headers: {}, bodyText: "" },
       normalized: empty,
-    })).toBe(false);
+    }), false);
   });
 
   it("sends the documented request shape and optional bearer auth", async () => {
@@ -132,28 +133,28 @@ describe("Firecrawl Developer Index parsing", () => {
       firecrawlApiKey: "firecrawl-key",
     });
 
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe("https://api.firecrawl.dev/v2/search/developer");
-    expect(calls[0]!.headers.Authorization).toBe("Bearer firecrawl-key");
-    expect(calls[0]!.body).toEqual({ query: "how do I configure retries", k: 10, passages: 2 });
-    expect("types" in calls[0]!.body).toBe(false);
-    expect(attempt.provider).toBe("firecrawl-developer");
-    expect(attempt.normalized?.resultCount).toBe(2);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.url, "https://api.firecrawl.dev/v2/search/developer");
+    assert.equal(calls[0]!.headers.Authorization, "Bearer firecrawl-key");
+    assert.deepEqual(calls[0]!.body, { query: "how do I configure retries", k: 10, passages: 2 });
+    assert.equal("types" in calls[0]!.body, false);
+    assert.equal(attempt.provider, "firecrawl-developer");
+    assert.equal(attempt.normalized?.resultCount, 2);
   });
 
   it("omits the Authorization header when no key is configured", async () => {
     const calls = install([jsonResponse(fullResponse)]);
     await callFirecrawlDeveloperSearch({ query: "q", k: 10, passages: 2 });
 
-    expect(calls[0]!.headers.Authorization).toBeUndefined();
-    expect("Authorization" in calls[0]!.headers).toBe(false);
+    assert.equal(calls[0]!.headers.Authorization, undefined);
+    assert.equal("Authorization" in calls[0]!.headers, false);
   });
 
   it("includes the types filter only when requested", async () => {
     const calls = install([jsonResponse(fullResponse)]);
     await callFirecrawlDeveloperSearch({ query: "q", k: 10, passages: 2, types: ["doc", "readme"] });
 
-    expect(calls[0]!.body.types).toEqual(["doc", "readme"]);
+    assert.deepEqual(calls[0]!.body.types, ["doc", "readme"]);
   });
 });
 
@@ -162,11 +163,11 @@ describe("Firecrawl Developer output formatting", () => {
     const normalized = parseFirecrawlDeveloperResponse(fullResponse);
     const output = formatCodeSearchResult("how do I configure retries", normalized);
 
-    expect(output).toContain("Developer sources for: how do I configure retries");
-    expect(output).toContain("1. [issue] Optional title");
-    expect(output).toContain("   URL: https://github.com/owner/repo/issues/123");
-    expect(output).toContain("   - Matched Markdown passage.");
-    expect(output).toContain("2. [readme] https://github.com/owner/repo#readme");
+    assert.ok(output.includes("Developer sources for: how do I configure retries"));
+    assert.ok(output.includes("1. [issue] Optional title"));
+    assert.ok(output.includes("   URL: https://github.com/owner/repo/issues/123"));
+    assert.ok(output.includes("   - Matched Markdown passage."));
+    assert.ok(output.includes("2. [readme] https://github.com/owner/repo#readme"));
   });
 
   it("never renders URL-less artifacts in model-visible output", () => {
@@ -179,8 +180,8 @@ describe("Firecrawl Developer output formatting", () => {
     });
     const output = formatCodeSearchResult("how do I configure retries", normalized);
 
-    expect(output).toContain("URL: https://github.com/owner/repo/issues/123");
-    expect(output).not.toContain("No URL artifact");
-    expect(output).not.toContain("Orphan passage text.");
+    assert.ok(output.includes("URL: https://github.com/owner/repo/issues/123"));
+    assert.ok(!output.includes("No URL artifact"));
+    assert.ok(!output.includes("Orphan passage text."));
   });
 });

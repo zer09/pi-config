@@ -7,14 +7,13 @@
  * summary. All HTTP calls are stubbed, caches use temporary directories, and
  * environment variables use test-only names.
  */
-import "./pi-tui-mock.js";
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { GroundingAttempt, TavilySearchAttempt, ToolResult } from "../src/types.js";
 
-// Imported dynamically so the pi-tui stub is registered before tools.ts loads render.ts.
 const { executeWebSearch, executeWebCodeSearch, buildStoredRecord, detailsForSearch } = await import("../src/tools.js");
 const { callTavilySearch, isUsableTavilySearch, parseTavilySearchResponse } = await import("../src/tavily-search.js");
 const {
@@ -120,10 +119,10 @@ describe("Tavily request contract", () => {
       settings: { searchDepth: "basic", maxResults: 5 },
     });
 
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe(TAVILY_URL);
-    expect(calls[0]!.headers.Authorization).toBe(`Bearer ${TEST_KEYS.tavily}`);
-    expect(calls[0]!.headers["Content-Type"]).toBe("application/json");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.url, TAVILY_URL);
+    assert.equal(calls[0]!.headers.Authorization, `Bearer ${TEST_KEYS.tavily}`);
+    assert.equal(calls[0]!.headers["Content-Type"], "application/json");
   });
 
   it("sends exactly the six contracted body keys with the fixed flag values", async () => {
@@ -133,7 +132,7 @@ describe("Tavily request contract", () => {
       settings: { searchDepth: "advanced", maxResults: 10 },
     });
 
-    expect(Object.keys(calls[0]!.body).sort()).toEqual([
+    assert.deepEqual(Object.keys(calls[0]!.body).sort(), [
       "include_answer",
       "include_raw_content",
       "include_usage",
@@ -141,7 +140,7 @@ describe("Tavily request contract", () => {
       "query",
       "search_depth",
     ]);
-    expect(calls[0]!.body).toEqual({
+    assert.deepEqual(calls[0]!.body, {
       query: "How does X work?",
       search_depth: "advanced",
       max_results: 10,
@@ -149,7 +148,7 @@ describe("Tavily request contract", () => {
       include_raw_content: false,
       include_usage: true,
     });
-    expect(calls[0]!.body).not.toHaveProperty("auto_parameters");
+    assert.ok(!("auto_parameters" in calls[0]!.body));
   });
 
   it("captures the shared transport snapshot on the attempt", async () => {
@@ -159,11 +158,11 @@ describe("Tavily request contract", () => {
       settings: { searchDepth: "basic", maxResults: 5 },
     });
 
-    expect(attempt.provider).toBe("tavily-search");
-    expect(attempt.rawRequest?.method).toBe("POST");
-    expect(attempt.rawRequest?.url).toBe(TAVILY_URL);
-    expect(attempt.rawResponse?.status).toBe(200);
-    expect(attempt.normalized?.results).toHaveLength(2);
+    assert.equal(attempt.provider, "tavily-search");
+    assert.equal(attempt.rawRequest?.method, "POST");
+    assert.equal(attempt.rawRequest?.url, TAVILY_URL);
+    assert.equal(attempt.rawResponse?.status, 200);
+    assert.equal(attempt.normalized?.results.length, 2);
   });
 });
 
@@ -172,12 +171,12 @@ describe("web_search provider routing with Tavily", () => {
     install([parallelFailure(), exaFailure(), jsonResponse(cleanTavilyBody())]);
     const result = await run();
 
-    expect(calls).toHaveLength(3);
-    expect(calls[2]!.url).toBe(TAVILY_URL);
-    expect(calls[2]!.body.search_depth).toBe("basic");
-    expect(calls[2]!.body.max_results).toBe(5);
-    expect(result.details.answerProvider).toBe("tavily-search");
-    expect(result.details.attemptProviders).toEqual([
+    assert.equal(calls.length, 3);
+    assert.equal(calls[2]!.url, TAVILY_URL);
+    assert.equal(calls[2]!.body.search_depth, "basic");
+    assert.equal(calls[2]!.body.max_results, 5);
+    assert.equal(result.details.answerProvider, "tavily-search");
+    assert.deepEqual(result.details.attemptProviders, [
       "gemini-parallel-grounding",
       "gemini-exa-grounding",
       "tavily-search",
@@ -189,28 +188,28 @@ describe("web_search provider routing with Tavily", () => {
     const result = await run({ depth: "deep" });
 
     const geminiTool = calls[0]!.body.tools[0] as Record<string, any>;
-    expect(geminiTool.parallelAiSearch.customConfigs.mode).toBe("advanced");
-    expect(calls[2]!.body.search_depth).toBe("advanced");
-    expect(calls[2]!.body.max_results).toBe(10);
-    expect(result.details.depth).toBe("deep");
+    assert.equal(geminiTool.parallelAiSearch.customConfigs.mode, "advanced");
+    assert.equal(calls[2]!.body.search_depth, "advanced");
+    assert.equal(calls[2]!.body.max_results, 10);
+    assert.equal(result.details.depth, "deep");
   });
 
   it("stops the chain on a usable Parallel answer without calling Tavily", async () => {
     install([jsonResponse(cleanGroundingBody())]);
     const result = await run();
 
-    expect(calls).toHaveLength(1);
-    expect(result.details.answerProvider).toBe("gemini-parallel-grounding");
-    expect(result.details.degraded).toBe(false);
+    assert.equal(calls.length, 1);
+    assert.equal(result.details.answerProvider, "gemini-parallel-grounding");
+    assert.equal(result.details.degraded, false);
   });
 
   it("stops the chain on a usable Exa answer without calling Tavily", async () => {
     install([parallelFailure(), jsonResponse(cleanGroundingBody("Exa grounded answer."))]);
     const result = await run();
 
-    expect(calls).toHaveLength(2);
-    expect(result.details.answerProvider).toBe("gemini-exa-grounding");
-    expect(result.content[0].text).toContain("Exa grounded answer [0].");
+    assert.equal(calls.length, 2);
+    assert.equal(result.details.answerProvider, "gemini-exa-grounding");
+    assert.ok(result.content[0].text.includes("Exa grounded answer [0]."));
   });
 
   it("returns the degraded ordered source document when Tavily is selected", async () => {
@@ -218,22 +217,22 @@ describe("web_search provider routing with Tavily", () => {
     const result = await run();
     const text = result.content[0].text;
 
-    expect(text.startsWith("## Search results")).toBe(true);
-    expect(text).toContain("### [0] Example Docs");
-    expect(text).toContain("URL: https://example.com/docs");
-    expect(text).toContain("Example documentation snippet.");
-    expect(text).toContain("### [1] Example Blog");
+    assert.equal(text.startsWith("## Search results"), true);
+    assert.ok(text.includes("### [0] Example Docs"));
+    assert.ok(text.includes("URL: https://example.com/docs"));
+    assert.ok(text.includes("Example documentation snippet."));
+    assert.ok(text.includes("### [1] Example Blog"));
   });
 
   it("returns the generic unavailable outcome when Tavily also fails", async () => {
     install([parallelFailure(), exaFailure(), jsonResponse({ results: [] }, 200)]);
     const result = await run();
 
-    expect(calls).toHaveLength(3);
-    expect(result.details.answerProvider).toBeNull();
-    expect(result.details.selectedProvider).toBe("none");
-    expect(result.content[0].text).toContain("Web search could not produce usable results");
-    expect(result.content[0].text).not.toContain("grounded answer");
+    assert.equal(calls.length, 3);
+    assert.equal(result.details.answerProvider, null);
+    assert.equal(result.details.selectedProvider, "none");
+    assert.ok(result.content[0].text.includes("Web search could not produce usable results"));
+    assert.ok(!result.content[0].text.includes("grounded answer"));
   });
 
   it("makes zero HTTP calls and three safe skips when Google, Exa, and Tavily are all missing", async () => {
@@ -245,16 +244,16 @@ describe("web_search provider routing with Tavily", () => {
     install([]);
     const result = await run();
 
-    expect(calls).toHaveLength(0);
-    expect(result.details.attemptCount).toBe(3);
-    expect(result.details.attemptProviders).toEqual([
+    assert.equal(calls.length, 0);
+    assert.equal(result.details.attemptCount, 3);
+    assert.deepEqual(result.details.attemptProviders, [
       "gemini-parallel-grounding",
       "gemini-exa-grounding",
       "tavily-search",
     ]);
-    expect(result.details.failureCategories).toEqual(["skipped_missing_credentials"]);
-    expect(result.details.answerProvider).toBeNull();
-    expect(result.content[0].text).toContain("Web search could not produce usable results");
+    assert.deepEqual(result.details.failureCategories, ["skipped_missing_credentials"]);
+    assert.equal(result.details.answerProvider, null);
+    assert.ok(result.content[0].text.includes("Web search could not produce usable results"));
   });
 
   it("never skips Parallel when PARALLEL_API_KEY is unset and still reaches Tavily", async () => {
@@ -262,29 +261,29 @@ describe("web_search provider routing with Tavily", () => {
     install([parallelFailure(), exaFailure(), jsonResponse(cleanTavilyBody())]);
     const result = await run();
 
-    expect(calls).toHaveLength(3);
+    assert.equal(calls.length, 3);
     const geminiTool = calls[0]!.body.tools[0] as Record<string, any>;
-    expect("api_key" in geminiTool.parallelAiSearch).toBe(false);
-    expect(result.details.answerProvider).toBe("tavily-search");
+    assert.equal("api_key" in geminiTool.parallelAiSearch, false);
+    assert.equal(result.details.answerProvider, "tavily-search");
   });
 
   it("prevents Tavily after a Gemini prompt safety block at the Parallel stage", async () => {
     install([jsonResponse({ promptFeedback: { blockReason: "SAFETY" }, candidates: [] })]);
     const result = await run();
 
-    expect(calls).toHaveLength(1);
-    expect(result.details.fallbackUsed).toBe(false);
-    expect(result.details.answerProvider).toBeNull();
-    expect(result.details.failureCategories).toEqual(["blocked_SAFETY"]);
+    assert.equal(calls.length, 1);
+    assert.equal(result.details.fallbackUsed, false);
+    assert.equal(result.details.answerProvider, null);
+    assert.deepEqual(result.details.failureCategories, ["blocked_SAFETY"]);
   });
 
   it("prevents Tavily after a Gemini prompt safety block at the Exa stage", async () => {
     install([parallelFailure(), jsonResponse({ promptFeedback: { blockReason: "SAFETY" }, candidates: [] })]);
     const result = await run();
 
-    expect(calls).toHaveLength(2);
-    expect(result.details.answerProvider).toBeNull();
-    expect(result.details.failureCategories).toEqual(["http_503", "blocked_SAFETY"]);
+    assert.equal(calls.length, 2);
+    assert.equal(result.details.answerProvider, null);
+    assert.deepEqual(result.details.failureCategories, ["http_503", "blocked_SAFETY"]);
   });
 
   it("prevents Tavily when the caller aborts during the Exa stage", async () => {
@@ -299,8 +298,8 @@ describe("web_search provider routing with Tavily", () => {
     });
     const result = await run({}, controller.signal);
 
-    expect(calls).toHaveLength(2);
-    expect(result.details.answerProvider).toBeNull();
+    assert.equal(calls.length, 2);
+    assert.equal(result.details.answerProvider, null);
   });
 
   it("does not continue the chain when the signal is already aborted", async () => {
@@ -310,34 +309,34 @@ describe("web_search provider routing with Tavily", () => {
     const result = await run({}, controller.signal);
 
     // Only the Parallel call is made; cancellation is terminal before Tavily.
-    expect(calls).toHaveLength(1);
-    expect(result.details.answerProvider).toBeNull();
-    expect(result.details.attemptCount).toBe(1);
+    assert.equal(calls.length, 1);
+    assert.equal(result.details.answerProvider, null);
+    assert.equal(result.details.attemptCount, 1);
   });
 
   it("keeps exactly one Exa retry for the recognized nested empty-query failure", async () => {
     install([parallelFailure(), exaEmptyQuery(), jsonResponse(cleanGroundingBody("Recovered answer."))]);
     const result = await run();
 
-    expect(calls).toHaveLength(3);
-    expect(result.details.attemptCount).toBe(3);
-    expect(result.details.answerProvider).toBe("gemini-exa-grounding");
-    expect(result.content[0].text).toContain("Recovered answer [0].");
+    assert.equal(calls.length, 3);
+    assert.equal(result.details.attemptCount, 3);
+    assert.equal(result.details.answerProvider, "gemini-exa-grounding");
+    assert.ok(result.content[0].text.includes("Recovered answer [0]."));
   });
 
   it("reaches Tavily after the Exa retry fails, making at most four serial calls", async () => {
     install([parallelFailure(), exaEmptyQuery(), exaFailure(), jsonResponse(cleanTavilyBody())]);
     const result = await run();
 
-    expect(calls).toHaveLength(4);
-    expect(result.details.attemptCount).toBe(4);
-    expect(result.details.attemptProviders).toEqual([
+    assert.equal(calls.length, 4);
+    assert.equal(result.details.attemptCount, 4);
+    assert.deepEqual(result.details.attemptProviders, [
       "gemini-parallel-grounding",
       "gemini-exa-grounding",
       "gemini-exa-grounding",
       "tavily-search",
     ]);
-    expect(result.details.answerProvider).toBe("tavily-search");
+    assert.equal(result.details.answerProvider, "tavily-search");
   });
 
   it("never retries a Tavily transport failure", async () => {
@@ -351,9 +350,9 @@ describe("web_search provider routing with Tavily", () => {
     });
     const result = await run();
 
-    expect(tavilyCalls).toBe(1);
-    expect(result.details.answerProvider).toBeNull();
-    expect(result.details.failureCategories).toEqual(["http_503", "http_500", "transport_error"]);
+    assert.equal(tavilyCalls, 1);
+    assert.equal(result.details.answerProvider, null);
+    assert.deepEqual(result.details.failureCategories, ["http_503", "http_500", "transport_error"]);
   });
 
   it("does not retry Tavily after an empty result set", async () => {
@@ -367,8 +366,8 @@ describe("web_search provider routing with Tavily", () => {
     });
     const result = await run();
 
-    expect(tavilyCalls).toBe(1);
-    expect(result.details.failureCategories).toEqual(["http_503", "http_500", "no_results"]);
+    assert.equal(tavilyCalls, 1);
+    assert.deepEqual(result.details.failureCategories, ["http_503", "http_500", "no_results"]);
   });
 
   it("still returns the degraded Tavily document when the diagnostic write is blocked", async () => {
@@ -377,9 +376,9 @@ describe("web_search provider routing with Tavily", () => {
     install([parallelFailure(), exaFailure(), jsonResponse(cleanTavilyBody())]);
     const result = await run();
 
-    expect(result.content[0].text).toContain("## Search results");
-    expect(result.details.answerProvider).toBe("tavily-search");
-    expect(await readFile(responsesDir, "utf8")).toBe("blocker");
+    assert.ok(result.content[0].text.includes("## Search results"));
+    assert.equal(result.details.answerProvider, "tavily-search");
+    assert.equal(await readFile(responsesDir, "utf8"), "blocker");
   });
 
   it("does not route web_code_search through Tavily", async () => {
@@ -393,7 +392,7 @@ describe("web_search provider routing with Tavily", () => {
       { config: config() },
     );
 
-    expect(calls.every((call) => call.url !== TAVILY_URL)).toBe(true);
+    assert.equal(calls.every((call) => call.url !== TAVILY_URL), true);
   });
 });
 
@@ -406,16 +405,16 @@ describe("Tavily response normalization", () => {
       ]),
     );
 
-    expect(normalized.results).toHaveLength(2);
-    expect(normalized.results[0]).toEqual({ title: "A", url: "https://a.example/x", content: "ca", score: 0.9 });
-    expect(normalized.results[1]).toEqual({ title: "B", url: "https://b.example/y", content: "cb" });
-    expect(normalized.resultsTotal).toBe(2);
-    expect(normalized.usableResultsCount).toBe(2);
-    expect(normalized.resultsOmitted).toBe(0);
-    expect(normalized.resultsArrayPresent).toBe(true);
-    expect(normalized.requestId).toBe("tavily-req-1");
-    expect(normalized.responseTime).toBe(1.23);
-    expect(normalized.usageCredits).toBe(2);
+    assert.equal(normalized.results.length, 2);
+    assert.deepEqual(normalized.results[0], { title: "A", url: "https://a.example/x", content: "ca", score: 0.9 });
+    assert.deepEqual(normalized.results[1], { title: "B", url: "https://b.example/y", content: "cb", score: undefined });
+    assert.equal(normalized.resultsTotal, 2);
+    assert.equal(normalized.usableResultsCount, 2);
+    assert.equal(normalized.resultsOmitted, 0);
+    assert.equal(normalized.resultsArrayPresent, true);
+    assert.equal(normalized.requestId, "tavily-req-1");
+    assert.equal(normalized.responseTime, 1.23);
+    assert.equal(normalized.usageCredits, 2);
   });
 
   it("drops non-object, URL-less, non-http, relative, and textless results", () => {
@@ -432,10 +431,10 @@ describe("Tavily response normalization", () => {
       ],
     });
 
-    expect(normalized.results.map((result) => result.title)).toEqual(["Kept"]);
-    expect(normalized.resultsTotal).toBe(8);
-    expect(normalized.usableResultsCount).toBe(1);
-    expect(normalized.resultsOmitted).toBe(7);
+    assert.deepEqual(normalized.results.map((result) => result.title), ["Kept"]);
+    assert.equal(normalized.resultsTotal, 8);
+    assert.equal(normalized.usableResultsCount, 1);
+    assert.equal(normalized.resultsOmitted, 7);
   });
 
   it("strips terminal control sequences from candidate strings", () => {
@@ -446,9 +445,9 @@ describe("Tavily response normalization", () => {
       ],
     });
 
-    expect(normalized.results[0]!.title).toBe("Title");
-    expect(normalized.results[0]!.content).toBe("c");
-    expect(normalized.results[0]!.url).toBe("https://example.com/a");
+    assert.equal(normalized.results[0]!.title, "Title");
+    assert.equal(normalized.results[0]!.content, "c");
+    assert.equal(normalized.results[0]!.url, "https://example.com/a");
   });
 
   it("trims and normalizes URLs to absolute lowercase-host http/https form", () => {
@@ -456,7 +455,7 @@ describe("Tavily response normalization", () => {
       results: [{ title: "T", url: "  https://Example.com/Docs#frag  ", content: "c" }],
     });
 
-    expect(normalized.results[0]!.url).toBe("https://example.com/Docs");
+    assert.equal(normalized.results[0]!.url, "https://example.com/Docs");
   });
 
   it("keeps a title-only result with empty content", () => {
@@ -464,8 +463,8 @@ describe("Tavily response normalization", () => {
       results: [{ title: "TitleOnly", url: "https://example.com/t", content: "" }],
     });
 
-    expect(normalized.results).toHaveLength(1);
-    expect(normalized.results[0]!.content).toBe("");
+    assert.equal(normalized.results.length, 1);
+    assert.equal(normalized.results[0]!.content, "");
   });
 
   it("drops results whose URL exceeds the 2000-character output bound instead of truncating", () => {
@@ -476,8 +475,8 @@ describe("Tavily response normalization", () => {
       ],
     });
 
-    expect(normalized.results.map((result) => result.title)).toEqual(["Exact"]);
-    expect(normalized.results[0]!.url.length).toBe(2_000);
+    assert.deepEqual(normalized.results.map((result) => result.title), ["Exact"]);
+    assert.equal(normalized.results[0]!.url.length, 2_000);
   });
 
   it("caps retained results at 20 and keeps raw/usable/omitted counters", () => {
@@ -488,28 +487,28 @@ describe("Tavily response normalization", () => {
     }));
     const normalized = parseTavilySearchResponse({ results });
 
-    expect(normalized.results).toHaveLength(20);
-    expect(normalized.results[19]!.title).toBe("T19");
-    expect(normalized.resultsTotal).toBe(25);
-    expect(normalized.usableResultsCount).toBe(25);
-    expect(normalized.resultsOmitted).toBe(5);
+    assert.equal(normalized.results.length, 20);
+    assert.equal(normalized.results[19]!.title, "T19");
+    assert.equal(normalized.resultsTotal, 25);
+    assert.equal(normalized.usableResultsCount, 25);
+    assert.equal(normalized.resultsOmitted, 5);
   });
 
   it("accepts response_time as a finite number or numeric string only", () => {
-    expect(parseTavilySearchResponse({ results: [], response_time: 1.5 }).responseTime).toBe(1.5);
-    expect(parseTavilySearchResponse({ results: [], response_time: "2.25" }).responseTime).toBe(2.25);
-    expect(parseTavilySearchResponse({ results: [], response_time: "fast" }).responseTime).toBeUndefined();
-    expect(parseTavilySearchResponse({ results: [], response_time: "" }).responseTime).toBeUndefined();
-    expect(parseTavilySearchResponse({ results: [], response_time: null }).responseTime).toBeUndefined();
+    assert.equal(parseTavilySearchResponse({ results: [], response_time: 1.5 }).responseTime, 1.5);
+    assert.equal(parseTavilySearchResponse({ results: [], response_time: "2.25" }).responseTime, 2.25);
+    assert.equal(parseTavilySearchResponse({ results: [], response_time: "fast" }).responseTime, undefined);
+    assert.equal(parseTavilySearchResponse({ results: [], response_time: "" }).responseTime, undefined);
+    assert.equal(parseTavilySearchResponse({ results: [], response_time: null }).responseTime, undefined);
   });
 
   it("retains only finite numeric usage credits and tracks results-array presence", () => {
-    expect(parseTavilySearchResponse({ results: [], usage: { credits: 3 } }).usageCredits).toBe(3);
-    expect(parseTavilySearchResponse({ results: [], usage: { credits: "x" } }).usageCredits).toBeUndefined();
+    assert.equal(parseTavilySearchResponse({ results: [], usage: { credits: 3 } }).usageCredits, 3);
+    assert.equal(parseTavilySearchResponse({ results: [], usage: { credits: "x" } }).usageCredits, undefined);
     const missing = parseTavilySearchResponse({ response_time: 1 });
-    expect(missing.resultsArrayPresent).toBe(false);
-    expect(missing.resultsTotal).toBe(0);
-    expect(missing.results).toEqual([]);
+    assert.equal(missing.resultsArrayPresent, false);
+    assert.equal(missing.resultsTotal, 0);
+    assert.deepEqual(missing.results, []);
   });
 });
 
@@ -553,7 +552,7 @@ describe("Tavily usability routing predicate", () => {
 
   for (const row of table) {
     it(`treats "${row.name}" as ${row.expected ? "usable" : "unusable"}`, () => {
-      expect(isUsableTavilySearch(tavilyAttempt(row.fields))).toBe(row.expected);
+      assert.equal(isUsableTavilySearch(tavilyAttempt(row.fields)), row.expected);
     });
   }
 });
@@ -595,9 +594,9 @@ describe("Tavily failure categories", () => {
   for (const row of table) {
     it(`classifies ${row.name} as ${row.expected ?? "null"}`, () => {
       const attempt = tavilyAttempt(row.fields);
-      expect(tavilyFailureCategory(attempt)).toBe(row.expected);
+      assert.equal(tavilyFailureCategory(attempt), row.expected);
       // Parity: null exactly when the routing usability predicate accepts.
-      expect(tavilyFailureCategory(attempt) === null).toBe(isUsableTavilySearch(attempt));
+      assert.equal(tavilyFailureCategory(attempt) === null, isUsableTavilySearch(attempt));
     });
   }
 
@@ -611,9 +610,9 @@ describe("Tavily failure categories", () => {
       elapsedMs: 1,
       error: "fetch failed",
     };
-    expect(webSearchFailureCategory(tavily)).toBeNull();
-    expect(webSearchFailureCategory(grounding)).toBe(groundingFailureCategory(grounding));
-    expect(webSearchFailureCategory(grounding)).toBe("transport_error");
+    assert.equal(webSearchFailureCategory(tavily), null);
+    assert.equal(webSearchFailureCategory(grounding), groundingFailureCategory(grounding));
+    assert.equal(webSearchFailureCategory(grounding), "transport_error");
   });
 });
 
@@ -627,8 +626,7 @@ describe("Tavily degraded output document", () => {
   it("renders the exact degraded document shape in result order", () => {
     const text = document(tavilyResults());
 
-    expect(text).toBe(
-      [
+    assert.equal(text, [
         "## Search results",
         "",
         "### [0] Example Docs",
@@ -638,16 +636,15 @@ describe("Tavily degraded output document", () => {
         "### [1] Example Blog",
         "URL: https://example.com/blog",
         "Example blog snippet.",
-      ].join("\n"),
-    );
+      ].join("\n"));
   });
 
   it("uses the deterministic Result N title for content-only results", () => {
     const text = document([{ url: "https://example.com/only", content: "Snippet only." }]);
 
-    expect(text).toContain("### [0] Result 1");
-    expect(text).toContain("URL: https://example.com/only");
-    expect(text).toContain("Snippet only.");
+    assert.ok(text.includes("### [0] Result 1"));
+    assert.ok(text.includes("URL: https://example.com/only"));
+    assert.ok(text.includes("Snippet only."));
   });
 
   it("redacts every configured secret before bounds and strips terminal controls", () => {
@@ -660,10 +657,10 @@ describe("Tavily degraded output document", () => {
       },
     ]);
 
-    expect(text).toContain("[REDACTED_WSE_TEST_TAVILY_KEY]");
-    expect(text).not.toContain(TEST_KEYS.tavily);
+    assert.ok(text.includes("[REDACTED_WSE_TEST_TAVILY_KEY]"));
+    assert.ok(!text.includes(TEST_KEYS.tavily));
     expectNoSecretFragments(text, TEST_KEYS.tavily);
-    expect(text).not.toContain(escape);
+    assert.ok(!text.includes(escape));
   });
 
   it("trims and collapses whitespace in titles and snippets", () => {
@@ -671,8 +668,8 @@ describe("Tavily degraded output document", () => {
       { title: "  A\t\nB   C  ", url: "https://example.com/ws", content: " x \n\n y \t z " },
     ]);
 
-    expect(text).toContain("### [0] A B C");
-    expect(text).toContain("x y z");
+    assert.ok(text.includes("### [0] A B C"));
+    assert.ok(text.includes("x y z"));
   });
 
   it("bounds titles at 500 and snippets at 4000 characters with the deterministic marker", () => {
@@ -681,11 +678,11 @@ describe("Tavily degraded output document", () => {
     ]);
 
     const titleLine = text.split("\n")[2]!;
-    expect(titleLine.length).toBe("### [0] ".length + 500);
-    expect(titleLine.endsWith("[truncated at 500 characters]")).toBe(true);
+    assert.equal(titleLine.length, "### [0] ".length + 500);
+    assert.equal(titleLine.endsWith("[truncated at 500 characters]"), true);
     const snippet = text.split("\n")[4]!;
-    expect(snippet.length).toBe(4_000);
-    expect(snippet.endsWith("[truncated at 4000 characters]")).toBe(true);
+    assert.equal(snippet.length, 4_000);
+    assert.equal(snippet.endsWith("[truncated at 4000 characters]"), true);
   });
 
   it("never truncates a URL: results with URLs over 2000 characters are dropped", () => {
@@ -694,9 +691,9 @@ describe("Tavily degraded output document", () => {
       { title: "Kept", url: "https://example.com/kept", content: "c" },
     ]);
 
-    expect(text).not.toContain("aaaa");
-    expect(text).toContain("https://example.com/kept");
-    expect(text.split("\n").every((line) => !line.startsWith("URL: ") || line.length <= "URL: ".length + 2_000)).toBe(true);
+    assert.ok(!text.includes("aaaa"));
+    assert.ok(text.includes("https://example.com/kept"));
+    assert.equal(text.split("\n").every((line) => !line.startsWith("URL: ") || line.length <= "URL: ".length + 2_000), true);
   });
 
   it("drops a URL that redaction expands past 2000 before indexing and keeps display indices contiguous", () => {
@@ -704,22 +701,22 @@ describe("Tavily degraded output document", () => {
     // keeps it; the longer redaction label then expands it past the bound.
     const prefix = "https://example.com/";
     const expandingUrl = prefix + TEST_KEYS.tavily + "a".repeat(2_000 - prefix.length - TEST_KEYS.tavily.length);
-    expect(expandingUrl.length).toBe(2_000);
+    assert.equal(expandingUrl.length, 2_000);
     const text = document([
       { title: "Dropped", url: expandingUrl, content: "Never shown." },
       { title: "Kept", url: "https://example.com/kept", content: "Kept snippet." },
       { url: "https://example.com/only", content: "Titleless snippet." },
     ]);
 
-    expect(text).not.toContain("Dropped");
-    expect(text).not.toContain("aaaa");
-    expect(text).not.toContain(TEST_KEYS.tavily);
+    assert.ok(!text.includes("Dropped"));
+    assert.ok(!text.includes("aaaa"));
+    assert.ok(!text.includes(TEST_KEYS.tavily));
     // Contiguous zero-based display indices over the retained blocks only,
     // and the title-less result is numbered from its display index.
-    expect(text).toContain("### [0] Kept");
-    expect(text).toContain("### [1] Result 2");
-    expect(text).not.toContain("### [2]");
-    expect(text.split("\n").filter((line) => line.startsWith("### ["))).toHaveLength(2);
+    assert.ok(text.includes("### [0] Kept"));
+    assert.ok(text.includes("### [1] Result 2"));
+    assert.ok(!text.includes("### [2]"));
+    assert.equal(text.split("\n").filter((line) => line.startsWith("### [")).length, 2);
   });
 
   it("builds from whole result blocks with a total 50000 cap and a fitting marker", () => {
@@ -730,25 +727,25 @@ describe("Tavily degraded output document", () => {
     }));
     const text = document(results);
 
-    expect(text.length).toBeLessThanOrEqual(50_000);
-    expect(text).toMatch(/\[Output truncated at 50000 characters\. \d+ of 14 results omitted\.\]$/);
+    assert.ok(text.length <= 50_000);
+    assert.match(text, /\[Output truncated at 50000 characters\. \d+ of 14 results omitted\.\]$/);
     // Whole-block truncation: every rendered URL is a complete line and every
     // rendered snippet is the full 4000 characters, never a cut fragment.
     const lines = text.split("\n");
     const urlLines = lines.filter((line) => line.startsWith("URL: "));
-    for (const line of urlLines) expect(line).toMatch(/^URL: https:\/\/example\.com\/\d+$/);
+    for (const line of urlLines) assert.match(line, /^URL: https:\/\/example\.com\/\d+$/);
     const snippetLines = lines.filter((line) => /^S+$/.test(line));
-    for (const line of snippetLines) expect(line.length).toBe(4_000);
+    for (const line of snippetLines) assert.equal(line.length, 4_000);
     // Deterministic: the same inputs render the same document.
-    expect(document(results)).toBe(text);
+    assert.equal(document(results), text);
   });
 
   it("adds no synthetic citations, answer, or error text", () => {
     const text = document(tavilyResults());
 
-    expect(text).not.toContain("### Sources:");
-    expect(text).not.toContain("Answer:");
-    expect(text).not.toContain("Error");
+    assert.ok(!text.includes("### Sources:"));
+    assert.ok(!text.includes("Answer:"));
+    assert.ok(!text.includes("Error"));
   });
 });
 
@@ -801,54 +798,50 @@ describe("Tavily stored-record bounds and redaction", () => {
     const bounded = boundTavilyAttemptForStorage(boundaryAttempt(), secrets);
     const normalized = bounded.normalized!;
 
-    expect(bounded.rawRequest!.headers.Authorization).toBe(`Bearer ${redacted}`);
-    expect(bounded.rawRequest!.headers["x-long"]!.length).toBeLessThanOrEqual(500);
-    expect(bounded.rawRequest!.headers["x-long"]).toContain(redacted);
-    expect(bounded.rawResponse!.bodyText!.length).toBe(20_000);
-    expect(bounded.rawResponse!.bodyText!.endsWith("[truncated at 20000 characters]")).toBe(true);
-    expect(bounded.error!.length).toBeLessThanOrEqual(500);
-    expect(bounded.error).toContain(redacted);
+    assert.equal(bounded.rawRequest!.headers.Authorization, `Bearer ${redacted}`);
+    assert.ok(bounded.rawRequest!.headers["x-long"]!.length <= 500);
+    assert.ok(bounded.rawRequest!.headers["x-long"].includes(redacted));
+    assert.equal(bounded.rawResponse!.bodyText!.length, 20_000);
+    assert.equal(bounded.rawResponse!.bodyText!.endsWith("[truncated at 20000 characters]"), true);
+    assert.ok(bounded.error!.length <= 500);
+    assert.ok(bounded.error.includes(redacted));
 
-    expect(normalized.results).toHaveLength(20);
-    expect(normalized.resultsTotal).toBe(25);
-    expect(normalized.usableResultsCount).toBe(25);
-    expect(normalized.resultsOmitted).toBe(5);
-    expect(normalized.resultsArrayPresent).toBe(true);
+    assert.equal(normalized.results.length, 20);
+    assert.equal(normalized.resultsTotal, 25);
+    assert.equal(normalized.usableResultsCount, 25);
+    assert.equal(normalized.resultsOmitted, 5);
+    assert.equal(normalized.resultsArrayPresent, true);
     const result = normalized.results[0]!;
-    expect(result.title!.length).toBeLessThanOrEqual(500);
-    expect(result.title).toContain(redacted);
-    expect(result.url!.length).toBeLessThanOrEqual(500);
-    expect(result.url).toMatch(/\[\+sha256:[0-9a-f]{12}\]$/);
+    assert.ok(result.title!.length <= 500);
+    assert.ok(result.title.includes(redacted));
+    assert.ok(result.url!.length <= 500);
+    assert.match(result.url, /\[\+sha256:[0-9a-f]{12}\]$/);
     // Content bound is 4000 per result. The secret sat inside the redaction
     // label crossing the cutoff, so the truncated copy can carry only a
     // partial label, never a partial secret fragment.
-    expect(result.content.length).toBe(4_000);
-    expect(result.content.endsWith("[truncated at 4000 characters]")).toBe(true);
-    expect(result.content).not.toContain(secret);
-    expect(result.score).toBe(0.5);
-    expect(normalized.requestId!.length).toBeLessThanOrEqual(500);
-    expect(normalized.requestId).toContain(redacted);
+    assert.equal(result.content.length, 4_000);
+    assert.equal(result.content.endsWith("[truncated at 4000 characters]"), true);
+    assert.ok(!result.content.includes(secret));
+    assert.equal(result.score, 0.5);
+    assert.ok(normalized.requestId!.length <= 500);
+    assert.ok(normalized.requestId.includes(redacted));
     // Non-finite numerics never survive.
-    expect(normalized.responseTime).toBeUndefined();
-    expect(normalized.usageCredits).toBeUndefined();
+    assert.equal(normalized.responseTime, undefined);
+    assert.equal(normalized.usageCredits, undefined);
     // The recorded delivered count persists bounded: finite nonnegative only,
     // capped at the 20-result retention bound, never recomputed from URLs.
-    expect(bounded.deliveredResultsCount).toBe(20);
-    expect(
-      boundTavilyAttemptForStorage({ ...boundaryAttempt(), deliveredResultsCount: -1 }, secrets)
-        .deliveredResultsCount,
-    ).toBeUndefined();
-    expect(
-      boundTavilyAttemptForStorage({ ...boundaryAttempt(), deliveredResultsCount: Number.POSITIVE_INFINITY }, secrets)
-        .deliveredResultsCount,
-    ).toBeUndefined();
-    expect(boundTavilyAttemptForStorage({ ...boundaryAttempt() }, secrets).deliveredResultsCount).toBe(20);
+    assert.equal(bounded.deliveredResultsCount, 20);
+    assert.equal(boundTavilyAttemptForStorage({ ...boundaryAttempt(), deliveredResultsCount: -1 }, secrets)
+        .deliveredResultsCount, undefined);
+    assert.equal(boundTavilyAttemptForStorage({ ...boundaryAttempt(), deliveredResultsCount: Number.POSITIVE_INFINITY }, secrets)
+        .deliveredResultsCount, undefined);
+    assert.equal(boundTavilyAttemptForStorage({ ...boundaryAttempt() }, secrets).deliveredResultsCount, 20);
 
     const serialized = JSON.stringify(bounded);
-    expect(serialized).not.toContain(secret);
+    assert.ok(!serialized.includes(secret));
     expectNoSecretFragments(serialized, secret);
     // No unbounded spread: only the explicit allow-list of fields is stored.
-    expect(Object.keys(normalized).sort()).toEqual([
+    assert.deepEqual(Object.keys(normalized).sort(), [
       "requestId",
       "responseTime",
       "results",
@@ -858,7 +851,7 @@ describe("Tavily stored-record bounds and redaction", () => {
       "usableResultsCount",
       "usageCredits",
     ]);
-    expect(Object.keys(normalized.results[0]!).sort()).toEqual(["content", "score", "title", "url"]);
+    assert.deepEqual(Object.keys(normalized.results[0]!).sort(), ["content", "score", "title", "url"]);
   });
 
   it("redacts the Tavily key from the persisted schema-3 record of a full flow", async () => {
@@ -873,22 +866,22 @@ describe("Tavily stored-record bounds and redaction", () => {
     const result = await run();
 
     const stored = await readFile(responsePath(cacheDir, result.details.responseId as string), "utf8");
-    expect(stored).not.toContain(secret);
-    expect(stored).not.toContain(TEST_KEYS.tavily);
+    assert.ok(!stored.includes(secret));
+    assert.ok(!stored.includes(TEST_KEYS.tavily));
     expectNoSecretFragments(stored, secret);
     const record = JSON.parse(stored);
-    expect(record.schemaVersion).toBe(3);
+    assert.equal(record.schemaVersion, 3);
     const tavily = record.attempts[2];
-    expect(tavily.rawRequest.headers.Authorization).toBe(`Bearer ${redacted}`);
+    assert.equal(tavily.rawRequest.headers.Authorization, `Bearer ${redacted}`);
     // The final post-redaction delivery outcome persists on the bounded attempt.
-    expect(tavily.deliveredResultsCount).toBe(1);
-    expect(tavilyFailureCategory(tavily)).toBeNull();
-    expect(tavily.normalized.results[0].title).toBe(`Doc ${redacted}`);
-    expect(tavily.normalized.results[0].content).toBe(`Snippet ${redacted}`);
+    assert.equal(tavily.deliveredResultsCount, 1);
+    assert.equal(tavilyFailureCategory(tavily), null);
+    assert.equal(tavily.normalized.results[0].title, `Doc ${redacted}`);
+    assert.equal(tavily.normalized.results[0].content, `Snippet ${redacted}`);
     // The model-visible document is redacted too.
-    expect(result.content[0].text).toContain(`Doc ${redacted}`);
-    expect(result.content[0].text).not.toContain(secret);
-    expect(JSON.stringify(result.details)).not.toContain(secret);
+    assert.ok(result.content[0].text.includes(`Doc ${redacted}`));
+    assert.ok(!result.content[0].text.includes(secret));
+    assert.ok(!JSON.stringify(result.details).includes(secret));
   });
 });
 
@@ -938,26 +931,26 @@ describe("schema-3 stored records and legacy compatibility", () => {
       selected: tavily,
     });
 
-    expect(built.schemaVersion).toBe(3);
-    expect(built.selectedProvider).toBe("tavily-search");
-    expect(built.selectedResult.provider).toBe("tavily-search");
-    expect(built.selectedResult.normalized).toBe(built.attempts[2]!.normalized);
-    expect(built.attempts.map((attempt) => attempt.provider)).toEqual([
+    assert.equal(built.schemaVersion, 3);
+    assert.equal(built.selectedProvider, "tavily-search");
+    assert.equal(built.selectedResult.provider, "tavily-search");
+    assert.equal(built.selectedResult.normalized, built.attempts[2]!.normalized);
+    assert.deepEqual(built.attempts.map((attempt) => attempt.provider), [
       "gemini-parallel-grounding",
       "gemini-exa-grounding",
       "tavily-search",
     ]);
     // Gemini stage history stays even though Tavily was selected.
-    expect(built.primary).toBe(built.attempts[0]);
-    expect(built.fallback).toBe(built.attempts[1]);
+    assert.equal(built.primary, built.attempts[0]);
+    assert.equal(built.fallback, built.attempts[1]);
     // No Tavily data in the legacy selected-response mirrors; the legacy
     // provider mirror keeps the final bounded Gemini attempt provider.
     const serialized = JSON.parse(JSON.stringify(built));
-    expect(serialized.request).toBeUndefined();
-    expect(serialized.response).toBeUndefined();
-    expect(serialized.normalized).toBeNull();
-    expect(serialized.googleResponseId).toBeUndefined();
-    expect(serialized.provider).toBe("gemini-exa-grounding");
+    assert.equal(serialized.request, undefined);
+    assert.equal(serialized.response, undefined);
+    assert.equal(serialized.normalized, null);
+    assert.equal(serialized.googleResponseId, undefined);
+    assert.equal(serialized.provider, "gemini-exa-grounding");
   });
 
   it("reports a null result count for a Tavily selection without the persisted delivery field", () => {
@@ -975,9 +968,9 @@ describe("schema-3 stored records and legacy compatibility", () => {
     });
 
     const details = detailsForSearch(built);
-    expect(details.answerProvider).toBe("tavily-search");
-    expect(details.degraded).toBe(true);
-    expect(details.resultCount).toBeNull();
+    assert.equal(details.answerProvider, "tavily-search");
+    assert.equal(details.degraded, true);
+    assert.equal(details.resultCount, null);
   });
 
   it("keeps the existing legacy mirror meanings for a Gemini selection", () => {
@@ -1007,12 +1000,12 @@ describe("schema-3 stored records and legacy compatibility", () => {
       selected: exaSuccess,
     });
 
-    expect(built.selectedResult.provider).toBe("gemini-exa-grounding");
-    expect(built.provider).toBe("gemini-exa-grounding");
-    expect(built.request).toBe(built.attempts[1]!.rawRequest);
-    expect(built.response).toBe(built.attempts[1]!.rawResponse);
-    expect(built.normalized?.cleanSuccess).toBe(true);
-    expect(built.googleResponseId).toBe("google-response-1");
+    assert.equal(built.selectedResult.provider, "gemini-exa-grounding");
+    assert.equal(built.provider, "gemini-exa-grounding");
+    assert.equal(built.request, built.attempts[1]!.rawRequest);
+    assert.equal(built.response, built.attempts[1]!.rawResponse);
+    assert.equal(built.normalized?.cleanSuccess, true);
+    assert.equal(built.googleResponseId, "google-response-1");
   });
 
   it("stores a none selection as null with the Tavily skip in attempts", () => {
@@ -1030,13 +1023,13 @@ describe("schema-3 stored records and legacy compatibility", () => {
       selected: undefined,
     });
 
-    expect(built.selectedProvider).toBe("none");
-    expect(built.selectedResult).toBeNull();
-    expect(built.attempts).toHaveLength(3);
-    expect(built.normalized).toBeNull();
+    assert.equal(built.selectedProvider, "none");
+    assert.equal(built.selectedResult, null);
+    assert.equal(built.attempts.length, 3);
+    assert.equal(built.normalized, null);
     // The legacy provider mirror keeps the final bounded Gemini attempt
     // provider (the Exa fallback here), never none or tavily-search.
-    expect(built.provider).toBe("gemini-exa-grounding");
+    assert.equal(built.provider, "gemini-exa-grounding");
   });
 
   it("reads schema-2 and pre-schema legacy web_search records compatibly", async () => {
@@ -1067,20 +1060,20 @@ describe("schema-3 stored records and legacy compatibility", () => {
     await writeFile(responsePath(cacheDir, legacy.responseId), JSON.stringify(legacy), "utf8");
 
     const read = await readStoredResponse(cacheDir, legacy.responseId);
-    expect(read.selectedProvider).toBe("gemini-exa-grounding");
+    assert.equal(read.selectedProvider, "gemini-exa-grounding");
     const details = detailsForSearch(read);
     // Legacy records without selectedResult fall back to the Gemini mirror.
-    expect(details.answerProvider).toBe("gemini-exa-grounding");
-    expect(details.degraded).toBe(false);
-    expect(details.resultCount).toBeNull();
-    expect(details.sourceCount).toBe(1);
+    assert.equal(details.answerProvider, "gemini-exa-grounding");
+    assert.equal(details.degraded, false);
+    assert.equal(details.resultCount, null);
+    assert.equal(details.sourceCount, 1);
   });
 
   it("persists schema 3 for web_search while the other tools stay on schema 2", async () => {
     install([parallelFailure(), exaFailure(), jsonResponse(cleanTavilyBody())]);
     const result = await run();
     const record = await readStoredResponse(cacheDir, result.details.responseId as string);
-    expect(record.schemaVersion).toBe(3);
+    assert.equal(record.schemaVersion, 3);
 
     install([jsonResponse({ success: true, results: [], coverage: {}, reranked: false }), jsonResponse({ response: "code", resultsCount: 1 })]);
     const code = await executeWebCodeSearch(
@@ -1089,8 +1082,8 @@ describe("schema-3 stored records and legacy compatibility", () => {
       { config: config() },
     );
     const codeRecord = await readStoredToolRecord(cacheDir, code.details.responseId as string);
-    expect(codeRecord.tool).toBe("web_code_search");
-    expect(codeRecord.schemaVersion).toBe(2);
+    assert.equal(codeRecord.tool, "web_code_search");
+    assert.equal(codeRecord.schemaVersion, 2);
   });
 });
 
@@ -1108,32 +1101,32 @@ describe("Tavily safe details and TUI summary", () => {
     const result = await run();
     const details = result.details;
 
-    expect(details.answerProvider).toBe("tavily-search");
-    expect(details.selectedProvider).toBe("tavily-search");
-    expect(details.degraded).toBe(true);
-    expect(details.fallbackUsed).toBe(true);
-    expect(details.fallbackFrom).toBe("parallel");
-    expect(details.resultCount).toBe(2);
-    expect(details.attemptCount).toBe(3);
-    expect(details.attemptProviders).toEqual(["gemini-parallel-grounding", "gemini-exa-grounding", "tavily-search"]);
-    expect(details.failureCategories).toEqual(["http_503", "http_500"]);
-    expect(details.googleResponseId).toBeNull();
+    assert.equal(details.answerProvider, "tavily-search");
+    assert.equal(details.selectedProvider, "tavily-search");
+    assert.equal(details.degraded, true);
+    assert.equal(details.fallbackUsed, true);
+    assert.equal(details.fallbackFrom, "parallel");
+    assert.equal(details.resultCount, 2);
+    assert.equal(details.attemptCount, 3);
+    assert.deepEqual(details.attemptProviders, ["gemini-parallel-grounding", "gemini-exa-grounding", "tavily-search"]);
+    assert.deepEqual(details.failureCategories, ["http_503", "http_500"]);
+    assert.equal(details.googleResponseId, null);
     // No grounding counts for a degraded Tavily document.
-    expect(details.sourceCount).toBeNull();
-    expect(details.supportCount).toBeNull();
-    expect(details.queryCount).toBeNull();
-    expect(typeof details.elapsedMs).toBe("number");
-    expect(details.responseId).toMatch(/^wse_/);
-    expect(JSON.stringify(details)).not.toContain(TEST_ENV_NAMES.tavilyApiKeyEnv);
-    expect(JSON.stringify(details)).not.toContain(TEST_KEYS.tavily);
+    assert.equal(details.sourceCount, null);
+    assert.equal(details.supportCount, null);
+    assert.equal(details.queryCount, null);
+    assert.equal(typeof details.elapsedMs, "number");
+    assert.match(details.responseId, /^wse_/);
+    assert.ok(!JSON.stringify(details).includes(TEST_ENV_NAMES.tavilyApiKeyEnv));
+    assert.ok(!JSON.stringify(details).includes(TEST_KEYS.tavily));
   });
 
   it("counts duplicate Exa retry attempts in attempt details", async () => {
     install([parallelFailure(), exaEmptyQuery(), exaFailure(), jsonResponse(cleanTavilyBody())]);
     const result = await run();
 
-    expect(result.details.attemptCount).toBe(4);
-    expect(result.details.attemptProviders).toEqual([
+    assert.equal(result.details.attemptCount, 4);
+    assert.deepEqual(result.details.attemptProviders, [
       "gemini-parallel-grounding",
       "gemini-exa-grounding",
       "gemini-exa-grounding",
@@ -1159,12 +1152,12 @@ describe("Tavily safe details and TUI summary", () => {
     const text = result.content[0].text;
 
     const deliveredBlocks = text.split("\n").filter((line) => line.startsWith("### [")).length;
-    expect(deliveredBlocks).toBe(1);
-    expect(text).toContain("### [0] Kept");
+    assert.equal(deliveredBlocks, 1);
+    assert.ok(text.includes("### [0] Kept"));
     // Parity: the safe count equals the delivered blocks, not the two
     // normalized results.
-    expect(result.details.resultCount).toBe(deliveredBlocks);
-    expect(result.details.resultCount).toBe(1);
+    assert.equal(result.details.resultCount, deliveredBlocks);
+    assert.equal(result.details.resultCount, 1);
   });
 
   it("uses the persisted delivered count for a stored record instead of recomputing from stored URLs", async () => {
@@ -1186,17 +1179,17 @@ describe("Tavily safe details and TUI summary", () => {
     const stored = await readStoredResponse(cacheDir, result.details.responseId as string);
     const storedTavily = stored.attempts.find((attempt) => attempt.provider === "tavily-search") as TavilySearchAttempt;
     // The final post-redaction delivery outcome persists as 1.
-    expect(storedTavily.deliveredResultsCount).toBe(1);
+    assert.equal(storedTavily.deliveredResultsCount, 1);
     // Discriminating property: storage re-bounded the dropped URL back under
     // the 2000-character format bound, so recomputing the count from the
     // stored selection would retain both blocks and report 2.
-    expect(storedTavily.normalized?.results).toHaveLength(2);
-    expect(storedTavily.normalized!.results.every((entry) => entry.url.length <= 2_000)).toBe(true);
+    assert.equal(storedTavily.normalized?.results.length, 2);
+    assert.equal(storedTavily.normalized!.results.every((entry) => entry.url.length <= 2_000), true);
     // A details read from the stored record carries no live override, so the
     // count comes from the persisted field, never from stored URLs.
     const details = detailsForSearch(stored);
-    expect(details.answerProvider).toBe("tavily-search");
-    expect(details.resultCount).toBe(1);
+    assert.equal(details.answerProvider, "tavily-search");
+    assert.equal(details.resultCount, 1);
   });
 
   it("does not select Tavily when redaction drops every result block after normalization", async () => {
@@ -1207,7 +1200,7 @@ describe("Tavily safe details and TUI summary", () => {
     const prefix = "https://example.com/";
     const expandingUrl = (tag: string) =>
       prefix + TEST_KEYS.tavily + "a".repeat(2_000 - prefix.length - TEST_KEYS.tavily.length - tag.length) + tag;
-    expect(expandingUrl("1").length).toBe(2_000);
+    assert.equal(expandingUrl("1").length, 2_000);
     install([
       parallelFailure(),
       exaFailure(),
@@ -1219,32 +1212,32 @@ describe("Tavily safe details and TUI summary", () => {
     const result = await run();
     const text = result.content[0].text;
 
-    expect(calls).toHaveLength(3);
+    assert.equal(calls.length, 3);
     // Generic unavailable content: no heading-only degraded document.
-    expect(text).toContain("Web search could not produce usable results");
-    expect(text).not.toContain("## Search results");
-    expect(text).not.toContain("Dropped");
+    assert.ok(text.includes("Web search could not produce usable results"));
+    assert.ok(!text.includes("## Search results"));
+    assert.ok(!text.includes("Dropped"));
     // No Tavily selection in the safe details.
-    expect(result.details.answerProvider).toBeNull();
-    expect(result.details.selectedProvider).toBe("none");
-    expect(result.details.degraded).toBe(false);
-    expect(result.details.resultCount).toBeNull();
+    assert.equal(result.details.answerProvider, null);
+    assert.equal(result.details.selectedProvider, "none");
+    assert.equal(result.details.degraded, false);
+    assert.equal(result.details.resultCount, null);
     // The chronological Tavily attempt is retained after the two failures.
-    expect(result.details.attemptCount).toBe(3);
-    expect(result.details.attemptProviders).toEqual([
+    assert.equal(result.details.attemptCount, 3);
+    assert.deepEqual(result.details.attemptProviders, [
       "gemini-parallel-grounding",
       "gemini-exa-grounding",
       "tavily-search",
     ]);
     // The terminal Tavily failure is visible: zero post-redaction delivery
     // is classified unusable, exactly matching final acceptance.
-    expect(result.details.failureCategories).toEqual(["http_503", "http_500", "unusable"]);
+    assert.deepEqual(result.details.failureCategories, ["http_503", "http_500", "unusable"]);
     // The stored schema-3 record stores a none selection with a null
     // selectedResult while keeping all three attempts.
     const record = await readStoredResponse(cacheDir, result.details.responseId as string);
-    expect(record.selectedProvider).toBe("none");
-    expect(record.selectedResult).toBeNull();
-    expect(record.attempts.map((attempt) => attempt.provider)).toEqual([
+    assert.equal(record.selectedProvider, "none");
+    assert.equal(record.selectedResult, null);
+    assert.deepEqual(record.attempts.map((attempt) => attempt.provider), [
       "gemini-parallel-grounding",
       "gemini-exa-grounding",
       "tavily-search",
@@ -1253,17 +1246,17 @@ describe("Tavily safe details and TUI summary", () => {
     // delivery outcome as an explicit field, never recomputed from stored
     // URLs, and the shared predicate and category agree on it.
     const storedTavily = record.attempts[2] as TavilySearchAttempt;
-    expect(storedTavily.deliveredResultsCount).toBe(0);
-    expect(isUsableTavilySearch(storedTavily)).toBe(false);
-    expect(tavilyFailureCategory(storedTavily)).toBe("unusable");
+    assert.equal(storedTavily.deliveredResultsCount, 0);
+    assert.equal(isUsableTavilySearch(storedTavily), false);
+    assert.equal(tavilyFailureCategory(storedTavily), "unusable");
     // The TUI safe failure summary includes unusable without errors or env names.
     const summary = renderDetailsLine(result);
-    expect(summary).toContain("failures=http_503,http_500,unusable");
-    expect(summary).toContain("attempts=3");
-    expect(summary).not.toContain("WSE_TEST");
-    expect(summary).not.toContain(TEST_KEYS.tavily);
-    expect(summary).not.toContain("primaryError=");
-    expect(JSON.stringify(result.details)).not.toContain(TEST_KEYS.tavily);
+    assert.ok(summary.includes("failures=http_503,http_500,unusable"));
+    assert.ok(summary.includes("attempts=3"));
+    assert.ok(!summary.includes("WSE_TEST"));
+    assert.ok(!summary.includes(TEST_KEYS.tavily));
+    assert.ok(!summary.includes("primaryError="));
+    assert.ok(!JSON.stringify(result.details).includes(TEST_KEYS.tavily));
   });
 
   it("reports resultCount as the delivered blocks under the whole-block total cap", async () => {
@@ -1277,12 +1270,12 @@ describe("Tavily safe details and TUI summary", () => {
     const text = result.content[0].text;
 
     const deliveredBlocks = text.split("\n").filter((line) => line.startsWith("### [")).length;
-    expect(text).toMatch(/\[Output truncated at 50000 characters\. \d+ of 14 results omitted\.\]$/);
-    expect(deliveredBlocks).toBeLessThan(14);
+    assert.match(text, /\[Output truncated at 50000 characters\. \d+ of 14 results omitted\.\]$/);
+    assert.ok(deliveredBlocks < 14);
     // Parity: the safe count equals the delivered blocks after whole-block
     // total-cap truncation, not the 14 normalized results.
-    expect(result.details.resultCount).toBe(deliveredBlocks);
-    expect(result.details.resultCount).toBe(12);
+    assert.equal(result.details.resultCount, deliveredBlocks);
+    assert.equal(result.details.resultCount, 12);
   });
 
   it("renders provider=tavily-search with degraded, results, and routing diagnostics in the TUI", async () => {
@@ -1290,19 +1283,19 @@ describe("Tavily safe details and TUI summary", () => {
     const result = await run();
     const summary = renderDetailsLine(result);
 
-    expect(summary).toContain("provider=tavily-search");
-    expect(summary).toContain("degraded=true");
-    expect(summary).toContain("results=2");
-    expect(summary).toContain("attempts=3");
-    expect(summary).toContain("providers=gemini-parallel-grounding,gemini-exa-grounding,tavily-search");
-    expect(summary).toContain("failures=http_503,http_500");
-    expect(summary).toContain("elapsed=");
-    expect(summary).toMatch(/responseId=wse_/);
+    assert.ok(summary.includes("provider=tavily-search"));
+    assert.ok(summary.includes("degraded=true"));
+    assert.ok(summary.includes("results=2"));
+    assert.ok(summary.includes("attempts=3"));
+    assert.ok(summary.includes("providers=gemini-parallel-grounding,gemini-exa-grounding,tavily-search"));
+    assert.ok(summary.includes("failures=http_503,http_500"));
+    assert.ok(summary.includes("elapsed="));
+    assert.match(summary, /responseId=wse_/);
     // No errors, env names, credentials, or grounding counts.
-    expect(summary).not.toContain("WSE_TEST");
-    expect(summary).not.toContain(TEST_KEYS.tavily);
-    expect(summary).not.toContain("sources=");
-    expect(summary).not.toContain("primaryError=");
+    assert.ok(!summary.includes("WSE_TEST"));
+    assert.ok(!summary.includes(TEST_KEYS.tavily));
+    assert.ok(!summary.includes("sources="));
+    assert.ok(!summary.includes("primaryError="));
   });
 
   it("keeps the call renderer summary unchanged for the web_search surface", () => {
@@ -1312,38 +1305,38 @@ describe("Tavily safe details and TUI summary", () => {
         render: () => string[];
       }
     ).render().join("\n");
-    expect(summary).toContain('query="How does X work?"');
-    expect(summary).toContain("depth=deep");
+    assert.ok(summary.includes('query="How does X work?"'));
+    assert.ok(summary.includes("depth=deep"));
   });
 });
 
 describe("tool surface and other tools unchanged", () => {
   it("still registers exactly three tools with unchanged public schemas", () => {
     const tools = createToolRegistrations();
-    expect(tools.map((tool) => tool.name)).toEqual(["web_search", "web_code_search", "fetch_contents"]);
+    assert.deepEqual(tools.map((tool) => tool.name), ["web_search", "web_code_search", "fetch_contents"]);
 
     const webSearch = webSearchSchema as Record<string, any>;
-    expect(Object.keys(webSearch.properties).sort()).toEqual(["depth", "query"]);
-    expect(webSearch.required).toEqual(["query"]);
-    expect(webSearch.additionalProperties).toBe(false);
-    expect(webSearch.properties.depth.enum).toEqual(["standard", "deep"]);
-    expect(JSON.stringify(webSearchSchema)).not.toContain("provider");
-    expect(JSON.stringify(webSearchSchema)).not.toContain("tavily");
+    assert.deepEqual(Object.keys(webSearch.properties).sort(), ["depth", "query"]);
+    assert.deepEqual(webSearch.required, ["query"]);
+    assert.equal(webSearch.additionalProperties, false);
+    assert.deepEqual(webSearch.properties.depth.enum, ["standard", "deep"]);
+    assert.ok(!JSON.stringify(webSearchSchema).includes("provider"));
+    assert.ok(!JSON.stringify(webSearchSchema).includes("tavily"));
 
     const codeSearch = webCodeSearchSchema as Record<string, any>;
-    expect(codeSearch.required).toEqual(["query", "focus"]);
+    assert.deepEqual(codeSearch.required, ["query", "focus"]);
     const fetchContents = fetchContentsSchema as Record<string, any>;
-    expect(fetchContents.required).toEqual(["uris"]);
-    expect(fetchContents.properties.uris.maxItems).toBe(25);
+    assert.deepEqual(fetchContents.required, ["uris"]);
+    assert.equal(fetchContents.properties.uris.maxItems, 25);
   });
 
   it("documents the degraded ordered source document in the web_search description and guidelines", () => {
     const [webSearch] = createToolRegistrations();
-    expect(webSearch.description).toContain("degraded ordered source document");
-    expect(webSearch.description).toContain("synthesize and cite");
+    assert.ok(webSearch.description.includes("degraded ordered source document"));
+    assert.ok(webSearch.description.includes("synthesize and cite"));
     const guidelines = webSearch.promptGuidelines?.join("\n") ?? "";
-    expect(guidelines).toContain("degraded ordered source document");
-    expect(guidelines).toContain("synthesize the answer yourself");
-    expect(guidelines).toContain("cite their URLs");
+    assert.ok(guidelines.includes("degraded ordered source document"));
+    assert.ok(guidelines.includes("synthesize the answer yourself"));
+    assert.ok(guidelines.includes("cite their URLs"));
   });
 });
