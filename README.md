@@ -260,8 +260,9 @@ The repo intentionally ignores local runtime state, caches, generated data, auth
 
 Do not commit:
 
-- `agent/auth.json`
-- OAuth/cache files under `agent/mcp-oauth/`
+- `agent/auth.json` and legacy `agent/oauth.json`
+- local MCP server configuration and credentials in `agent/mcp.json`, `agent/mcp-auth.json` and `agent/mcp-oauth/`
+- local error details in `agent/crashes.json`
 - generated `agent/models-store.json` catalog state and machine-local `agent/trust.json`
 - session and delegate-session logs
 - local npm/package caches
@@ -271,7 +272,7 @@ Do not commit:
 - temporary data, scratch files, logs, notes, and plans
 - local agent install/cache directories such as `.agents/`, `.claude/`, `.codex`-style tool state, or generated skill lock files
 
-`agent/settings.json` is intentionally tracked. Keep secrets and machine-private tokens out of it.
+`agent/settings.json` and `agent/models.json` are tracked. Keep credentials in the local auth store or environment. Review changes to both files before committing.
 
 ## Maintenance checklist
 
