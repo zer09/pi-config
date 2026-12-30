@@ -1,5 +1,9 @@
 # Changelog
 
+## Update skill maintenance for openSUSE
+
+The Live guide uses an npm example. The [maintenance notes](changelogs/node-test-migration-dec-2026.md#skill-maintenance) record the native Linear and Notion executable locations separately from the prior WSL installation history.
+
 ## Isolate historical upgrade fixtures
 
 The [upgrade checks](../agent/upgrade-checks/README.md) now exclude private home directories without naming a particular package manager. The Blackhole verification notes use explicit npm package paths.

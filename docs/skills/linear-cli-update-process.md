@@ -10,6 +10,10 @@ Classification remains **make it slim**. Keep the root and template as a compact
 
 The description and `agents/openai.yaml` remain unchanged. Linear resource requests belong here; GitHub operations belong to `gh-cli`. An update request authorizes neither hosted mutations nor unrelated package upgrades. The installed-skill inventory decision is unchanged.
 
+## Native openSUSE
+
+Use `node --test agent/skills/linear-cli/scripts/generate-docs.test.ts`. On this workstation `command -v linear` selects `~/.cargo/bin/linear`. Verify the actual executable and owner before updating the CLI. Use npm metadata for the upstream JavaScript distribution only. The previous installation and repair records below describe WSL.
+
 ## Current 4.1.0 alignment
 
 The Bun installation of `@schpet/linear-cli@4.1.0` initially lacked `node_modules/.bin_real/linear` inside the package. Check that path before invoking the launcher. If the executable is missing, stop and report it: `binary-install.js` attempts a download even for help.
@@ -103,13 +107,7 @@ Upstream file SHA-256 values at the pinned commit:
 
 ## Historical 2.6.0 installation boundary
 
-These commands record the earlier approved upgrade, not an instruction to repeat it during current maintenance. The approved upgrade used the existing user-local Bun global installation:
-
-```bash
-bun add --global --exact --ignore-scripts @schpet/linear-cli@2.6.0
-env -i PATH=/usr/bin:/bin /usr/bin/node \
-  "$HOME/.bun/install/global/node_modules/@schpet/linear-cli/install.js"
-```
+The exact historical install commands remain in `git show dca3ff0:docs/skills/linear-cli-update-process.md`. They applied only to the WSL installation.
 
 Before installation, compare the npm wrapper and installer sources. For this upgrade, `binary.js` and `binary-install.js` were unchanged from 2.4.0; package dependencies were also unchanged. Disable package lifecycle scripts during the Bun operation, then invoke only the reviewed Linear installer. This installer downloads the release binary; it does not invoke Linear or read its workspace configuration.
 

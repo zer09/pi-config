@@ -4,7 +4,7 @@ Interactive live variant mode: select elements in the browser, pick a design act
 
 ## Prerequisites
 
-A running dev server with HMR (Vite, Next.js, Bun, etc.), OR a static HTML file open in the browser. If the dev server's default port is busy, the app is very likely ALREADY running; probe the default URL before spawning a second server.
+Use a running dev server with hot reload, or a static HTML file open in the browser. Check the default URL before starting a second server. For an npm project, check its scripts for a command such as `npm run dev`.
 
 ## The contract (read once)
 

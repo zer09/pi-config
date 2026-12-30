@@ -2,6 +2,10 @@
 
 Status: active Local Skill, classified `make it slim`.
 
+## Native openSUSE
+
+On this workstation `ntn` resolves to the Homebrew `notion-cli` cask. Check the executable path again before maintenance. The npm archive remains useful for upstream comparisons. Installation details in the historical WSL records below belong to that earlier host.
+
 ## Purpose and local shape
 
 The installed `notion` skill combines two official Notion sources:
@@ -44,11 +48,7 @@ The package README identifies `makenotion/cli` and the same official `ntn.dev` i
 
 ## Historical Bun-global installation and isolation
 
-The prior approved upgrade used the existing Bun-global installation, not a new installer or `ntn update`:
-
-```bash
-bun add --global --exact --ignore-scripts ntn@0.23.11
-```
+The original installation command is preserved in `git show dca3ff0:docs/skills/notion-update-process.md` for the WSL record.
 
 Bun `1.3.14` installed one package. `~/.bun/bin/ntn` still resolves to `~/.bun/install/global/node_modules/ntn/bin/ntn`. The unchanged JavaScript launcher selects the packaged platform binary and forwards arguments. The unchanged installer only copies that binary into `bin/`; lifecycle scripts stayed disabled because the existing launcher works without this copy. No lifecycle script was separately executed.
 
@@ -139,7 +139,7 @@ Missing tooling/authentication is a blocker, not permission to install or log in
 2. Use authenticated `gh` to verify exact upstream commits and compare the source paths above with `agent/skills/notion/`.
 3. Before candidate execution, inspect the package launcher, lifecycle scripts and native startup evidence. Record the installed owner/version, launcher target, global manifest/lock fingerprints and existing repository changes without reading auth/config. Verify the exact public npm archive integrity; stage a byte-verified private copy/extraction and compare installed bytes read-only.
 4. Use only isolated `--version` and static command `--help` through bounded native `bash` with an explicit working directory. Do not run `whoami`, auth commands, API path help, `api ls`, `--spec`, `--docs`, workspace reads/writes, workers, or browser actions during maintenance. Do not read or change user auth/config. Product-route discovery is not an offline check.
-5. Prepare and check only the approved exact candidate under RUN. If installed already matches it, keep the Bun owner and do not upgrade globally. Any later deployment requires separate authorization through the existing Bun-global mechanism. Prove installed package/owner, Git/index and unrelated source preservation. Retain only runtime-relevant syntax/procedures; preserve database/data-source distinctions.
+5. Prepare and check only the approved exact candidate under RUN. If the installed version matches, leave the installation alone. Any later deployment requires separate authorization through the verified package manager. Prove installed package/owner, Git/index and unrelated source preservation. Retain only runtime-relevant syntax/procedures; preserve database/data-source distinctions.
 6. Reconcile upstream workflow changes into `references/workflows.md`. Preserve capability while compressing repeated templates into short structures and selection rules.
 7. Preserve the external hosted-service mutation gate: creating/editing/trashing pages, changing properties/comments, uploading files, deploying/executing workers, and every other Notion write require an exact explicit user request. Preserve the separate user request/agreement gate for persistent CLI installation and login/logout.
 8. Preserve the rule that `ntn pages edit` replaces page content: fetch first, retain unrequested content, and require confirmation before `--allow-deleting-content` or non-interactive trashing.

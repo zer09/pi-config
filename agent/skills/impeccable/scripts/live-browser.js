@@ -13,7 +13,7 @@
   'use strict';
   if (typeof window === 'undefined') return;
 
-  // Guard against double-init. Bun's HTML loader may process the <script> tag
+  // Guard against double-init. An HTML loader may process the <script> tag
   // and create a bundled copy alongside the external load, or HMR may re-execute.
   // Check BEFORE reading token/port to catch all cases.
   if (window.__IMPECCABLE_LIVE_INIT__) return;
@@ -6196,7 +6196,7 @@
   /**
    * No-HMR fallback: fetch the raw source file from the live server,
    * parse it, extract the variant wrapper, and inject it into the live DOM.
-   * This works even when the dev server caches HTML (Bun, static servers).
+   * This works even when the development server caches HTML.
    *
    * opts.generationCompleted marks callers that KNOW the agent finished (a
    * `done` arrived or the server reported a completed generation). For them an
@@ -9226,9 +9226,8 @@ void main() {
     // HMR patches, variant inserts, or cycle swaps.
     startScrollLock(currentSessionId, readScrollY(), pickedAnchorViewportTop);
 
-    // If we reloaded mid-generation (Bun's HTML HMR destroys the shader
-    // canvas), re-capture the original's content and restart the shader so
-    // the wait doesn't go dead.
+    // A hot reload can destroy the shader canvas during generation.
+    // Capture the original content again and restart the shader.
     if (state === 'GENERATING') {
       const shaderTarget = isInsert
         ? (ensureInsertPlaceholder() || findInsertAnchorInDom())
