@@ -41,7 +41,10 @@ assert.equal(process.platform, "linux", "These real bwrap/signal proofs require 
 assert.notEqual(fs.readlinkSync("/proc/self/ns/net"), process.env.PI_TEST_PARENT_NET_NS);
 assert.ok(process.env.PI_TEST_PARENT_NET_NS);
 assert.deepEqual(Object.keys(os.networkInterfaces()), ["lo"]);
-for (const hidden of [".pi", ".bun", ".config", ".ssh", ".npmrc", ".gitconfig"]) assert.equal(fs.existsSync(`/home/gc/${hidden}`), false);
+// Cover private SDK installations, package caches, profiles and credentials.
+if (fs.existsSync("/home/gc")) {
+  assert.ok(!fs.readdirSync("/home/gc").some(name => name.startsWith(".")), "Private home entries must be hidden");
+}
 assert.ok(!Object.keys(process.env).some(key => /KEY|TOKEN|SECRET|COOKIE|AUTH|PASSWORD/i.test(key)));
 const mounts = fs.readFileSync("/proc/self/mountinfo", "utf8").split("\n").map(line => line.split(" "));
 assert.ok(mounts.some(fields => fields[4] === run && fields[5].split(",").includes("ro")));

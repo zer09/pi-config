@@ -83,12 +83,14 @@ Patched hook SHA-256:
 
 ## Verification
 
-These commands passed from `/home/gc/.pi`:
+This section describes the historical 0.5.8 repair. See `git show dca3ff0:agent/pi-blackhole/CONTEXT_EDIT_PATCH.md` for the original workstation commands. The current helpers are listed in [local patches](LOCAL_PATCHES.md).
+
+For an isolated reproduction with npm, set `PI_TEST_COMPILER_NODE_MODULES` to the prepared compiler directory and `PI_TEST_NODE_MODULES` to the package directory containing Blackhole and the Node declarations. Run the following from the historical checkout.
 
 ```bash
 node --test agent/pi-blackhole/reapply-context-edit-compaction-patch.test.mjs
 node --test agent/pi-blackhole/reapply-local-patches.test.mjs
-node /home/gc/.bun/install/global/node_modules/typescript/bin/tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --skipLibCheck --esModuleInterop --allowImportingTsExtensions --strict --types node --typeRoots /home/gc/.pi/agent/npm/node_modules/@types /home/gc/.pi/agent/npm/node_modules/pi-blackhole/index.ts
+node "${PI_TEST_COMPILER_NODE_MODULES:?}/typescript/bin/tsc" --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --skipLibCheck --esModuleInterop --allowImportingTsExtensions --strict --types node --typeRoots "${PI_TEST_NODE_MODULES:?}/@types" "$PI_TEST_NODE_MODULES/pi-blackhole/index.ts"
 ```
 
 The new test obtains clean stock with `npm pack --offline --ignore-scripts`, using
@@ -109,11 +111,7 @@ environment, `cacheWarming: "off"`, and blocked network calls. Checks include:
 - Raw source ID gaps, actual summary `#N` references and excluded entry types.
 - Previous summary, observational memory, raw recall and synthetic stored JSONL.
 
-The same fixture child passed against the installed package after application:
-
-```bash
-env -i PATH=/home/gc/.nvm/versions/node/v24.18.0/bin:/home/gc/.bun/bin:/usr/bin:/bin HOME=/tmp/blackhole-context-edit-proof-7S3WQ4/installed-smoke PI_CODING_AGENT_DIR=/tmp/blackhole-context-edit-proof-7S3WQ4/installed-smoke/agent PI_BLACKHOLE_PACKAGE_ROOT=/home/gc/.pi/agent/npm/node_modules/pi-blackhole node /home/gc/.pi/agent/pi-blackhole/reapply-context-edit-compaction-patch.test.mjs --fixtures /home/gc/.pi/agent/npm/node_modules/pi-blackhole /tmp/blackhole-context-edit-proof-7S3WQ4/stock/package /tmp/blackhole-context-edit-proof-7S3WQ4/installed-smoke
-```
+The same fixture child passed against the installed package after application. For a repeat run, use Node on PATH in the isolated environment with disposable `HOME` and `PI_CODING_AGENT_DIR` directories. Set `PI_BLACKHOLE_PACKAGE_ROOT` to the verified repaired package. The original absolute paths belong to the previous workstation.
 
 A source bundle also passed against the byte-identical isolated patched package:
 

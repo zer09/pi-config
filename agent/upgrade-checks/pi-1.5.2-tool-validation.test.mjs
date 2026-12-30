@@ -15,7 +15,7 @@ const compiler = process.env.PI_TEST_COMPILER_NODE_MODULES;
 for (const root of [modules, compiler]) {
   assert.ok(root && isAbsolute(root), "Explicit isolated module/compiler roots required");
   assert.equal(fs.realpathSync(root), root);
-  assert.ok(!root.startsWith("/home/gc/.bun/") && !root.startsWith("/home/gc/.pi/"));
+  assert.ok(!root.startsWith("/home/gc/."), "Use isolated packages outside the user's private directories");
 }
 assert.equal(process.env.PI_OFFLINE, "1");
 assert.equal(process.env.PI_CACHE_WARMING, "off");

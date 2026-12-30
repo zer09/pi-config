@@ -13,7 +13,7 @@ const repository = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const modules = process.env.PI_TEST_NODE_MODULES;
 assert.ok(modules && isAbsolute(modules), "Explicit isolated host required");
 assert.equal(fs.realpathSync(modules), modules);
-assert.ok(!modules.startsWith("/home/gc/.bun/") && !modules.startsWith("/home/gc/.pi/"));
+assert.ok(!modules.startsWith("/home/gc/."), "Use isolated packages outside the user's private directories");
 const json = file => JSON.parse(fs.readFileSync(file, "utf8"));
 const piRoot = join(modules, "@earendil-works/pi-coding-agent");
 assert.equal(json(join(piRoot, "package.json")).version, "1.5.2");
