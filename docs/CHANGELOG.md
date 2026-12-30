@@ -1,5 +1,9 @@
 # Changelog
 
+## Use gcloud on native Linux
+
+The [Google Cloud login](../agent/extensions/web-search/README.md#isolated-google-cloud-login) no longer needs an executable path for the standard openSUSE setup. Existing absolute and home-relative overrides still work.
+
 ## Retire the Windows Chrome setup
 
 Removed the WSL networking and Windows shortcut guide. The [browser skill](../agent/skills/pi-browser-harness/SKILL.md#required-user-setup-gate) still governs access and manual setup.

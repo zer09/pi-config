@@ -26,6 +26,15 @@ describe("config defaults", () => {
     expect(config.cacheDir).toBe(expandHome("~/.pi/web_search_cache"));
   });
 
+  it("uses the gcloud command by default and accepts an explicit command name", () => {
+    const google = {
+      authMode: "gcloud", project: "search-test", accountSha256: "a".repeat(64), configDir: "/tmp/search",
+    };
+    const expected = { ...google, location: "global", executable: "gcloud" };
+    expect(configFromRaw({ google }).googleAuth).toEqual(expected);
+    expect(configFromRaw({ google: { ...google, executable: "gcloud" } }).googleAuth).toEqual(expected);
+  });
+
   it("expands isolated gcloud paths independently of the current directory and defaults to global", () => {
     const google = {
       authMode: "gcloud", project: "search-test", accountSha256: "a".repeat(64),
@@ -36,7 +45,8 @@ describe("config defaults", () => {
     });
     for (const invalid of [
       { authMode: "unknown" }, { project: undefined }, { project: "../another" }, { location: "us" },
-      { configDir: "." }, { executable: "gcloud" }, { accountSha256: "" },
+      { configDir: "." }, { executable: "./gcloud" }, { executable: "other" }, { executable: "" },
+      { executable: null }, { executable: 1 }, { accountSha256: "" },
     ]) {
       expect(() => configFromRaw({ google: { ...google, ...invalid } })).toThrow(/google\./);
     }

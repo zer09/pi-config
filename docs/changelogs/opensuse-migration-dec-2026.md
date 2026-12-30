@@ -19,3 +19,9 @@ The discovery check now uses the existing delegated-loop exclusion and verifies 
 ## Browser access
 
 The WSL guide was a standalone document. No skill depended on it. The browser policy, profile boundary, manual connection checks and recipe repair remain unchanged. The previous test with Windows Chrome says nothing about the native browser connection.
+
+## Google Cloud search
+
+Only `web_search` needs the Google Cloud CLI, and only in `gcloud` mode. On this machine Homebrew supplies it under `/home/linuxbrew/.linuxbrew/bin`. The extension searches that directory after the system directories. It ignores the calling project's PATH and keeps the separate account, project and fingerprint checks.
+
+The ignored `config.json` stays private. Leave out `google.executable` when recreating it, or remove the old WSL path when restoring it. A fresh clone defaults to API-key mode. See the [login procedure](../../agent/extensions/web-search/README.md#isolated-google-cloud-login).

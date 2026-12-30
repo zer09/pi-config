@@ -33,7 +33,8 @@ async function fakeCli(profile: unknown, output: string, exit = 0) {
     const { appendFileSync } = require("node:fs");
     const args = process.argv.slice(2);
     const env = process.env;
-    if (process.cwd() !== env.CLOUDSDK_CONFIG || env.CLOUDSDK_ACTIVE_CONFIG_NAME !== "default" ||
+    if (env.PATH !== "/usr/local/bin:/usr/bin:/bin:/home/linuxbrew/.linuxbrew/bin" ||
+        process.cwd() !== env.CLOUDSDK_CONFIG || env.CLOUDSDK_ACTIVE_CONFIG_NAME !== "default" ||
         env.CLOUDSDK_AUTH_ACCESS_TOKEN || env.CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT ||
         env.CLOUDSDK_CORE_PROJECT || env.WSE_TEST_GOOGLE_KEY || env.CLOUDSDK_CORE_DISABLE_PROMPTS !== "true") process.exit(2);
     appendFileSync("calls", args.join(" ") + "\\n");
