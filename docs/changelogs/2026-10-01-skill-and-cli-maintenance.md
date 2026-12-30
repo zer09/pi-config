@@ -1,6 +1,6 @@
 # Local skill and CLI maintenance
 
-Completed 2026-10-01. Compared current upstream sources, selectively applied relevant changes, and preserved local routing, compact skill roots, metadata, and authorization rules. The approved scope covered 36 of the 38 installed Local Skills. Outpour was TODO-only; Impeccable was excluded pending future removal.
+Completed 2026-10-01. Compared current upstream sources, selectively applied relevant changes, and preserved local routing, compact skill roots, metadata, and authorization rules. The approved scope covered 36 of the 38 installed Local Skills. Outpour was tracked as a follow-up.
 
 ## Installed CLI and package updates
 
@@ -48,7 +48,7 @@ Source records: [OpenAI/Figma](../skills/openai-skills-update-process.md), [skil
 ## Inventory and context attribution
 
 - Reconciled [38 actual installed roots](../skills/installed-skills-trim-verdict.md): 37 existing classifications and one blank/deferred Outpour row. Preserved all 26 retired rows. Removed seven absent package-workflow rows from the installed inventory without restoring skills or retiring extensions.
-- Refreshed [only the current Skills attribution and its leading notice](../config-context-cost.md#skills). Pi `0.87.1` exposes 36 automatic catalog entries after excluding explicit-only Crit and Impeccable. Outpour's catalog presence does not mean maintenance acceptance.
+- Refreshed [only the current Skills attribution and its leading notice](../config-context-cost.md#skills). Pi `0.87.1` exposes 36 automatic catalog entries after excluding two explicit-only skills. Outpour's catalog presence does not mean maintenance acceptance.
 - Offline `tiktoken 0.13.0` / `o200k_base` measurement: 3,187 isolated entry tokens plus a 74-token framing/BPE residual gives 3,261 tokens for the canonical catalog block. Full provider calibration and tool/context totals were not rerun; other measurements remain historical.
 - Added Python bytecode/test-cache ignore rules and removed task-owned cache artifacts during the approved cleanup. Later inherited ignored caches were preserved rather than deleted blindly.
 
@@ -60,4 +60,4 @@ Structural validation does not establish live SDK, provider, model, browser, or 
 
 An earlier incorrect Crit command briefly started a local session. Its runtime artifacts remain untouched; inspection or deletion still needs explicit authorization. The failed Astral build was safely stopped before the parent completed installation. These incidents are not represented as successful checks or a completely product-action-free session.
 
-Outpour endpoint credential safety, `call` JSON argument parsing, maintenance integration, and offline tests remain deferred in the [maintenance TODO](../skills/README.md#deferred-maintenance). Impeccable was neither updated nor removed. No commit, push, deployment, or hosted-service mutation was included in this maintenance.
+Outpour endpoint credential safety, `call` JSON argument parsing, maintenance integration, and offline tests were deferred at the time of this review. No commit, push, deployment, or hosted-service mutation was included in this maintenance.

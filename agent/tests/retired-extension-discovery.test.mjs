@@ -84,6 +84,11 @@ async function runFixture(root, piRoot) {
     ]);
     assert.ok(tools.every((name) => !/^(?:codegraph_|ctx_)/.test(name)));
     assert.ok(loaded.runtime.pendingNativeProviderRegistrations.length > 0, "alias providers remain registered");
+    const { skills, diagnostics } = loader.getSkills();
+    assert.deepEqual(diagnostics, []);
+    const localSkills = fs.readdirSync(join(agentDir, "skills")).sort();
+    assert.deepEqual(skills.map(skill => skill.name).sort(), localSkills);
+    assert.deepEqual(skills.filter(skill => skill.disableModelInvocation).map(skill => skill.name), ["crit"]);
     const prompts = loader.getPrompts();
     assert.deepEqual(prompts.diagnostics, []);
     const expectedPrompts = ["codex-review", "ts-split-module", "ts-split-scope"];
@@ -92,7 +97,7 @@ async function runFixture(root, piRoot) {
     assert.equal(contexts.length, 1, "the linked project context must not repeat the global instructions");
     const globalContext = contexts.find((file) => file.path === join(agentDir, "AGENTS.md"));
     assert.equal(globalContext?.content, fs.readFileSync(join(agentDir, "AGENTS.md"), "utf8"), "runtime context loading remains enabled");
-    console.log(`PASS production discovery (Pi ${pi.VERSION}): ${activeEntries.length} local extensions, ${tools.length} tools, retired imports=0, three active prompts, context enabled`);
+    console.log(`PASS production discovery (Pi ${pi.VERSION}): ${activeEntries.length} local extensions, ${tools.length} tools, retired imports=0, ${skills.length} local skills, three active prompts, context enabled`);
   } finally {
     fs.readFileSync = originalRead;
     syncBuiltinESMExports();

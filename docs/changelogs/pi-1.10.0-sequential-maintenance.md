@@ -26,7 +26,7 @@ The Bun 1.4.5 installation runs Pi's bundled CLI with Node 26.15.0 (minimum 22.1
 
 ## Skills
 
-In the initial pass, twelve local skill directories changed, 26 needed no runtime edits and Impeccable was excluded. No CLI upgrades or reclassifications during that pass. The separately authorized CLI updates are below. The bundled BTW 0.9.1 skill matches the package, including its registered copy and compact commands. Structural checks used cached PyYAML, excluding dependency trees and a pre-existing ignored validator bytecode file.
+In the initial pass, twelve local skill directories changed, 26 needed no runtime edits and one was outside the update scope. No CLI upgrades or reclassifications during that pass. The separately authorized CLI updates are below. The bundled BTW 0.9.1 skill matches the package, including its registered copy and compact commands. Structural checks used cached PyYAML, excluding dependency trees and a pre-existing ignored validator bytecode file.
 
 | Unit | Comparison and checks | Commit |
 | --- | --- | --- |
@@ -56,7 +56,6 @@ In the initial pass, twelve local skill directories changed, 26 needed no runtim
 | intent-layer | Documented path still absent at `f0fe474d`. Kept `24d77ce6`, not the similarly named alternative. Three scripts passed disposable directory checks. | Snapshot retained |
 | session-handoff | Agent Toolkit `3027f20f` unchanged. Created and listed a synthetic handoff. Validator flagged the incomplete scaffold. | No change |
 | skill-creator | OpenAI pin unchanged and Anthropic subtree unchanged at `c82f95bc`. All 14 offline tests passed. | No change |
-| impeccable | Explicit policy exclusion. Structural check only. | Excluded |
 | firebase-basics | npm 15.39.0. Refreshed grouped help and engine facts. Six help forms, version, seven tests and Ruff passed. | `786fb41` |
 | firebase-auth-basics | App authentication and privileged-write boundaries unchanged. Four tests passed. | No change |
 | firebase-firestore | Corrected 15.39.0 filter order. Creation still reads the original first entry. Synthetic selector checks and 18 contracts on each of 15.37.0 and 15.39.0 passed. | `dd006cc` |

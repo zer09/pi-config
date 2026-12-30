@@ -60,7 +60,6 @@ These paths are relative to `agent/`. A package directory override needs to cont
 
 ### Examples and history
 
-- `skills/impeccable/reference/live.md` and `skills/impeccable/scripts/live-browser.js` mention development servers and hot reload. No skill entry point requires Bun.
 - `pi-blackhole/CONTEXT_EDIT_PATCH.md` records old commands. The Pi 1.5.2 upgrade checks for process lifecycle, prompt reads, startup themes and tool validation mention a fixture or reject paths into the real home directory.
 - The earlier [delegation guide](../delegated-pi-loop-agent-instructions.md) pointed to a Bun installation for Pi's extension documentation. It now gives the npm location. Other records include `docs/skills/{delegated-pi-loop,firebase-skills,linear-cli,notion}-update-process.md`, the changelog, previous upgrade reports, context measurements and `findings/`.
 
@@ -90,3 +89,9 @@ This work changes the repository. It leaves the live Pi directory, shell configu
 ## Manual Google Cloud sign-in
 
 Use `gcloud auth login --no-launch-browser` with the [isolated search profile](../../agent/extensions/web-search/README.md#isolated-google-cloud-login). The CLI prints a URL and waits for the code. Pi shows the same flag in its fallback and error messages. The extension never starts a login on its own. All 459 search tests passed, including the rendered hint and fallback reason. The original benchmark response remains verbatim so its citation offsets stay valid.
+
+## Remove the frontend design skill
+
+Removed the complete skill directory, including the browser editor and its server, and cleaned up the maintenance index, policy, tests and references. The delegated allowlist did not change. The browser harness and other design and walkthrough skills remain available.
+
+All 40 remaining skill directories passed validation and matched the inventory. Pi 1.10.0 discovered all 40 without diagnostics. Only `crit` requires explicit invocation. The offline rerun passed 490 root tests, 1,653 delegated tests and eight discovery and guidance tests. The Pi 1.5.2 resource fixture passed syntax checking only.

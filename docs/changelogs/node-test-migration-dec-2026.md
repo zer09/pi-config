@@ -50,7 +50,7 @@ The Pi 1.5.2 sandbox checks now reject hidden directories under the workstation 
 
 ## Skill maintenance
 
-The Impeccable Live guide gives an npm development-server example. Its browser script changed only in comments. Printing the old and new JavaScript without comments produced identical code. All 41 skill directories passed local validation.
+All 41 skill directories present during the Node migration passed local validation. The [subsequent inventory](../skills/installed-skills-trim-verdict.md) covers the current checkout.
 
 The npm package records in the [Linear](../skills/linear-cli-update-process.md#native-opensuse) and [Notion](../skills/notion-update-process.md#native-opensuse) guides describe upstream comparisons and previous installations. On this host the selected Linear executable is under Cargo and the selected Notion CLI is a Homebrew cask. Neither installation was changed. Dated records retain the package manager names that applied at the time.
 

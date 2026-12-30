@@ -73,7 +73,7 @@ Current recorded results:
 
 - The existing 12 offline generator/safety tests pass with 311 assertions. Only the existing version-specific test was extended; help extraction and the draft signature assertion were adapted to Clap's format.
 - All 17 family references match 106 pinned upstream help blocks after right-padding normalization. Generated source bytes and expanded root/template navigation agree.
-- Target validation and all 39 canonical Local Skill validations pass, including metadata and links. Impeccable receives structural validation only; none of its scripts or dependencies run.
+- Target validation and all 39 canonical Local Skill validations pass, including metadata and links.
 - Deno typecheck and formatting checks pass. The root remains 114 lines and the template 98 lines.
 - The draft-only eval retains SHA-256 `c35c08fa413919616bdba0052f749c280f82ab25106cf7cfa7757959c9056b08`. UI metadata is unchanged. Scoped link, artifact, secret-pattern, and literal-home-path checks pass.
 
