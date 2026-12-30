@@ -1,5 +1,9 @@
 # Changelog
 
+## Verify first startup on native openSUSE
+
+The [first-run checks](changelogs/opensuse-migration-dec-2026.md#first-run-checks) cover an empty package cache and a checkout linked as `~/.pi` with verified packages. Start with `pi --offline` before installing or restoring package repairs.
+
 ## Keep local Pi credentials and crash reports out of Git
 
 The [runtime state exclusions](../README.md#what-should-not-be-committed) now cover Pi 1.10.0's MCP token store and server configuration, legacy OAuth credentials and crash reports.
