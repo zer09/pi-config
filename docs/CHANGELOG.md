@@ -1,5 +1,9 @@
 # Changelog
 
+## Stabilize the delegated progress test
+
+The supervisor fixture now waits 450 ms before its first checkpoint. This keeps timing jitter away from the reporting threshold. The existing assertions and runtime timing are unchanged.
+
 ## Use npm for SDK and compiler discovery
 
 GitHub CI and the disabled delegated loop now support npm's nested SDK dependencies and separate TypeScript tooling. The [Node migration](changelogs/node-test-migration-dec-2026.md#sdk-checks-and-child-processes) records the package selectors and fixture changes.

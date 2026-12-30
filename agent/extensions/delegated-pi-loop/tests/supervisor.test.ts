@@ -2871,6 +2871,8 @@ setInterval(() => {}, 1000);
 });
 
 test("a novel checkpoint resets current idle but preserves the recorded maximum", async () => {
+  // The parent rounds to tenths. Keep the child delay clear of the 350 ms
+  // rounding boundary even if the parent reads the first event a little late.
   const script = `
 let buffer = "";
 process.stdin.on("data", (chunk) => {
@@ -2886,7 +2888,7 @@ process.stdin.on("data", (chunk) => {
       process.stdout.write(JSON.stringify({ type: "agent_end", willRetry: false }) + "\\n");
       process.stdout.write(JSON.stringify({ type: "agent_settled" }) + "\\n");
     }, 60);
-  }, 350);
+  }, 450);
 });
 setInterval(() => {}, 1000);
 `;
