@@ -41,3 +41,9 @@ One full run recorded a 0.3 second gap for a child delay of 350 ms. The parent m
 ## Historical upgrade checks
 
 The Pi 1.5.2 sandbox checks now reject hidden directories under the workstation home, including npm caches, NVM and previous installations. They still require explicit, version-matched fixtures. The edited scripts passed Node syntax checks. The old 1.5.2 runtime and Blackhole 0.5.8 checks were not rerun.
+
+## Skill maintenance
+
+The Impeccable Live guide gives an npm development-server example. Its browser script changed only in comments. Printing the old and new JavaScript without comments produced identical code. All 41 skill directories passed local validation.
+
+The npm package records in the [Linear](../skills/linear-cli-update-process.md#native-opensuse) and [Notion](../skills/notion-update-process.md#native-opensuse) guides describe upstream comparisons and previous installations. On this host the selected Linear executable is under Cargo and the selected Notion CLI is a Homebrew cask. Neither installation was changed. Dated records retain the package manager names that applied at the time.

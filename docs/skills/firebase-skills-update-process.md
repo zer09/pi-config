@@ -118,7 +118,7 @@ All four skills retain `make it slim`, unchanged compact roots and language-spec
 
 ### S8 CLI dependency status
 
-The consumers are the four skills' optional tracing/documentation/flow workflows. Their command is `genkit`, supplied by `genkit-cli` when a project needs it. Metadata inspection found no active `genkit` or `genkit-cli` executable on PATH, no matching package or bin in the active nvm npm-global or Bun-global roots, and no Genkit consumer in the active custom-extension manifests or candidate graph locks. Status is **absent/project-scoped**: no installed version, executable owner, candidate CLI, or later global deployment command is selected. Preserve installed or repository-pinned tooling chosen by an actual consumer project; absence does not authorize installation or SDK selection. No Genkit CLI command, including help/version, ran.
+The consumers are the four skills' optional tracing/documentation/flow workflows. Their command is `genkit`, supplied by `genkit-cli` when a project needs it. Metadata inspection found no active `genkit` or `genkit-cli` executable on PATH, no matching package or bin in either global package directory inspected on the previous host, and no Genkit consumer in the active custom-extension manifests or candidate graph locks. Status is **absent/project-scoped**: no installed version, executable owner, candidate CLI, or later global deployment command is selected. Preserve installed or repository-pinned tooling chosen by an actual consumer project; absence does not authorize installation or SDK selection. No Genkit CLI command, including help/version, ran.
 
 ### S8 checks and limits
 

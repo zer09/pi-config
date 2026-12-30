@@ -44,6 +44,7 @@ Reapply and verify all of these after importing upstream changes:
 12. Keep the Apache-2.0 license file and prominent local-change documentation.
 13. Keep `impeccable` in the delegated resource policy's excluded partition until browser, visual, hosted-service, and recursive workflow support is reviewed explicitly.
 14. Keep credential examples neutral. Use placeholders such as `<token>` or environment variable names, never realistic secret-shaped prefixes.
+15. Keep the Live guide's npm example and the browser script's comments independent of any particular hot reload implementation. The [Node migration](../changelogs/node-test-migration-dec-2026.md#skill-maintenance) changed only prose and comments in this skill.
 
 ## Update workflow
 
