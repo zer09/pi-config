@@ -1,0 +1,11 @@
+# Native openSUSE migration, December 2026
+
+The migration starts from `8940a4b` on 30 December. The repository contains the configuration under review. The native workstation runs Pi 1.10.0 through npm under NVM.
+
+## Start Pi directly
+
+Use `pi` from PATH. There is no repository launcher, shell function, injected theme, browser port or extra Node flag. When migrating a shell separately, leave out the old `pi()` function and the `~/.pi/agent/bin` PATH entry. A fresh openSUSE shell already selects the npm executable.
+
+Blackhole 0.5.20 reads [the existing preference](../../agent/pi-blackhole/pi-blackhole-config.json) in `src/core/unified-config.ts`. Its cosmetic output hook returns early when the preference is false. The shell needs no change. Keep the environment override unset for the tracked value to apply.
+
+The wrapper tests and the synthetic Windows launcher case in the Pi 1.5.2 checks retired with the script. The remaining historical upgrade checks still require their original fixtures.

@@ -1,8 +1,7 @@
 /**
  * Public Pi extension entry point for manual theme synchronization.
  *
- * The startup wrapper selects the first-frame theme. This extension stays dormant
- * until the user runs /theme-sync.
+ * The command runs only when the user requests /theme-sync.
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent"

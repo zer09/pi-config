@@ -2,6 +2,8 @@
 
 ## Status
 
+The [openSUSE migration](../changelogs/opensuse-migration-dec-2026.md) supersedes the startup wrapper decision. The footer waiting state is unchanged.
+
 Accepted (2026-09-06) for Pi 0.85.1. This decision changes presentation behavior only. It does not change delegated routing, liveness leases, prompt-response policy, telemetry content, model defaults, accounts, permissions, or compaction policy.
 
 ## Context

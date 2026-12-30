@@ -29,15 +29,8 @@ export function readConfiguredTheme(): string | undefined {
   }
 }
 
-/**
- * Detect a user-supplied per-run theme selection. The wrapper marks only its own
- * injected default so /theme-sync can update it later.
- */
-export function hasExplicitUseTheme(
-  args: readonly string[] = process.argv.slice(2),
-  wrapperInjected = process.env.PI_THEME_WRAPPER_INJECTED === "1",
-): boolean {
-  if (wrapperInjected) return false
+/** Respect a per-run theme selection from the Pi command line. */
+export function hasExplicitUseTheme(args: readonly string[] = process.argv.slice(2)): boolean {
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index]
     if (argument === "--") return false
