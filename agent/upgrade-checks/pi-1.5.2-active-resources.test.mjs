@@ -83,8 +83,8 @@ function inventory(session, loader, modelRuntime, phase, profile) {
       assert.equal(entry.sourceInfo.origin, "package");
       assert.equal(entry.sourceInfo.source, `npm:${pkg.name}@${pkg.version}`);
     }
-    assert.deepEqual(explicitOnly, ["crit", "impeccable"]);
-    assert.equal(skills.skills.filter(s => s.filePath.startsWith(join(process.env.PI_CODING_AGENT_DIR, "skills") + "/")).length, 39);
+    assert.deepEqual(explicitOnly, ["crit"]);
+    assert.equal(skills.skills.filter(s => s.filePath.startsWith(join(process.env.PI_CODING_AGENT_DIR, "skills") + "/")).length, 40);
     const bundled = skills.skills.filter(s => s.sourceInfo.origin === "package");
     assert.ok(bundled.some(s => s.filePath.includes("/pi-btw/")));
     assert.ok(!bundled.some(s => s.filePath.includes("/pi-browser-harness/")), "Harness skills: [] stays explicit");
@@ -199,7 +199,7 @@ test("SDK strict policy: exact runtime/catalog initialization and selected-skill
   const selection = source.buildDelegateResourceSelection(resources);
   assert.deepEqual(resources.runtimeExtensions.map(p => relative(join(f.agentDir, "extensions"), p)), ["delegated-pi-loop/index.ts", "openai-codex-aliases/index.ts", "web-search/index.ts", "fastlane/index.ts", "claude-bridge-provider/delegate-entry.ts"]);
   assert.deepEqual(resources.catalogExtensions.map(p => relative(join(f.agentDir, "extensions"), p)), ["openai-codex-aliases/index.ts", "claude-bridge-provider/delegate-entry.ts"]);
-  for (const name of ["unknown-c8", "crit", "impeccable", "pi-browser-harness"]) assert.throws(() => source.buildDelegateResourceSelection(resources, [name]), /not approved/);
+  for (const name of ["unknown-c8", "crit", "pi-browser-harness"]) assert.throws(() => source.buildDelegateResourceSelection(resources, [name]), /not approved/);
   for (const profile of ["runtime", "catalog"]) {
     selection[profile === "runtime" ? "verifyRuntimeSpawn" : "verifyCatalogSpawn"]();
     const child = await sdkFixture(f, selection[profile === "runtime" ? "runtimeArgs" : "catalogArgs"], profile);

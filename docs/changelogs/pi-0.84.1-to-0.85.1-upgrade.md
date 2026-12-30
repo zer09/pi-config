@@ -27,7 +27,7 @@ The migration keeps existing model, account, routing, transport, resource, liven
 
 The live `agent/settings.json` change predates this upgrade: `defaultProvider` changed from tracked `openai-codex` to active `openai-codex-cgpt3`, and the file lost its trailing newline. The upgrade preserves the provider choice and restores a normal trailing newline.
 
-The previous upgrade document analyzed repository commit `f50b4a8b64dbf47fb458cdf773ac15efed108930`. Commit `9a325fe347f86160d324572dcc60821d94595dee` later implemented the Pi 0.84.1 upgrade. The latter is the implementation baseline for this review. It is a direct ancestor of current HEAD; 135 repository commits follow it. Those commits include the native delegated extension, config-driven routing, strict child resource isolation, centralized model-visible instructions, user-override separation, web-search provider routing, renewable liveness, schema-8 diagnostics, expanded account aliases, Impeccable overlays, and removal of xkiro routes.
+The previous upgrade document analyzed repository commit `f50b4a8b64dbf47fb458cdf773ac15efed108930`. Commit `9a325fe347f86160d324572dcc60821d94595dee` later implemented the Pi 0.84.1 upgrade. The latter is the implementation baseline for this review. It is a direct ancestor of current HEAD; 135 repository commits follow it. Those commits include the native delegated extension, config-driven routing, strict child resource isolation, centralized model-visible instructions, user-override separation, web-search provider routing, renewable liveness, schema-8 diagnostics, expanded account aliases, and removal of xkiro routes.
 
 ### Runtime and installation
 

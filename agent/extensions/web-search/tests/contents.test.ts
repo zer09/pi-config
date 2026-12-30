@@ -1,10 +1,9 @@
-import "./pi-tui-mock.js";
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// Imported dynamically so the pi-tui stub is registered before tools.ts loads render.ts.
 const { executeFetchContents } = await import("../src/tools.js");
 const {
   fetchContentsEntries,
@@ -117,10 +116,10 @@ describe("fetch_contents provider routing", () => {
 
     const entries = await fetchContentsEntries({ rawUris: ["https://example.com/a"], config: config() });
 
-    expect(calls).toHaveLength(0);
-    expect(entries[0].text).toBe("cached body");
-    expect(entries[0].fromCache).toBe(true);
-    expect(entries[0].provider).toBe("exa_contents");
+    assert.equal(calls.length, 0);
+    assert.equal(entries[0].text, "cached body");
+    assert.equal(entries[0].fromCache, true);
+    assert.equal(entries[0].provider, "exa_contents");
   });
 
   it("rejects a stale cache entry for the current request without deleting it", async () => {
@@ -141,12 +140,12 @@ describe("fetch_contents provider routing", () => {
 
     const entries = await fetchContentsEntries({ rawUris: [url], config: config() });
 
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe(FIRECRAWL_SCRAPE_URL);
-    expect(entries[0].text).toContain("Body text.");
-    expect(entries[0].fromCache).toBe(false);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.url, FIRECRAWL_SCRAPE_URL);
+    assert.ok(entries[0].text.includes("Body text."));
+    assert.equal(entries[0].fromCache, false);
     // Neither the stale entry nor the unrelated cache file was deleted.
-    expect(await readFile(unrelatedPath, "utf8")).toContain("keep me");
+    assert.ok((await readFile(unrelatedPath, "utf8")).includes("keep me"));
   });
 
   it("rejects a 720h-provider-allowance cache entry for a 1h request and refetches", async () => {
@@ -167,13 +166,13 @@ describe("fetch_contents provider routing", () => {
 
     const entries = await fetchContentsEntries({ rawUris: [url], rawMaxAgeHours: 1, config: config() });
 
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe(FIRECRAWL_SCRAPE_URL);
-    expect(calls[0]!.body.maxAge).toBe(1 * HOUR_MS);
-    expect(entries[0].text).toContain("Body text.");
-    expect(entries[0].fromCache).toBe(false);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.url, FIRECRAWL_SCRAPE_URL);
+    assert.equal(calls[0]!.body.maxAge, 1 * HOUR_MS);
+    assert.ok(entries[0].text.includes("Body text."));
+    assert.equal(entries[0].fromCache, false);
     // The refetched entry records the effective 1h provider allowance.
-    expect(await readCachedEntry(url)).toMatchObject({ providerMaxAgeHours: 1, provider: "firecrawl_scrape" });
+    assert.partialDeepStrictEqual(await readCachedEntry(url), { providerMaxAgeHours: 1, provider: "firecrawl_scrape" });
   });
 
   it("bypasses the local cache and provider caches for maxAgeHours 0", async () => {
@@ -190,29 +189,29 @@ describe("fetch_contents provider routing", () => {
 
     const entries = await fetchContentsEntries({ rawUris: ["https://example.com/a"], rawMaxAgeHours: 0, config: config() });
 
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.body.maxAge).toBe(0);
-    expect(entries[0].text).toContain("Body text.");
-    expect(entries[0].fromCache).toBe(false);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.body.maxAge, 0);
+    assert.ok(entries[0].text.includes("Body text."));
+    assert.equal(entries[0].fromCache, false);
   });
 
   it("sends the documented Firecrawl scrape request", async () => {
     install([jsonResponse(scrapeSuccess())]);
     await fetchContentsEntries({ rawUris: ["https://example.com/a"], config: config() });
 
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe(FIRECRAWL_SCRAPE_URL);
-    expect(calls[0]!.headers.Authorization).toBe(`Bearer ${TEST_KEYS.firecrawl}`);
-    expect(calls[0]!.body).toEqual({
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.url, FIRECRAWL_SCRAPE_URL);
+    assert.equal(calls[0]!.headers.Authorization, `Bearer ${TEST_KEYS.firecrawl}`);
+    assert.deepEqual(calls[0]!.body, {
       url: "https://example.com/a",
       formats: ["markdown"],
       onlyMainContent: true,
       maxAge: 24 * HOUR_MS,
       timeout: 60000,
     });
-    expect(JSON.stringify(calls[0]!.body)).not.toContain("onlyCleanContent");
-    expect(JSON.stringify(calls[0]!.body)).not.toContain("question");
-    expect(JSON.stringify(calls[0]!.body)).not.toContain("highlights");
+    assert.ok(!JSON.stringify(calls[0]!.body).includes("onlyCleanContent"));
+    assert.ok(!JSON.stringify(calls[0]!.body).includes("question"));
+    assert.ok(!JSON.stringify(calls[0]!.body).includes("highlights"));
   });
 
   it("parses markdown, title, source URL, status, and warning", async () => {
@@ -228,13 +227,13 @@ describe("fetch_contents provider routing", () => {
     ]);
     const entries = await fetchContentsEntries({ rawUris: ["https://example.com/a"], config: config() });
 
-    expect(entries[0].text).toBe("# Hello");
-    expect(entries[0].title).toBe("T");
-    expect(entries[0].provider).toBe("firecrawl_scrape");
-    expect((entries[0].providerStatus as Record<string, unknown>).statusCode).toBe(201);
-    expect((entries[0].providerStatus as Record<string, unknown>).warning).toBe("minor fallback");
+    assert.equal(entries[0].text, "# Hello");
+    assert.equal(entries[0].title, "T");
+    assert.equal(entries[0].provider, "firecrawl_scrape");
+    assert.equal((entries[0].providerStatus as Record<string, unknown>).statusCode, 201);
+    assert.equal((entries[0].providerStatus as Record<string, unknown>).warning, "minor fallback");
     const cached = await readCachedEntry("https://example.com/a");
-    expect(cached?.provider).toBe("firecrawl_scrape");
+    assert.equal(cached?.provider, "firecrawl_scrape");
   });
 
   it("sends only Firecrawl-failed URLs to Exa Contents with maxAgeHours and maxCharacters", async () => {
@@ -249,15 +248,15 @@ describe("fetch_contents provider routing", () => {
       config: config(),
     });
 
-    expect(calls).toHaveLength(3);
-    expect(calls[2]!.url).toBe(EXA_CONTENTS_URL);
-    expect(calls[2]!.body.urls).toEqual(["https://example.com/b"]);
-    expect(calls[2]!.body.maxAgeHours).toBe(24);
-    expect(calls[2]!.body.text.maxCharacters).toBe(5000);
-    expect(JSON.stringify(calls[2]!.body)).not.toContain("context");
-    expect(JSON.stringify(calls[2]!.body)).not.toContain("livecrawl");
-    expect(entries.map((entry) => entry.text)).toEqual(["# A", "Exa markdown body."]);
-    expect(entries[1].provider).toBe("exa_contents");
+    assert.equal(calls.length, 3);
+    assert.equal(calls[2]!.url, EXA_CONTENTS_URL);
+    assert.deepEqual(calls[2]!.body.urls, ["https://example.com/b"]);
+    assert.equal(calls[2]!.body.maxAgeHours, 24);
+    assert.equal(calls[2]!.body.text.maxCharacters, 5000);
+    assert.ok(!JSON.stringify(calls[2]!.body).includes("context"));
+    assert.ok(!JSON.stringify(calls[2]!.body).includes("livecrawl"));
+    assert.deepEqual(entries.map((entry) => entry.text), ["# A", "Exa markdown body."]);
+    assert.equal(entries[1].provider, "exa_contents");
   });
 
   it("returns a structured failed entry when both providers fail without losing successes", async () => {
@@ -271,13 +270,13 @@ describe("fetch_contents provider routing", () => {
       config: config(),
     });
 
-    expect(entries).toHaveLength(2);
-    expect(entries[0].text).toBe("# Good");
-    expect(entries[1].text).toBe("");
-    expect(entries[1].statusLabel).toContain("fetch failed");
+    assert.equal(entries.length, 2);
+    assert.equal(entries[0].text, "# Good");
+    assert.equal(entries[1].text, "");
+    assert.ok(entries[1].statusLabel.includes("fetch failed"));
     // Only the successful entry was cached.
     const files = await listContentCache();
-    expect(files).toHaveLength(1);
+    assert.equal(files.length, 1);
   });
 
   it("fails an unmatched URL without caching it when Exa returns only the other URL", async () => {
@@ -295,16 +294,16 @@ describe("fetch_contents provider routing", () => {
     });
 
     // Output order stays [A, B]; A failed and must not receive B's content.
-    expect(entries.map((entry) => entry.normalizedUrl)).toEqual(["https://example.com/a", "https://example.com/b"]);
-    expect(entries[0].text).toBe("");
-    expect(entries[0].statusLabel).toBe("fetch failed");
-    expect(JSON.stringify(entries[0])).not.toContain("Exa B body.");
-    expect(entries[1].text).toBe("Exa B body.");
+    assert.deepEqual(entries.map((entry) => entry.normalizedUrl), ["https://example.com/a", "https://example.com/b"]);
+    assert.equal(entries[0].text, "");
+    assert.equal(entries[0].statusLabel, "fetch failed");
+    assert.ok(!JSON.stringify(entries[0]).includes("Exa B body."));
+    assert.equal(entries[1].text, "Exa B body.");
     // A is a non-cacheable structured failure; only B was cached.
-    expect(await readCachedEntry("https://example.com/a")).toBeNull();
+    assert.equal(await readCachedEntry("https://example.com/a"), null);
     const cachedB = await readCachedEntry("https://example.com/b");
-    expect(cachedB?.text).toBe("Exa B body.");
-    expect(cachedB?.normalizedUrl).toBe("https://example.com/b");
+    assert.equal(cachedB?.text, "Exa B body.");
+    assert.equal(cachedB?.normalizedUrl, "https://example.com/b");
   });
 
   it("matches out-of-order Exa results to their own requested URLs", async () => {
@@ -327,9 +326,9 @@ describe("fetch_contents provider routing", () => {
       config: config(),
     });
 
-    expect(entries.map((entry) => entry.text)).toEqual(["A body only.", "B body only."]);
-    expect(await readCachedEntry("https://example.com/a")).toMatchObject({ text: "A body only." });
-    expect(await readCachedEntry("https://example.com/b")).toMatchObject({ text: "B body only." });
+    assert.deepEqual(entries.map((entry) => entry.text), ["A body only.", "B body only."]);
+    assert.partialDeepStrictEqual(await readCachedEntry("https://example.com/a"), { text: "A body only." });
+    assert.partialDeepStrictEqual(await readCachedEntry("https://example.com/b"), { text: "B body only." });
   });
 
   it("never assigns a shifted or unordered partial response to the wrong requested URL", async () => {
@@ -355,19 +354,19 @@ describe("fetch_contents provider routing", () => {
       config: config(),
     });
 
-    expect(entries.map((entry) => entry.normalizedUrl)).toEqual([
+    assert.deepEqual(entries.map((entry) => entry.normalizedUrl), [
       "https://example.com/a",
       "https://example.com/b",
       "https://example.com/c",
     ]);
-    expect(entries[0].text).toBe("");
-    expect(entries[0].statusLabel).toBe("fetch failed");
-    expect(JSON.stringify(entries[0])).not.toContain("C body only.");
-    expect(entries[1].text).toBe("B body only.");
-    expect(entries[2].text).toBe("C body only.");
-    expect(await readCachedEntry("https://example.com/a")).toBeNull();
-    expect(await readCachedEntry("https://example.com/b")).toMatchObject({ text: "B body only." });
-    expect(await readCachedEntry("https://example.com/c")).toMatchObject({ text: "C body only." });
+    assert.equal(entries[0].text, "");
+    assert.equal(entries[0].statusLabel, "fetch failed");
+    assert.ok(!JSON.stringify(entries[0]).includes("C body only."));
+    assert.equal(entries[1].text, "B body only.");
+    assert.equal(entries[2].text, "C body only.");
+    assert.equal(await readCachedEntry("https://example.com/a"), null);
+    assert.partialDeepStrictEqual(await readCachedEntry("https://example.com/b"), { text: "B body only." });
+    assert.partialDeepStrictEqual(await readCachedEntry("https://example.com/c"), { text: "C body only." });
   });
 
   it("keeps provider diagnostics and fake secrets out of model-visible fetch_contents output", async () => {
@@ -392,33 +391,33 @@ describe("fetch_contents provider routing", () => {
     const text = result.content[0].text;
 
     // The failed URL stays represented with a bounded generic failure status.
-    expect(text).toContain("https://example.com/bad");
-    expect(text).toContain("Status: fetch failed");
-    expect(text).toContain("# Good");
+    assert.ok(text.includes("https://example.com/bad"));
+    assert.ok(text.includes("Status: fetch failed"));
+    assert.ok(text.includes("# Good"));
     // Provider diagnostics, the sentinel, and the fake secret never leak.
-    expect(text).not.toContain(sentinel);
-    expect(text).not.toContain(fakeSecret);
-    expect(text).not.toContain("scrape rejected");
-    expect(text).not.toContain("Exa transport failed");
+    assert.ok(!text.includes(sentinel));
+    assert.ok(!text.includes(fakeSecret));
+    assert.ok(!text.includes("scrape rejected"));
+    assert.ok(!text.includes("Exa transport failed"));
     // Tool details stay limited to safe provider/status metadata.
     const details = JSON.stringify(result.details);
-    expect(details).not.toContain(sentinel);
-    expect(details).not.toContain(fakeSecret);
+    assert.ok(!details.includes(sentinel));
+    assert.ok(!details.includes(fakeSecret));
     const failed = (result.details.results as Array<Record<string, unknown>>).find(
       (item) => item.normalizedUrl === "https://example.com/bad",
     );
-    expect(failed?.status).toBe("fetch failed");
-    expect(failed?.provider).toBe("exa_contents");
-    expect(failed?.characterCount).toBe(0);
+    assert.equal(failed?.status, "fetch failed");
+    assert.equal(failed?.provider, "exa_contents");
+    assert.equal(failed?.characterCount, 0);
   });
 
   it("does not cache empty or failure-status content", async () => {
     install([jsonResponse({ success: true, data: { markdown: "", metadata: {} } }), jsonResponse({ error: "no key" }, 401)]);
     const entries = await fetchContentsEntries({ rawUris: ["https://example.com/a"], config: config() });
 
-    expect(entries[0].text).toBe("");
+    assert.equal(entries[0].text, "");
     const files = await listContentCache();
-    expect(files).toHaveLength(0);
+    assert.equal(files.length, 0);
   });
 
   it("fetches duplicate URLs once and reproduces them in input order", async () => {
@@ -428,9 +427,9 @@ describe("fetch_contents provider routing", () => {
       config: config(),
     });
 
-    expect(calls).toHaveLength(2);
-    expect(calls.map((call) => call.body.url)).toEqual(["https://example.com/a", "https://example.com/b"]);
-    expect(entries.map((entry) => entry.normalizedUrl)).toEqual([
+    assert.equal(calls.length, 2);
+    assert.deepEqual(calls.map((call) => call.body.url), ["https://example.com/a", "https://example.com/b"]);
+    assert.deepEqual(entries.map((entry) => entry.normalizedUrl), [
       "https://example.com/a",
       "https://example.com/b",
       "https://example.com/a",
@@ -456,37 +455,37 @@ describe("fetch_contents provider routing", () => {
       config: testConfig({ cacheDir, contents: { ...config().contents, concurrency: 2 } }),
     });
 
-    expect(entries).toHaveLength(5);
-    expect(maxInFlight).toBeLessThanOrEqual(2);
-    expect(maxInFlight).toBeGreaterThan(1);
+    assert.equal(entries.length, 5);
+    assert.ok(maxInFlight <= 2);
+    assert.ok(maxInFlight > 1);
   });
 
   it("persists the effective provider allowance on Firecrawl-created cache entries", async () => {
     install([jsonResponse(scrapeSuccess()), jsonResponse(scrapeSuccess())]);
     await fetchContentsEntries({ rawUris: ["https://example.com/a"], rawMaxAgeHours: 7, config: config() });
 
-    expect(calls[0]!.body.maxAge).toBe(7 * HOUR_MS);
+    assert.equal(calls[0]!.body.maxAge, 7 * HOUR_MS);
     const cached = await readCachedEntry("https://example.com/a");
-    expect(cached?.provider).toBe("firecrawl_scrape");
-    expect(cached?.providerMaxAgeHours).toBe(7);
+    assert.equal(cached?.provider, "firecrawl_scrape");
+    assert.equal(cached?.providerMaxAgeHours, 7);
 
     // A stricter prior allowance is reusable by a looser later request while
     // the combined budget fits: 7h allowance plus milliseconds fits 8h.
     const entries = await fetchContentsEntries({ rawUris: ["https://example.com/a"], rawMaxAgeHours: 8, config: config() });
-    expect(calls).toHaveLength(1);
-    expect(entries[0].fromCache).toBe(true);
-    expect(entries[0].text).toContain("Body text.");
+    assert.equal(calls.length, 1);
+    assert.equal(entries[0].fromCache, true);
+    assert.ok(entries[0].text.includes("Body text."));
   });
 
   it("persists the effective provider allowance on Exa-created cache entries", async () => {
     install([jsonResponse({ success: false }, 500), jsonResponse(exaContentsSuccess(["https://example.com/a"]))]);
     await fetchContentsEntries({ rawUris: ["https://example.com/a"], rawMaxAgeHours: 5, config: config() });
 
-    expect(calls[1]!.url).toBe(EXA_CONTENTS_URL);
-    expect(calls[1]!.body.maxAgeHours).toBe(5);
+    assert.equal(calls[1]!.url, EXA_CONTENTS_URL);
+    assert.equal(calls[1]!.body.maxAgeHours, 5);
     const cached = await readCachedEntry("https://example.com/a");
-    expect(cached?.provider).toBe("exa_contents");
-    expect(cached?.providerMaxAgeHours).toBe(5);
+    assert.equal(cached?.provider, "exa_contents");
+    assert.equal(cached?.providerMaxAgeHours, 5);
   });
 
   it("reads legacy Exa cache entries without provider metadata but refetches them", async () => {
@@ -510,10 +509,10 @@ describe("fetch_contents provider routing", () => {
     // The legacy record stays readable, but its unknown provider allowance
     // makes it unusable as a cache hit: the provider is called instead and
     // the request succeeds with fresh content.
-    expect(calls).toHaveLength(1);
-    expect(entries[0].text).toBe("# Fresh");
-    expect(entries[0].fromCache).toBe(false);
-    expect(await readCachedEntry(url)).toMatchObject({ text: "# Fresh", providerMaxAgeHours: 24 });
+    assert.equal(calls.length, 1);
+    assert.equal(entries[0].text, "# Fresh");
+    assert.equal(entries[0].fromCache, false);
+    assert.partialDeepStrictEqual(await readCachedEntry(url), { text: "# Fresh", providerMaxAgeHours: 24 });
   });
 
   it("enforces per-URL and total output bounds", async () => {
@@ -526,12 +525,12 @@ describe("fetch_contents provider routing", () => {
       config: config(),
     });
 
-    expect(entries.every((entry) => entry.text.length <= 100)).toBe(true);
+    assert.equal(entries.every((entry) => entry.text.length <= 100), true);
 
     const longEntries = entries.map((entry) => ({ ...entry, text: "y".repeat(20_000) }));
     const output = formatFetchedContents(longEntries as any);
-    expect(output.length).toBeLessThanOrEqual(50_000 + 300);
-    expect(output).toContain("[Output truncated at 50000 characters.");
+    assert.ok(output.length <= 50_000 + 300);
+    assert.ok(output.includes("[Output truncated at 50000 characters."));
   });
 
   it("reports url, provider, cache hit, status, and character count in tool details", async () => {
@@ -539,13 +538,13 @@ describe("fetch_contents provider routing", () => {
     const result = await executeFetchContents({ uris: ["https://example.com/a"] }, undefined, { config: config() });
 
     const details = result.details.results as Array<Record<string, unknown>>;
-    expect(details).toHaveLength(1);
-    expect(details[0].normalizedUrl).toBe("https://example.com/a");
-    expect(details[0].provider).toBe("firecrawl_scrape");
-    expect(details[0].fromCache).toBe(false);
-    expect(details[0].status).toBeNull();
-    expect(details[0].characterCount).toBe("# Details".length);
-    expect(result.content[0].text).toContain("Source: Firecrawl /scrape");
+    assert.equal(details.length, 1);
+    assert.equal(details[0].normalizedUrl, "https://example.com/a");
+    assert.equal(details[0].provider, "firecrawl_scrape");
+    assert.equal(details[0].fromCache, false);
+    assert.equal(details[0].status, null);
+    assert.equal(details[0].characterCount, "# Details".length);
+    assert.ok(result.content[0].text.includes("Source: Firecrawl /scrape"));
   });
 
   it("bounds and redacts every model-visible URL copy while the provider sees the full URL", async () => {
@@ -555,7 +554,7 @@ describe("fetch_contents provider routing", () => {
     setTestEnv({ [TEST_ENV_NAMES.exaApiKeyEnv]: urlSecret });
     const longUrl = `https://example.com/deep?token=${urlSecret}&pad=${"v".repeat(700)}`;
     const normalized = normalizeUrl(longUrl);
-    expect(normalized.length).toBeGreaterThan(500);
+    assert.ok(normalized.length > 500);
     const secrets = [
       { label: TEST_ENV_NAMES.googleCloudApiKeyEnv, value: TEST_KEYS.google },
       { label: TEST_ENV_NAMES.parallelApiKeyEnv, value: TEST_KEYS.parallel },
@@ -563,48 +562,48 @@ describe("fetch_contents provider routing", () => {
       { label: TEST_ENV_NAMES.firecrawlApiKeyEnv, value: TEST_KEYS.firecrawl },
     ];
     const bounded = boundUrlForStorage(normalized, secrets);
-    expect(bounded.length).toBeLessThanOrEqual(500);
-    expect(bounded).toMatch(/\[\+sha256:[0-9a-f]{12}\]$/);
+    assert.ok(bounded.length <= 500);
+    assert.match(bounded, /\[\+sha256:[0-9a-f]{12}\]$/);
     expectNoSecretFragments(bounded, urlSecret);
 
     install(async (call) => {
       // The provider call keeps the original full normalized URL.
-      expect(call.url).toBe(FIRECRAWL_SCRAPE_URL);
-      expect(call.body.url).toBe(normalized);
+      assert.equal(call.url, FIRECRAWL_SCRAPE_URL);
+      assert.equal(call.body.url, normalized);
       return jsonResponse(scrapeSuccess("# Secret page"));
     });
     const result = await executeFetchContents({ uris: [longUrl] }, undefined, { config: config() });
 
     // The stored diagnostic record carries only bounded, redacted copies.
     const record = (await readStoredToolRecord(cacheDir, result.details.responseId as string)) as Record<string, any>;
-    expect(record.results[0].normalizedUrl).toBe(bounded);
-    expect(record.attempts[0].urls[0]).toBe(bounded);
+    assert.equal(record.results[0].normalizedUrl, bounded);
+    assert.equal(record.attempts[0].urls[0], bounded);
     expectNoSecretFragments(JSON.stringify(record), urlSecret);
-    expect(JSON.stringify(record)).not.toContain(normalized);
+    assert.ok(!JSON.stringify(record).includes(normalized));
 
     // Tool details reuse the stored bounded copies; no secret or full URL leaks.
     const details = result.details.results as Array<Record<string, unknown>>;
-    expect(details[0].url).toBe(bounded);
-    expect(details[0].normalizedUrl).toBe(bounded);
+    assert.equal(details[0].url, bounded);
+    assert.equal(details[0].normalizedUrl, bounded);
     expectNoSecretFragments(JSON.stringify(result.details), urlSecret);
-    expect(JSON.stringify(result.details)).not.toContain(normalized);
+    assert.ok(!JSON.stringify(result.details).includes(normalized));
 
     // Model-visible content output carries the same bounded copy.
     const text = result.content[0].text;
-    expect(text).toContain(`URL: ${bounded}`);
-    expect(text).toContain("# Secret page");
+    assert.ok(text.includes(`URL: ${bounded}`));
+    assert.ok(text.includes("# Secret page"));
     expectNoSecretFragments(text, urlSecret);
-    expect(text).not.toContain(normalized);
+    assert.ok(!text.includes(normalized));
 
     // The expanded TUI render reads only the bounded details copies.
     const lines = (createWebSearchResultRenderer("fetch_contents")(result, { expanded: true, isPartial: false }, {}, {}).render(400) as string[]).join("\n");
-    expect(lines).toContain(bounded);
-    expect(lines).not.toContain(normalized);
+    assert.ok(lines.includes(bounded));
+    assert.ok(!lines.includes(normalized));
     expectNoSecretFragments(lines, urlSecret);
 
     // The content cache keeps cache identity but is secret-redacted on write.
     const cached = await readCachedEntry(normalized);
-    expect(cached?.text).toContain("# Secret page");
+    assert.ok(cached?.text.includes("# Secret page"));
     expectNoSecretFragments(JSON.stringify(cached), urlSecret);
   });
 });
@@ -620,15 +619,15 @@ describe("fetch_contents public resource bounds", () => {
     } catch (error) {
       thrown = error;
     }
-    expect(thrown).toBeInstanceOf(Error);
-    expect((thrown as Error).message).toContain("uris must contain at most 25 URLs");
+    assert.ok(thrown instanceof Error);
+    assert.ok((thrown as Error).message.includes("uris must contain at most 25 URLs"));
     // No cache read, no provider call, no cache write happened at all.
-    expect(calls).toHaveLength(0);
-    expect(await listContentCache()).toEqual([]);
+    assert.equal(calls.length, 0);
+    assert.deepEqual(await listContentCache(), []);
 
     // The direct orchestration entry rejects the same input before I/O too.
-    await expect(fetchContentsEntries({ rawUris: urls, config: config() })).rejects.toThrow("at most 25 URLs");
-    expect(calls).toHaveLength(0);
+    await assert.rejects(fetchContentsEntries({ rawUris: urls, config: config() }), /at most 25 URLs/);
+    assert.equal(calls.length, 0);
   });
 
   it("accepts 25 URLs and records one Firecrawl attempt per unique URL", async () => {
@@ -637,11 +636,11 @@ describe("fetch_contents public resource bounds", () => {
 
     const result = await executeFetchContents({ uris: urls }, undefined, { config: config() });
 
-    expect(calls).toHaveLength(25);
-    expect(result.content[0].text).toContain("# Page https://example.com/u/0");
-    expect((result.details.results as unknown[])).toHaveLength(25);
-    expect(result.details.attemptCount).toBe(25);
-    expect(result.details.failureCategories).toEqual([]);
+    assert.equal(calls.length, 25);
+    assert.ok(result.content[0].text.includes("# Page https://example.com/u/0"));
+    assert.equal((result.details.results as unknown[]).length, 25);
+    assert.equal(result.details.attemptCount, 25);
+    assert.deepEqual(result.details.failureCategories, []);
   });
 
   it("keeps at most 10 scrapes in flight for configured concurrency 10", async () => {
@@ -663,9 +662,9 @@ describe("fetch_contents public resource bounds", () => {
       config: testConfig({ cacheDir, contents: { ...config().contents, concurrency: 10 } }),
     });
 
-    expect(entries).toHaveLength(25);
-    expect(maxInFlight).toBeLessThanOrEqual(10);
-    expect(maxInFlight).toBeGreaterThan(3);
+    assert.equal(entries.length, 25);
+    assert.ok(maxInFlight <= 10);
+    assert.ok(maxInFlight > 3);
   });
 
   it("defensively caps injected concurrency above the ceiling to 10 workers", async () => {
@@ -688,8 +687,8 @@ describe("fetch_contents public resource bounds", () => {
       config: testConfig({ cacheDir, contents: { ...config().contents, concurrency: 50 } }),
     });
 
-    expect(entries).toHaveLength(25);
-    expect(maxInFlight).toBeLessThanOrEqual(10);
+    assert.equal(entries.length, 25);
+    assert.ok(maxInFlight <= 10);
   });
 
   it("rejects maxCharacters above 50000 as invalid input before any provider call", async () => {
@@ -700,8 +699,8 @@ describe("fetch_contents public resource bounds", () => {
     } catch (error) {
       thrown = error;
     }
-    expect((thrown as Error).message).toContain("maxCharacters must be a positive integer no greater than 50000");
-    expect(calls).toHaveLength(0);
+    assert.ok((thrown as Error).message.includes("maxCharacters must be a positive integer no greater than 50000"));
+    assert.equal(calls.length, 0);
 
     thrown = undefined;
     try {
@@ -709,8 +708,8 @@ describe("fetch_contents public resource bounds", () => {
     } catch (error) {
       thrown = error;
     }
-    expect((thrown as Error).message).toContain("no greater than 50000");
-    expect(calls).toHaveLength(0);
+    assert.ok((thrown as Error).message.includes("no greater than 50000"));
+    assert.equal(calls.length, 0);
   });
 });
 
@@ -721,31 +720,25 @@ describe("fetch input validation and default resolution", () => {
       rawMaxCharacters: 500,
       rawMaxAgeHours: 0,
     });
-    expect(validated).toEqual({
+    assert.deepEqual(validated, {
       uris: ["https://example.com/a"],
       normalizedUrls: ["https://example.com/a"],
       maxCharacters: 500,
       maxAgeHours: 0,
     });
-    expect(validateFetchContentsInput({ rawUris: ["https://example.com/a"] }).maxAgeHours).toBeUndefined();
-    expect(validateFetchContentsInput({ rawUris: ["https://example.com/a"], rawMaxAgeHours: null }).maxAgeHours).toBeUndefined();
-    expect(() => validateFetchContentsInput({ rawUris: ["https://example.com/a"], rawMaxAgeHours: 721 })).toThrow(
-      "maxAgeHours must be an integer between 0 and 720",
-    );
-    expect(() => validateFetchContentsInput({ rawUris: ["https://example.com/a"], rawMaxAgeHours: -1 })).toThrow(
-      "maxAgeHours must be an integer between 0 and 720",
-    );
+    assert.equal(validateFetchContentsInput({ rawUris: ["https://example.com/a"] }).maxAgeHours, undefined);
+    assert.equal(validateFetchContentsInput({ rawUris: ["https://example.com/a"], rawMaxAgeHours: null }).maxAgeHours, undefined);
+    assert.throws(() => validateFetchContentsInput({ rawUris: ["https://example.com/a"], rawMaxAgeHours: 721 }), /maxAgeHours must be an integer between 0 and 720/);
+    assert.throws(() => validateFetchContentsInput({ rawUris: ["https://example.com/a"], rawMaxAgeHours: -1 }), /maxAgeHours must be an integer between 0 and 720/);
   });
 
   it("resolves absent maxAgeHours only through the config default and keeps explicit zero", () => {
     const validated = validateFetchContentsInput({ rawUris: ["https://example.com/a"], rawMaxCharacters: 100 });
-    expect(resolveFetchContentsInput(validated, 48).maxAgeHours).toBe(48);
-    expect(resolveFetchContentsInput({ ...validated, maxAgeHours: 0 }, 48).maxAgeHours).toBe(0);
+    assert.equal(resolveFetchContentsInput(validated, 48).maxAgeHours, 48);
+    assert.equal(resolveFetchContentsInput({ ...validated, maxAgeHours: 0 }, 48).maxAgeHours, 0);
     // The compatibility wrapper keeps composing both steps.
-    expect(
-      parseFetchContentsInput({ rawUris: ["https://example.com/a"], rawMaxAgeHours: null, defaultMaxAgeHours: 9 }).maxAgeHours,
-    ).toBe(9);
-    expect(parseFetchContentsInput({ rawUris: ["https://example.com/a"], defaultMaxAgeHours: 12 }).maxAgeHours).toBe(12);
+    assert.equal(parseFetchContentsInput({ rawUris: ["https://example.com/a"], rawMaxAgeHours: null, defaultMaxAgeHours: 9 }).maxAgeHours, 9);
+    assert.equal(parseFetchContentsInput({ rawUris: ["https://example.com/a"], defaultMaxAgeHours: 12 }).maxAgeHours, 12);
   });
 });
 
@@ -760,12 +753,12 @@ describe("direct fetchContentsEntries validation order", () => {
       },
     });
     try {
-      await expect(fetchContentsEntries({ rawUris: urls })).rejects.toThrow("at most 25 URLs");
+      await assert.rejects(fetchContentsEntries({ rawUris: urls }), /at most 25 URLs/);
     } finally {
       setConfigLoaderForTests(undefined);
     }
-    expect(loadCount).toBe(0);
-    expect(calls).toHaveLength(0);
+    assert.equal(loadCount, 0);
+    assert.equal(calls.length, 0);
   });
 
   it("resolves the absent maxAgeHours default from the loader-provided config", async () => {
@@ -780,9 +773,9 @@ describe("direct fetchContentsEntries validation order", () => {
       install([jsonResponse(scrapeSuccess())]);
       const entries = await fetchContentsEntries({ rawUris: ["https://example.com/a"] });
 
-      expect(loadCount).toBe(1);
-      expect(entries[0].text).toContain("Body text.");
-      expect(calls[0].body.maxAge).toBe(7 * HOUR_MS);
+      assert.equal(loadCount, 1);
+      assert.ok(entries[0].text.includes("Body text."));
+      assert.equal(calls[0].body.maxAge, 7 * HOUR_MS);
     } finally {
       setConfigLoaderForTests(undefined);
     }
@@ -805,11 +798,11 @@ describe("Exa Contents result identity", () => {
     });
 
     // A stays a generic failure; B's content is attributed to B alone.
-    expect(entries.map((entry) => entry.text)).toEqual(["", "B body only."]);
-    expect(entries[0].statusLabel).toBe("fetch failed");
-    expect(entries[1].provider).toBe("exa_contents");
-    expect(await readCachedEntry("https://example.com/a")).toBeNull();
-    expect(await readCachedEntry("https://example.com/b")).toMatchObject({ text: "B body only." });
+    assert.deepEqual(entries.map((entry) => entry.text), ["", "B body only."]);
+    assert.equal(entries[0].statusLabel, "fetch failed");
+    assert.equal(entries[1].provider, "exa_contents");
+    assert.equal(await readCachedEntry("https://example.com/a"), null);
+    assert.partialDeepStrictEqual(await readCachedEntry("https://example.com/b"), { text: "B body only." });
   });
 
   it("matches status entries through the same url/uri/id identity without positional fallback", async () => {
@@ -825,10 +818,10 @@ describe("Exa Contents result identity", () => {
     ]);
     const entries = await fetchContentsEntries({ rawUris: ["https://example.com/a"], config: config() });
 
-    expect(entries[0].text).toBe("A body only.");
-    expect(entries[0].statusLabel).toBe("success via uri");
-    expect(await readCachedEntry("https://example.com/a")).toMatchObject({ text: "A body only." });
-    expect(JSON.stringify(entries)).not.toContain("wrong positional status");
+    assert.equal(entries[0].text, "A body only.");
+    assert.equal(entries[0].statusLabel, "success via uri");
+    assert.partialDeepStrictEqual(await readCachedEntry("https://example.com/a"), { text: "A body only." });
+    assert.ok(!JSON.stringify(entries).includes("wrong positional status"));
   });
 
   it("does not apply an unrelated positional status to an identified result in a multi-URL batch", async () => {
@@ -845,12 +838,12 @@ describe("Exa Contents result identity", () => {
       config: config(),
     });
 
-    expect(entries[0].text).toBe("A body only.");
-    expect(entries[0].statusLabel).toBeUndefined();
-    expect(entries[1].text).toBe("");
-    expect(entries[1].statusLabel).toBe("fetch failed");
-    expect(await readCachedEntry("https://example.com/a")).toMatchObject({ text: "A body only." });
-    expect(await readCachedEntry("https://example.com/b")).toBeNull();
+    assert.equal(entries[0].text, "A body only.");
+    assert.equal(entries[0].statusLabel, undefined);
+    assert.equal(entries[1].text, "");
+    assert.equal(entries[1].statusLabel, "fetch failed");
+    assert.partialDeepStrictEqual(await readCachedEntry("https://example.com/a"), { text: "A body only." });
+    assert.equal(await readCachedEntry("https://example.com/b"), null);
   });
 
   it("maps an id-only result inside an unordered partial batch to its own URL", async () => {
@@ -874,10 +867,10 @@ describe("Exa Contents result identity", () => {
       config: config(),
     });
 
-    expect(entries.map((entry) => entry.text)).toEqual(["A body only.", "", "C body only."]);
-    expect(JSON.stringify(entries[1])).not.toContain("C body only.");
-    expect(await readCachedEntry("https://example.com/b")).toBeNull();
-    expect(await readCachedEntry("https://example.com/c")).toMatchObject({ text: "C body only." });
+    assert.deepEqual(entries.map((entry) => entry.text), ["A body only.", "", "C body only."]);
+    assert.ok(!JSON.stringify(entries[1]).includes("C body only."));
+    assert.equal(await readCachedEntry("https://example.com/b"), null);
+    assert.partialDeepStrictEqual(await readCachedEntry("https://example.com/c"), { text: "C body only." });
   });
 
   it("never positionally assigns unidentified results across multiple requested URLs", async () => {
@@ -898,10 +891,10 @@ describe("Exa Contents result identity", () => {
       config: config(),
     });
 
-    expect(entries.map((entry) => entry.text)).toEqual(["", ""]);
-    expect(entries.every((entry) => entry.statusLabel === "fetch failed")).toBe(true);
-    expect(JSON.stringify(entries)).not.toContain("unidentified");
-    expect(await listContentCache()).toEqual([]);
+    assert.deepEqual(entries.map((entry) => entry.text), ["", ""]);
+    assert.equal(entries.every((entry) => entry.statusLabel === "fetch failed"), true);
+    assert.ok(!JSON.stringify(entries).includes("unidentified"));
+    assert.deepEqual(await listContentCache(), []);
   });
 
   it("keeps the legacy single-URL positional case for one unidentified result", async () => {
@@ -911,9 +904,9 @@ describe("Exa Contents result identity", () => {
     ]);
     const entries = await fetchContentsEntries({ rawUris: ["https://example.com/a"], config: config() });
 
-    expect(entries[0].text).toBe("legacy single body.");
-    expect(entries[0].provider).toBe("exa_contents");
-    expect(await readCachedEntry("https://example.com/a")).toMatchObject({ text: "legacy single body." });
+    assert.equal(entries[0].text, "legacy single body.");
+    assert.equal(entries[0].provider, "exa_contents");
+    assert.partialDeepStrictEqual(await readCachedEntry("https://example.com/a"), { text: "legacy single body." });
   });
 
   it("fails both URLs generically when one unidentified result answers two requests", async () => {
@@ -929,12 +922,12 @@ describe("Exa Contents result identity", () => {
       config: config(),
     });
 
-    expect(entries.map((entry) => entry.normalizedUrl)).toEqual(["https://example.com/a", "https://example.com/b"]);
-    expect(entries.map((entry) => entry.text)).toEqual(["", ""]);
-    expect(entries.every((entry) => entry.statusLabel === "fetch failed")).toBe(true);
-    expect(JSON.stringify(entries)).not.toContain("unidentified single body.");
+    assert.deepEqual(entries.map((entry) => entry.normalizedUrl), ["https://example.com/a", "https://example.com/b"]);
+    assert.deepEqual(entries.map((entry) => entry.text), ["", ""]);
+    assert.equal(entries.every((entry) => entry.statusLabel === "fetch failed"), true);
+    assert.ok(!JSON.stringify(entries).includes("unidentified single body."));
     // Neither URL receives the unidentified content, so nothing is cached.
-    expect(await listContentCache()).toEqual([]);
+    assert.deepEqual(await listContentCache(), []);
   });
 
   it("does not positionally assign a single mismatched identified result to one of two requests", async () => {
@@ -951,9 +944,9 @@ describe("Exa Contents result identity", () => {
       config: config(),
     });
 
-    expect(entries.map((entry) => entry.text)).toEqual(["", ""]);
-    expect(JSON.stringify(entries)).not.toContain("other body.");
-    expect(await listContentCache()).toEqual([]);
+    assert.deepEqual(entries.map((entry) => entry.text), ["", ""]);
+    assert.ok(!JSON.stringify(entries).includes("other body."));
+    assert.deepEqual(await listContentCache(), []);
   });
 });
 
@@ -968,20 +961,20 @@ describe("Firecrawl target-page status handling", () => {
     const result = await executeFetchContents({ uris: ["https://example.com/a"] }, undefined, { config: config() });
 
     // The Firecrawl error-page Markdown never reaches output.
-    expect(result.content[0].text).toContain("Exa markdown body.");
-    expect(result.content[0].text).not.toContain("404 Not Found");
-    expect(calls).toHaveLength(2);
-    expect(calls[1]!.url).toBe(EXA_CONTENTS_URL);
+    assert.ok(result.content[0].text.includes("Exa markdown body."));
+    assert.ok(!result.content[0].text.includes("404 Not Found"));
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1]!.url, EXA_CONTENTS_URL);
     const cached = await readCachedEntry("https://example.com/a");
-    expect(cached?.text).toBe("Exa markdown body.");
-    expect(cached?.provider).toBe("exa_contents");
-    expect(result.details.failureCategories).toContain("unusable_response");
+    assert.equal(cached?.text, "Exa markdown body.");
+    assert.equal(cached?.provider, "exa_contents");
+    assert.ok(result.details.failureCategories.includes("unusable_response"));
 
     const { readStoredToolRecord } = await import("../src/storage.js");
     const record = (await readStoredToolRecord(cacheDir, result.details!.responseId as string)) as Record<string, any>;
-    expect(record.attempts[0].status).toBe("unusable_response");
-    expect(record.attempts[0].normalized.statusCode).toBe(404);
-    expect(record.results[0].provider).toBe("exa_contents");
+    assert.equal(record.attempts[0].status, "unusable_response");
+    assert.equal(record.attempts[0].normalized.statusCode, 404);
+    assert.equal(record.results[0].provider, "exa_contents");
   });
 
   it("rejects a wrapped 500 target page and returns a generic failure when Exa also fails", async () => {
@@ -993,15 +986,15 @@ describe("Firecrawl target-page status handling", () => {
     ]);
     const result = await executeFetchContents({ uris: ["https://example.com/a"] }, undefined, { config: config() });
 
-    expect(result.content[0].text).toContain("Status: fetch failed");
-    expect(result.content[0].text).not.toContain("Internal error page markdown.");
-    expect(await listContentCache()).toEqual([]);
+    assert.ok(result.content[0].text.includes("Status: fetch failed"));
+    assert.ok(!result.content[0].text.includes("Internal error page markdown."));
+    assert.deepEqual(await listContentCache(), []);
 
     const { readStoredToolRecord } = await import("../src/storage.js");
     const record = (await readStoredToolRecord(cacheDir, result.details!.responseId as string)) as Record<string, any>;
-    expect(record.attempts[0].status).toBe("unusable_response");
-    expect(record.attempts[0].normalized.statusCode).toBe(500);
-    expect(record.attempts[1].status).toBe("http_error");
+    assert.equal(record.attempts[0].status, "unusable_response");
+    assert.equal(record.attempts[0].normalized.statusCode, 500);
+    assert.equal(record.attempts[1].status, "http_error");
   });
 
   it("keeps absent, 2xx, and 3xx target statuses usable without an Exa call", async () => {
@@ -1016,12 +1009,12 @@ describe("Firecrawl target-page status handling", () => {
       { config: config() },
     );
 
-    expect(calls).toHaveLength(3);
-    expect(calls.every((call) => call.url === FIRECRAWL_SCRAPE_URL)).toBe(true);
+    assert.equal(calls.length, 3);
+    assert.equal(calls.every((call) => call.url === FIRECRAWL_SCRAPE_URL), true);
     const text = result.content[0].text;
-    expect(text).toContain("# No status");
-    expect(text).toContain("# Explicit 200");
-    expect(text).toContain("# Redirected 302");
-    expect(result.details.failureCategories).toEqual([]);
+    assert.ok(text.includes("# No status"));
+    assert.ok(text.includes("# Explicit 200"));
+    assert.ok(text.includes("# Redirected 302"));
+    assert.deepEqual(result.details.failureCategories, []);
   });
 });

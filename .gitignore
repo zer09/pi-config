@@ -39,6 +39,10 @@ agent/pi-btw/**
 # Local auth and sensitive local-only files
 /agent/extensions/web-search/config.json
 agent/auth.json
+/agent/oauth.json
+/agent/mcp-auth.json
+/agent/mcp.json
+/agent/crashes.json
 agent/secrets/
 # agent/settings.json
 agent/settings.json.bak

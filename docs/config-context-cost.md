@@ -2,7 +2,7 @@
 
 Pi 1.5.2 full-setup preparation: prepared in a separate worktree, not deployed. Local skill descriptions/UI and global/delegated instructions remain unchanged; selected skill/reference bodies and the scoped TypeScript prompt changed. No provider calibration, full-context benchmark or new token attribution was run. Pi host/version changes prevent inferring a zero startup delta from unchanged local metadata. All quantitative tables below remain historical. See the [preparation record](changelogs/pi-1.5.2-full-setup-maintenance-preparation.md).
 
-CodeGraph and Context Mode retirement: prepared in a separate worktree, not deployed to the live setup. Settings exclude both retained extensions and `/codegraph-upgrade`. The delegated runtime profile has five entries; its two-entry catalog is unchanged. An isolated production-loader regression confirms zero retired imports or tool registrations, prompt exclusion, and retained context loading. Token attribution, provider calibration, and full-context totals were not rerun. The measurements below remain historical and do not describe the retired tool loadout.
+CodeGraph and Context Mode retirement: prepared in a separate worktree, not deployed to the live setup. Settings exclude both retained extensions. The [openSUSE migration](changelogs/opensuse-migration-dec-2026.md) subsequently removed the previously excluded `/codegraph-upgrade` prompt. The delegated runtime profile has five entries; its two-entry catalog is unchanged. An isolated production-loader regression confirms zero retired imports or tool registrations, prompt exclusion, and retained context loading. Token attribution, provider calibration, and full-context totals were not rerun. The measurements below remain historical and do not describe the retired tool loadout.
 
 Quantitative calibration date: 2026-07-01
 
@@ -12,13 +12,11 @@ Delegated policy-reason guidance update: 2026-10-11 (tool-compatible assignment 
 
 Delegated Fastlane update: 2026-10-04 (optional invocation-local `delegate_run.fastlane`; offline parent schema attribution increases by 62 local `o200k_base` tokens and the tool description by 13. Provider calibration and full-context totals were not rerun. The isolated attribution is below.)
 
-Offline skill-catalog refresh: 2026-09-30 (installed Pi 0.87.1; refreshed only `## Skills` from the current 38 local roots after accepted maintenance Increments 1-19. Explicit-only `crit` and `impeccable` leave 36 automatically visible skills. Outpour membership records inventory only, not maintenance acceptance. Provider calibration and the full tool-schema/structural inventory were not rerun. Version labels, measured totals, and Browser Harness package/tool data outside `## Skills` remain historical snapshots, not current full-context totals.)
+Offline skill-catalog refresh: 2026-09-30 (installed Pi 0.87.1; refreshed only `## Skills` from the current 38 local roots after accepted maintenance Increments 1-19. Two explicit-only skills left 36 automatically visible skills. Outpour membership records inventory only, not maintenance acceptance. Provider calibration and the full tool-schema/structural inventory were not rerun. Version labels, measured totals, and Browser Harness package/tool data outside `## Skills` remain historical snapshots, not current full-context totals.)
 
 Delegated incremental-implementation instruction update: 2026-09-08 (parent guidelines assign one reviewed increment per fresh implementation delegate; implementation children use small edit-and-check steps and simple existing patterns. Local `o200k_base` attribution is below; provider calibration and the full extension/tool inventory were not rerun.)
 
 Structural inventory refresh: 2026-07-19 (Pi 0.80.10; `pi-browser-harness` 0.8.3; 57 registered tools, 54 active tools including 36 browser tools). Provider calibration was not rerun; current tool schema and guideline attribution was measured offline.
-
-Impeccable explicit-only skill installation: 2026-08-30 (added the locally adapted Impeccable runtime payload with `disable-model-invocation: true`; zero startup skill-catalog delta because Pi excludes explicit-only skills from automatic model routing; provider calibration and the full extension/tool inventory were not rerun)
 
 Skill-catalog-only update: 2026-07-09 (added `directus-browser`; provider calibration was not rerun)
 
@@ -275,18 +273,6 @@ Measured offline with `tiktoken` `o200k_base`, before and after the instruction 
 The parent guidelines grow from 4,684 to 5,788 characters, below the existing 7,000-character regression budget, and remain 15 tool-attributed guidelines. Tool schemas, tool descriptions, catalog guidance, other child role contracts, shared child instructions, restart and recovery text, and `agent/AGENTS.md` are unchanged.
 
 These are local text counts, not provider-billed usage. Extra sequential implementation and review calls can increase total task cost beyond this per-prompt delta. Runtime enforcement is unchanged. No live model evaluation or provider calibration was run for this measurement; the full startup inventory remains historical.
-
-## 2026-08-30 Impeccable explicit-only skill attribution
-
-This change was measured locally with `tiktoken` `o200k_base`; no paid provider calibration was run.
-
-| Surface | Tokens | Startup behavior |
-|---|---:|---|
-| Impeccable catalog description | 0 | Excluded from automatic model routing by `disable-model-invocation: true` |
-| `impeccable/SKILL.md` | 2,768 | Loaded only after explicit `/skill:impeccable` invocation |
-| Impeccable references and scripts | On demand | Read or executed only when the selected playbook needs them |
-
-The installation adds 165 regular files total, including the local license and OpenAI metadata, but no tool schema or always-loaded instruction. Impeccable remains excluded from delegated-child skills, so child startup context is unchanged.
 
 ## 2026-08-03 delegated-loop incremental attribution
 
@@ -1064,7 +1050,7 @@ Fastlane adds no child tool declarations or instructions. Its CLI flag and RPC s
 
 Startup includes only the XML skill catalog: name, description, and location. Full `SKILL.md` content is an on-demand cost after the agent reads a matching skill. This table measures the current working tree offline on 2026-09-30 with installed Pi 0.87.1 and local `tiktoken` 0.13.0 `o200k_base`; provider calibration was not rerun.
 
-The 38 installed roots produce 36 visible Local Skills, all from `user/global skills`. Explicit-only `crit` and `impeccable` have `disable-model-invocation: true`; both are excluded from startup catalog totals and load only through explicit invocation. Outpour's row records catalog membership only: maintenance, call-argument parsing, and custom-endpoint credential safety remain deferred, not accepted or hardened. Impeccable remains untouched and excluded from this maintenance, pending future removal. Enumerate the current `agent/skills/*/SKILL.md` roots alphabetically, exclude those explicit-only skills, and use each current frontmatter name and description unchanged. All locations are `/home/gc/.pi/agent/skills/<name>/SKILL.md`. In particular, Browser Harness uses `/home/gc/.pi/agent/skills/pi-browser-harness/SKILL.md`, not an npm package skill copy.
+The 38 installed roots produce 36 visible Local Skills, all from `user/global skills`. Two roots set `disable-model-invocation: true` at the time of measurement. Neither contributed to the startup catalog. Outpour's row records catalog membership only: maintenance, call-argument parsing, and custom-endpoint credential safety remain deferred, not accepted or hardened. Enumerate the current `agent/skills/*/SKILL.md` roots alphabetically, exclude those explicit-only skills, and use each current frontmatter name and description unchanged. All locations are `/home/gc/.pi/agent/skills/<name>/SKILL.md`. In particular, Browser Harness uses `/home/gc/.pi/agent/skills/pi-browser-harness/SKILL.md`, not an npm package skill copy.
 
 Serialization follows installed Pi 0.87.1's `formatSkillsForPrompt(skills, "read")` and `escapeXml` in `/home/gc/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/dist/core/skills.js:275-306`. The installed package manifest supplies the version. Measurement evaluates only those extracted pure functions in an empty Node VM, without module imports or SDK startup. It uses an existing cached Python environment and SHA-256-verified cached `o200k_base` data; socket access is disabled. No installation, environment sync, network, credentials/config access, or live provider calibration occurred. Preserve its three exact header sentences, blank line, `<available_skills>` wrapper, XML escaping, and two-space/four-space entry indentation. Join lines with `\n`, including the initial `\n\n`, with no trailing newline. The full catalog uses alphabetical skill order; table rows use descending isolated `Catalog entry` count with an alphabetical name tie-break.
 

@@ -16,12 +16,25 @@ import {
   DEFAULT_PROGRESS_STALL_MS,
   DEFAULT_PROGRESS_WARNING_MS,
   observableProgressGapMs,
+  resolvePiInvocation,
   supervisePi,
   terminateProcessGroupWith,
   terminationProbes,
   type TerminationProbes,
 } from "../supervisor.ts";
 import type { DelegateProgress, PiRoute } from "../types.ts";
+
+test("a Node parent reuses its entry script or selects pi on PATH when there is none", () => {
+  const argv = process.argv;
+  try {
+    process.argv = [process.execPath, import.meta.filename];
+    assert.deepEqual(resolvePiInvocation(), { command: process.execPath, prefixArgs: [import.meta.filename] });
+    process.argv = [process.execPath];
+    assert.deepEqual(resolvePiInvocation(), { command: "pi", prefixArgs: [] });
+  } finally {
+    process.argv = argv;
+  }
+});
 
 const ROUTE: PiRoute = { kind: "pi", provider: "fake", model: "model", thinking: "high" };
 
@@ -2858,6 +2871,8 @@ setInterval(() => {}, 1000);
 });
 
 test("a novel checkpoint resets current idle but preserves the recorded maximum", async () => {
+  // The parent rounds to tenths. Keep the child delay clear of the 350 ms
+  // rounding boundary even if the parent reads the first event a little late.
   const script = `
 let buffer = "";
 process.stdin.on("data", (chunk) => {
@@ -2873,7 +2888,7 @@ process.stdin.on("data", (chunk) => {
       process.stdout.write(JSON.stringify({ type: "agent_end", willRetry: false }) + "\\n");
       process.stdout.write(JSON.stringify({ type: "agent_settled" }) + "\\n");
     }, 60);
-  }, 350);
+  }, 450);
 });
 setInterval(() => {}, 1000);
 `;

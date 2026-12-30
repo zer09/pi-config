@@ -116,7 +116,7 @@ const PI_MAPPED_IMPORTS = [
   "@earendil-works/pi-coding-agent",
 ];
 
-const PI_RESOLVE_HOOKS_SOURCE = String.raw`import { readFileSync } from "node:fs";
+const PI_RESOLVE_HOOKS_SOURCE = String.raw`import { existsSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -125,9 +125,10 @@ const mapped = ${JSON.stringify(PI_MAPPED_IMPORTS)};
 
 function entryUrlFor(specifier) {
   const pkgDir = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0];
+  const nested = join(root, "node_modules", pkgDir, "package.json");
   const pkgJsonPath = pkgDir === "@earendil-works/pi-coding-agent"
     ? join(root, "package.json")
-    : join(dirname(dirname(root)), pkgDir, "package.json");
+    : existsSync(nested) ? nested : join(dirname(dirname(root)), pkgDir, "package.json");
   const pkg = JSON.parse(readFileSync(pkgJsonPath, "utf8"));
   const entry = pkg.exports ? pkg.exports["."] : undefined;
   const rel = typeof entry === "string" ? entry : entry?.import ?? entry?.default ?? pkg.main ?? pkg.module;

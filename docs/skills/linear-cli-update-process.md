@@ -10,6 +10,10 @@ Classification remains **make it slim**. Keep the root and template as a compact
 
 The description and `agents/openai.yaml` remain unchanged. Linear resource requests belong here; GitHub operations belong to `gh-cli`. An update request authorizes neither hosted mutations nor unrelated package upgrades. The installed-skill inventory decision is unchanged.
 
+## Native openSUSE
+
+Use `node --test agent/skills/linear-cli/scripts/generate-docs.test.ts`. On this workstation `command -v linear` selects `~/.cargo/bin/linear`. Verify the actual executable and owner before updating the CLI. Use npm metadata for the upstream JavaScript distribution only. The previous installation and repair records below describe WSL.
+
 ## Current 4.1.0 alignment
 
 The Bun installation of `@schpet/linear-cli@4.1.0` initially lacked `node_modules/.bin_real/linear` inside the package. Check that path before invoking the launcher. If the executable is missing, stop and report it: `binary-install.js` attempts a download even for help.
@@ -69,7 +73,7 @@ Current recorded results:
 
 - The existing 12 offline generator/safety tests pass with 311 assertions. Only the existing version-specific test was extended; help extraction and the draft signature assertion were adapted to Clap's format.
 - All 17 family references match 106 pinned upstream help blocks after right-padding normalization. Generated source bytes and expanded root/template navigation agree.
-- Target validation and all 39 canonical Local Skill validations pass, including metadata and links. Impeccable receives structural validation only; none of its scripts or dependencies run.
+- Target validation and all 39 canonical Local Skill validations pass, including metadata and links.
 - Deno typecheck and formatting checks pass. The root remains 114 lines and the template 98 lines.
 - The draft-only eval retains SHA-256 `c35c08fa413919616bdba0052f749c280f82ab25106cf7cfa7757959c9056b08`. UI metadata is unchanged. Scoped link, artifact, secret-pattern, and literal-home-path checks pass.
 
@@ -103,13 +107,7 @@ Upstream file SHA-256 values at the pinned commit:
 
 ## Historical 2.6.0 installation boundary
 
-These commands record the earlier approved upgrade, not an instruction to repeat it during current maintenance. The approved upgrade used the existing user-local Bun global installation:
-
-```bash
-bun add --global --exact --ignore-scripts @schpet/linear-cli@2.6.0
-env -i PATH=/usr/bin:/bin /usr/bin/node \
-  "$HOME/.bun/install/global/node_modules/@schpet/linear-cli/install.js"
-```
+The exact historical install commands remain in `git show dca3ff0:docs/skills/linear-cli-update-process.md`. They applied only to the WSL installation.
 
 Before installation, compare the npm wrapper and installer sources. For this upgrade, `binary.js` and `binary-install.js` were unchanged from 2.4.0; package dependencies were also unchanged. Disable package lifecycle scripts during the Bun operation, then invoke only the reviewed Linear installer. This installer downloads the release binary; it does not invoke Linear or read its workspace configuration.
 
@@ -173,14 +171,14 @@ All Linear CLI output used direct `bash`, never Context Mode. GitHub/source comp
 From the repository root:
 
 ```bash
-bun test agent/skills/linear-cli/scripts/generate-docs.test.ts
+node --test agent/skills/linear-cli/scripts/generate-docs.test.ts
 uv run --with pyyaml python agent/skills/skill-creator/scripts/quick_validate.py agent/skills/linear-cli
 deno check --no-config --no-lock --no-remote agent/skills/linear-cli/scripts/generate-docs.ts
 deno fmt --no-config --prose-wrap=never --no-semicolons --check agent/skills/linear-cli
 git diff --check -- agent/skills/linear-cli docs/skills/linear-cli-update-process.md
 ```
 
-Use the isolated temporary Deno binary when Deno is not installed. The tests execute the real generator with an in-memory `Deno` mock. They do not spawn Linear, contact a model, or inspect credentials.
+The [Node test migration](../changelogs/node-test-migration-dec-2026.md) uses `node:module` to strip the generator's types inside the offline fixture. The tests execute the real generator with an in-memory `Deno` mock. Deno is still needed to regenerate, check or format the documentation. They do not spawn Linear, contact a model, or inspect credentials.
 
 Historical results for the 2.6.0 increment:
 

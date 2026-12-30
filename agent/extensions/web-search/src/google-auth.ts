@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 import type { GcloudSettings, SearchConfig } from "./types.js";
 
 const run = promisify(execFile);
-export const GCLOUD_UNAVAILABLE = "Check the search account. To sign in, run gcloud auth login with CLOUDSDK_CONFIG set to the search configDir.";
+export const GCLOUD_UNAVAILABLE = "Check the search account. To sign in, run gcloud auth login --no-launch-browser with CLOUDSDK_CONFIG set to the search configDir.";
 
 export type GoogleGroundingAuth =
   | { googleCloudApiKey: string }
@@ -17,7 +17,7 @@ async function gcloudToken(settings: GcloudSettings, signal?: AbortSignal): Prom
     cwd: settings.configDir,
     env: {
       HOME: homedir(),
-      PATH: "/usr/local/bin:/usr/bin:/bin",
+      PATH: "/usr/local/bin:/usr/bin:/bin:/home/linuxbrew/.linuxbrew/bin",
       CLOUDSDK_CONFIG: settings.configDir,
       CLOUDSDK_ACTIVE_CONFIG_NAME: "default",
       CLOUDSDK_CORE_DISABLE_PROMPTS: "true",

@@ -4,7 +4,7 @@ Basis: rating means how well I can do the task from base model memory without th
 
 Status legend: blank = not addressed yet; `✓` = addressed and retained/slimmed; `x` = addressed and removed.
 
-Current inventory: 41 installed `agent/skills/*/SKILL.md` roots, all retained/classified. Impeccable is excluded from this update and remains untouched pending future removal; its existing row is unchanged.
+The repository tracks 40 local `agent/skills/*/SKILL.md` roots. The table below records how each is maintained.
 
 Not installed as Local Skill roots: `context-mode`, `ctx-doctor`, `ctx-insight`, `ctx-purge`, `ctx-stats`, `ctx-upgrade`, and `librarian`. Earlier retained rows described package-provided workflows, not the current installed roots. Their absence does not authorize restoring skills; no current keep/slim/remove decision is assigned to them. CodeGraph and Context Mode extensions are separately retained-but-retired and excluded from normal loading. References in removed-skill rationale below describe historical replacements, not active tool recommendations.
 
@@ -46,7 +46,6 @@ All four `developing-genkit-*` skills remain `make it slim`. Their current origi
 | ✓ | grill-with-docs | Strong | 8 | keep it | Retained as a compact, bounded plan/domain grilling skill with read-only default, explicit documentation-write gates, and shared glossary/context-map/ADR formats. |
 | x | humanizer | Very strong | 9 | remove it | Writing style cleanup is generic and memory-native. |
 | ✓ | improve-codebase-architecture | Strong | 8 | keep it | Retained as a compact CONTEXT.md/ADR-grounded architecture assessment with a deliberate candidate pause; selected-candidate exploration stays read-only without explicit change instructions. |
-| ✓ | impeccable | Weak | 3 | keep it | Installed as an explicit-only, locally adapted frontend design workflow with bundled detectors, visual iteration scripts, safety gates, and Pi compatibility overlays. |
 | ✓ | intent-layer | Medium | 6 | keep it | Installed from Crafter Station for hierarchical `AGENTS.md` context setup, measurement scripts, and compact node templates. |
 | ✓ | linear-cli | Medium | 5 | make it slim | Slimmed to mutation gates, discovery workflow, reference routing, Markdown/body-file rules, known gotchas, and GraphQL fallback safety. |
 | x | memory-leak-debugging | Strong | 8 | remove it | Retired with the old pasted Chrome DevTools MCP skill group; use ad hoc heap tooling and docs lookup when a leak task appears. |

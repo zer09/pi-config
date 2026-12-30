@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { stripTerminalControlSequences } from "../src/terminal-sanitize.js";
 
 describe("terminal output sanitization", () => {
@@ -17,6 +18,6 @@ describe("terminal output sanitization", () => {
 
     const sanitized = stripTerminalControlSequences(unsafe);
 
-    expect(sanitized).toBe(["before", "cleared", "clipboard", "dcs", "bell", "c1", "safespoof", "crlf\nnext", "after"].join("\n"));
+    assert.equal(sanitized, ["before", "cleared", "clipboard", "dcs", "bell", "c1", "safespoof", "crlf\nnext", "after"].join("\n"));
   });
 });

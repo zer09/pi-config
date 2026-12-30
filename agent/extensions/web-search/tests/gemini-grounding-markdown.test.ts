@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { formatGeminiGroundingMarkdown } from "../src/gemini-grounding-markdown.js";
 import type { NormalizedGeminiGroundingResponse } from "../src/types.js";
 
@@ -27,7 +28,7 @@ describe("Gemini grounding Markdown renderer edge cases", () => {
       }),
     );
 
-    expect(output).toBe("Shared claim [0, 1].\n\n### Sources:\n\nNo sources returned.\n");
+    assert.equal(output, "Shared claim [0, 1].\n\n### Sources:\n\nNo sources returned.\n");
   });
 
   it("does not add leading whitespace for a citation inserted at index zero", () => {
@@ -38,6 +39,6 @@ describe("Gemini grounding Markdown renderer edge cases", () => {
       }),
     );
 
-    expect(output).toBe("[0]Bounds.\n\n### Sources:\n\nNo sources returned.\n");
+    assert.equal(output, "[0]Bounds.\n\n### Sources:\n\nNo sources returned.\n");
   });
 });

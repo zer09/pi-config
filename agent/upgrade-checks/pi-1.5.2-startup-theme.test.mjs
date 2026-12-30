@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { createRequire, registerHooks } from "node:module";
@@ -64,12 +63,12 @@ async function fixture(t, before = () => {}) {
   const starts = [], errors = [], frames = [], held = [];
   const loader = new pi.DefaultResourceLoader({ cwd, agentDir, settingsManager, noExtensions: true, noSkills: true,
     noPromptTemplates: true, noContextFiles: true, noThemes: true,
-    additionalExtensionPaths: [join(repository, "agent/extensions/footer/index.ts"), join(repository, "agent/extensions/theme-overrides/index.ts")],
+    additionalExtensionPaths: [join(repository, "agent/extensions/footer/index.ts"), join(repository, "agent/extensions/theme-overrides/manual.ts")],
     extensionFactories: [extension => { extension.on("before_agent_start", async (event, ctx) => { starts.push(structuredClone(event)); await before(event, ctx); }); }],
   });
   await loader.reload();
   assert.deepEqual(loader.getExtensions().errors, []);
-  const themeExtension = loader.getExtensions().extensions.find(extension => extension.path.endsWith("theme-overrides/index.ts"));
+  const themeExtension = loader.getExtensions().extensions.find(extension => extension.path.endsWith("theme-overrides/manual.ts"));
   assert.ok(themeExtension);
   assert.deepEqual([...themeExtension.commands.keys()], ["theme-sync"]);
   assert.equal(themeExtension.handlers.size, 0, "the real loader must not add startup hooks or polling");
@@ -127,7 +126,7 @@ test("native target bindings and strict production theme/ExecResult fixture cont
   const filename = join(tmpdir(), "pi-152-theme-contract.ts");
   const fixtureText = fs.readFileSync(join(repository, "agent/extensions/theme-overrides/index.test.ts"), "utf8");
   const helper = fixtureText.match(/function validLightResult\(\): ExecResult \{[\s\S]*?\n\}/)?.[0];
-  assert.ok(helper, "Compile the actual Bun fixture helper without inventing bun:test declarations");
+  assert.ok(helper, "Compile the ExecResult fixture used by the Node tests");
   const text = 'import type { ExecResult, ExtensionAPI } from "@earendil-works/pi-coding-agent";\n' + helper + '\nexport const exec: ExtensionAPI["exec"] = async () => validLightResult();';
   const options = { noEmit: true, allowImportingTsExtensions: true, strict: true, noUnusedLocals: true, noUnusedParameters: true, skipLibCheck: true,
     target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -136,7 +135,7 @@ test("native target bindings and strict production theme/ExecResult fixture cont
       "@earendil-works/pi-ai": [join(modules, "@earendil-works/pi-ai/dist/index.d.ts")],
       "@earendil-works/pi-tui": [join(modules, "@earendil-works/pi-tui/dist/index.d.ts")],
     } };
-  const production = ["index.ts", "apply-override.ts", "system-appearance.ts", "system-commands.ts", "theme-state.ts"].map(file => join(repository, "agent/extensions/theme-overrides", file));
+  const production = ["manual.ts", "apply-override.ts", "system-appearance.ts", "system-commands.ts", "theme-state.ts"].map(file => join(repository, "agent/extensions/theme-overrides", file));
   function check(source, files) {
     const host = ts.createCompilerHost(options), original = host.getSourceFile.bind(host);
     host.getSourceFile = (file, language, ...args) => file === filename ? ts.createSourceFile(file, source, language) : original(file, language, ...args);
@@ -147,34 +146,6 @@ test("native target bindings and strict production theme/ExecResult fixture cont
   assert.deepEqual(check(text, [...production, filename]), []);
   const missing = check(text + '\nexport const missing: ExecResult = { stdout: "", stderr: "", code: 0, killed: false };', [filename]);
   assert.equal(missing.length, 1); assert.equal(missing[0].code, 2741); assert.match(missing[0].message, /truncated/);
-});
-
-test("synthetic Windows wrapper preserves quoted argv, explicit themes and management/mode bypasses", () => {
-  const dir = fs.mkdtempSync(join(tmpdir(), "pi-theme-wrapper-")), home = join(dir, "home");
-  try {
-    const fakePi = join(home, ".bun/bin/pi"), registry = join(dir, "reg.exe");
-    fs.mkdirSync(dirname(fakePi), { recursive: true });
-    fs.writeFileSync(fakePi, 'console.log(JSON.stringify({ args: process.argv.slice(2), injected: process.env.PI_THEME_WRAPPER_INJECTED }));\n');
-    fs.writeFileSync(registry, '#!/usr/bin/env node\nprocess.stdout.write("AppsUseLightTheme REG_DWORD 0x1");\n', { mode: 0o755 });
-    const args = ["--name", `literal "double" and 'single'`, "--theme", join(dir, "custom theme.json"), "--", "", "line 1\nline 2", "$(never execute)", "`never execute`"];
-    const env = { ...process.env, HOME: home, PATH: `${dir}:${process.env.PATH}`, PI_THEME_WRAPPER_INJECTED: "stale-parent-value" };
-    for (const explicit of [false, true]) {
-      const original = explicit ? ["--use-theme", "custom", ...args] : args;
-      const result = spawnSync("bash", [join(repository, "agent/bin/pi"), ...original], { encoding: "utf8", env });
-      assert.equal(result.error, undefined); assert.equal(result.status, 0, result.stderr);
-      const actual = JSON.parse(result.stdout);
-      assert.deepEqual(actual.args, explicit ? original : ["--use-theme", "light", ...original]);
-      assert.equal(actual.injected, explicit ? undefined : "1");
-    }
-    // A working light probe makes these true bypass checks, not no-evidence passes.
-    for (const original of [["auth", "login"], ["auth", "logout"], ["update"], ["install", "npm:fixture@1"],
-      ["remove", "npm:fixture@1"], ["uninstall", "npm:fixture@1"], ["config"], ["list"],
-      ["--print", "hello"], ["--mode", "json"], ["--mode=rpc"]]) {
-      const result = spawnSync("bash", [join(repository, "agent/bin/pi"), ...original], { encoding: "utf8", env });
-      assert.equal(result.error, undefined); assert.equal(result.status, 0, result.stderr);
-      const actual = JSON.parse(result.stdout); assert.deepEqual(actual.args, original); assert.equal(actual.injected, undefined);
-    }
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test("ordinary and custom starts preserve native prompt sections and only user runs start the footer timer", { timeout: 30000 }, async t => {
@@ -276,7 +247,7 @@ test("native schema validation and initial/reload theme loading preserve both tr
   fs.mkdirSync(join(dir, "themes"));
   const palettes = { dark: "f149ebdbff483936c50c2d44dc89fed4096dfdf9cc27bd570bdac521a5a65d8f", light: "b931597a1b3d390dbeb44e0fedb96eeb7c37060e41d0e3682044ddd3c88a4faf" };
   for (const name of ["dark", "light"]) {
-    const path = join(repository, "agent/themes", `${name}.json`), data = json(path);
+    const path = join(repository, "archive/themes", `${name}.json`), data = json(path);
     assert.equal(data.$schema, schema.$id); assert.ok(validate(data), JSON.stringify(validate.errors)); validateThemeJson(name, data);
     const invalid = { ...data, colors: { ...data.colors, unknownToken: "#123456" } };
     assert.equal(validate(invalid), false); assert.throws(() => validateThemeJson(name, invalid), /Invalid theme/);

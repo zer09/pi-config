@@ -66,15 +66,16 @@ function googleAuthSettings(google: Record<string, unknown>): SearchConfig["goog
   const project = asTrimmedNonEmptyString(google.project);
   const accountSha256 = asTrimmedNonEmptyString(google.accountSha256);
   const configDir = expandHome(optionalString(google.configDir, ""));
-  const executable = expandHome(optionalString(google.executable, ""));
+  const executable = google.executable === undefined ? "gcloud" : expandHome(optionalString(google.executable, ""));
   if (!project || !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(project)) {
     throw new Error("google.project must be a Google Cloud project ID");
   }
   if (google.location !== undefined && google.location !== "global") {
     throw new Error("google.location must be global");
   }
-  if (!isAbsolute(configDir) || !isAbsolute(executable)) {
-    throw new Error("google.configDir and google.executable must be absolute or start with ~/");
+  if (!isAbsolute(configDir)) throw new Error("google.configDir must be absolute or start with ~/");
+  if (executable !== "gcloud" && !isAbsolute(executable)) {
+    throw new Error("google.executable must be gcloud, an absolute path or start with ~/");
   }
   if (!accountSha256 || !/^[a-f0-9]{64}$/.test(accountSha256)) {
     throw new Error("google.accountSha256 must be the fingerprint of the isolated gcloud account");

@@ -7,6 +7,7 @@ import type { AssistantMessage, Model } from "@earendil-works/pi-ai";
 import type { AgentSessionEvent, ResourceLoader } from "@earendil-works/pi-coding-agent";
 import { loadTargetSessionManager } from "./pi-session-projection.fixture.ts";
 import { hostNodeModules } from "../typecheck.ts";
+import { packageRoot } from "../../../tests/npm-host.mts";
 
 // Test-only native provider. No real credentials, discovery, or transport runs here.
 export async function cancelledTargetRetry(): Promise<AgentSessionEvent[]> {
@@ -16,7 +17,7 @@ export async function cancelledTargetRetry(): Promise<AgentSessionEvent[]> {
     path.join(packages, "@earendil-works/pi-coding-agent/dist/index.js"),
   ).href);
   const ai: typeof import("@earendil-works/pi-ai") = await import(pathToFileURL(
-    path.join(packages, "@earendil-works/pi-ai/dist/index.js"),
+    path.join(packageRoot(packages, "@earendil-works/pi-ai"), "dist/index.js"),
   ).href);
   const root = await mkdtemp(path.join(os.tmpdir(), "delegate-target-retry-"));
   const model: Model<"openai-responses"> = {

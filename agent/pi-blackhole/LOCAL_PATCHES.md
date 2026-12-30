@@ -1,5 +1,9 @@
 # Local pi-blackhole patches
 
+## Pre-compaction notice on native openSUSE
+
+Version 0.5.20 reads `showPreCompactionMessage` from [the tracked configuration](pi-blackhole-config.json). The value is `false`. Leave `PI_BLACKHOLE_SHOW_PRE_COMPACTION_MESSAGE` unset. An exported value takes precedence over the file. The workaround for 0.5.18 ended with the WSL launcher.
+
 ## 0.5.20 on Pi 1.10.0: installed on 2026-12-12
 
 Use the three `0.5.20` helpers only on a verified disposable extraction under a canonical `TMPDIR`, in order: percentage, nullable headers, context edits. Run `port-0.5.20.test.mjs` with `PI_BLACKHOLE_0_5_20_TARBALL` and that `TMPDIR`, then the behavior, worker and context suites with `PI_BLACKHOLE_STOCK_ROOT`, `PI_BLACKHOLE_PACKAGE_ROOT` and `PI_BLACKHOLE_TEST_RUNTIME` (isolated Pi 1.10.0 plus Bridge 0.13.3). The guard suite pins the registry integrity and the full repaired identity. Retrieve the superseded 0.5.19 files with `git show 628e5f6:<path>`.

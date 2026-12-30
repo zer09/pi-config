@@ -140,12 +140,11 @@ export function observableProgressGapMs(snapshot: MonitorSnapshot, now: number):
 
 export function resolvePiInvocation(): PiInvocation {
   const currentScript = process.argv[1];
-  const isBunVirtualScript = currentScript?.startsWith("/$bunfs/root/");
-  if (currentScript && !isBunVirtualScript && existsSync(currentScript)) {
+  if (currentScript && existsSync(currentScript)) {
     return { command: process.execPath, prefixArgs: [currentScript] };
   }
   const executable = path.basename(process.execPath).toLowerCase();
-  if (!/^(node|bun)(\.exe)?$/.test(executable)) return { command: process.execPath, prefixArgs: [] };
+  if (!/^node(\.exe)?$/.test(executable)) return { command: process.execPath, prefixArgs: [] };
   return { command: "pi", prefixArgs: [] };
 }
 

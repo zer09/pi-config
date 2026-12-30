@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { readFile } from "node:fs/promises";
 import { extractBenchmarkResponseJson, normalizeGeminiGroundingResponse } from "../src/grounding-normalize.js";
 import { formatCleanGeminiSuccess } from "../src/format.js";
@@ -44,33 +45,33 @@ describe("Gemini grounding response normalizer", () => {
     const parallel = normalizeGeminiGroundingResponse(bodyFor({ parallelAiSearch: { customConfigs: { mode: "basic" } } }));
     const exa = normalizeGeminiGroundingResponse(bodyFor({ exaAiSearch: { api_key: "k", customConfigs: { type: "fast" } } }));
 
-    expect(parallel).toEqual(exa);
-    expect(parallel.cleanSuccess).toBe(true);
-    expect(parallel.sources).toEqual([
+    assert.deepEqual(parallel, exa);
+    assert.equal(parallel.cleanSuccess, true);
+    assert.deepEqual(parallel.sources, [
       { groundingId: 0, title: "Docs", url: "https://example.com/docs", domain: "example.com" },
     ]);
-    expect(parallel.supports[0].groundingChunkIndices).toEqual([0]);
+    assert.deepEqual(parallel.supports[0].groundingChunkIndices, [0]);
   });
   it("parses the coding benchmark answer, sources, supports, and queries", async () => {
     const fixture = await loadFixture(CODE_FIXTURE);
     const normalized = normalizeGeminiGroundingResponse(extractBenchmarkResponseJson(fixture));
 
-    expect(normalized.cleanSuccess).toBe(true);
-    expect(normalized.finishReason).toBe("STOP");
-    expect(normalized.googleResponseId).toBe("1HRDao3vDaOW4vEP5YfJkAE");
-    expect(normalized.answer).toContain("callGeminiWithExaGrounding");
-    expect(normalized.answer).toContain("```typescript");
-    expect(normalized.answer).toContain("gcloud auth login");
-    expect(normalized.sources).toHaveLength(5);
-    expect(normalized.sources[0]).toEqual({
+    assert.equal(normalized.cleanSuccess, true);
+    assert.equal(normalized.finishReason, "STOP");
+    assert.equal(normalized.googleResponseId, "1HRDao3vDaOW4vEP5YfJkAE");
+    assert.ok(normalized.answer.includes("callGeminiWithExaGrounding"));
+    assert.ok(normalized.answer.includes("```typescript"));
+    assert.ok(normalized.answer.includes("gcloud auth login"));
+    assert.equal(normalized.sources.length, 5);
+    assert.deepEqual(normalized.sources[0], {
       groundingId: 0,
       title: "Grounding with Exa web search  |  Gemini Enterprise Agent Platform  |  Google Cloud Documentation",
       url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-exa",
       domain: "google.com",
     });
-    expect(normalized.supports).toHaveLength(3);
-    expect(normalized.supports[0].groundingChunkIndices).toEqual([0, 1]);
-    expect(normalized.webSearchQueries).toEqual([
+    assert.equal(normalized.supports.length, 3);
+    assert.deepEqual(normalized.supports[0].groundingChunkIndices, [0, 1]);
+    assert.deepEqual(normalized.webSearchQueries, [
       "Gemini API generateContent exaAiSearch tool",
       "Google Cloud Vertex AI Gemini Exa integration",
       "Gemini API raw fetch Node.js TypeScript generateContent",
@@ -84,13 +85,13 @@ describe("Gemini grounding response normalizer", () => {
     const fixture = await loadFixture(NONCODE_FIXTURE);
     const normalized = normalizeGeminiGroundingResponse(extractBenchmarkResponseJson(fixture));
 
-    expect(normalized.cleanSuccess).toBe(true);
-    expect(normalized.finishReason).toBe("STOP");
-    expect(normalized.googleResponseId).toBe("XG5DarSTBpGwk7QPvcvvgQY");
-    expect(normalized.answer).toContain("The integration of Google Gemini and Exa");
-    expect(normalized.sources).toHaveLength(5);
-    expect(normalized.supports).toHaveLength(12);
-    expect(normalized.webSearchQueries).toContain("Gemini Exa integration official documentation");
+    assert.equal(normalized.cleanSuccess, true);
+    assert.equal(normalized.finishReason, "STOP");
+    assert.equal(normalized.googleResponseId, "XG5DarSTBpGwk7QPvcvvgQY");
+    assert.ok(normalized.answer.includes("The integration of Google Gemini and Exa"));
+    assert.equal(normalized.sources.length, 5);
+    assert.equal(normalized.supports.length, 12);
+    assert.ok(normalized.webSearchQueries.includes("Gemini Exa integration official documentation"));
   });
 
   it("formats clean output with inline citations and a Sources section", async () => {
@@ -98,15 +99,15 @@ describe("Gemini grounding response normalizer", () => {
     const normalized = normalizeGeminiGroundingResponse(extractBenchmarkResponseJson(fixture));
     const output = formatCleanGeminiSuccess(normalized, "wse_test");
 
-    expect(output).toContain("ensuring freshness and factual accuracy [0, 1, 2].");
-    expect(output).toContain("\n\n- **Grounding LLM Responses:**");
-    expect(output).toContain("### Sources:");
-    expect(output).toContain("[1] Grounding with Exa web search | Gemini Enterprise Agent Platform | Google Cloud Documentation - https://docs.cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-exa");
-    expect(output).not.toContain("## Grounding Metadata");
-    expect(output).not.toContain("fetch_grounding");
-    expect(output).not.toContain("## Raw response ID");
-    expect(output).not.toContain("wse_test");
-    expect(output).not.toContain("## Fallback");
+    assert.ok(output.includes("ensuring freshness and factual accuracy [0, 1, 2]."));
+    assert.ok(output.includes("\n\n- **Grounding LLM Responses:**"));
+    assert.ok(output.includes("### Sources:"));
+    assert.ok(output.includes("[1] Grounding with Exa web search | Gemini Enterprise Agent Platform | Google Cloud Documentation - https://docs.cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-exa"));
+    assert.ok(!output.includes("## Grounding Metadata"));
+    assert.ok(!output.includes("fetch_grounding"));
+    assert.ok(!output.includes("## Raw response ID"));
+    assert.ok(!output.includes("wse_test"));
+    assert.ok(!output.includes("## Fallback"));
   });
 
   it("formats multipart answers with citations after later text parts", async () => {
@@ -114,18 +115,18 @@ describe("Gemini grounding response normalizer", () => {
     const normalized = normalizeGeminiGroundingResponse(extractBenchmarkResponseJson(fixture));
     const output = formatCleanGeminiSuccess(normalized, "wse_test");
 
-    expect(output).toContain("process.env.GOOGLE_CLOUD_API_KEY` [2, 3].");
-    expect(output).toContain("contents.highlights.maxCharacters: 2000` [0].");
-    expect(output).toContain("maximum character length for highlights from the search results [0].");
-    expect(output).toContain("### Sources:");
-    expect(output).not.toContain("\n [0] [0] [2, 3]");
+    assert.ok(output.includes("process.env.GOOGLE_CLOUD_API_KEY` [2, 3]."));
+    assert.ok(output.includes("contents.highlights.maxCharacters: 2000` [0]."));
+    assert.ok(output.includes("maximum character length for highlights from the search results [0]."));
+    assert.ok(output.includes("### Sources:"));
+    assert.ok(!output.includes("\n [0] [0] [2, 3]"));
   });
 
   describe("UTF-8 citation positions", () => {
     const sourcesSection = "\n\n### Sources:\n\n[0] Docs - https://example.com/docs\n";
     const unpositioned = { text: "Café.", startIndex: undefined, endIndex: undefined, groundingChunkIndices: [0] };
 
-    it.each([
+    for (const { name, parts, segment, indexes, output } of [
       {
         name: "accented bytes with omitted partIndex and startIndex",
         parts: [{ text: "Café." }], segment: { text: "Café.", endIndex: 6 },
@@ -200,70 +201,73 @@ describe("Gemini grounding response normalizer", () => {
         parts: [{ text: "😀." }], segment: { text: ".", partIndex: 0, startIndex: 4, endIndex: 5 },
         indexes: [2, 3], output: "😀 [0].",
       },
-    ])("renders $name", ({ parts, segment, indexes, output }) => {
-      const normalized = normalizeSegments(parts, [segment]);
+    ]) {
+      it(`renders ${name}`, () => {
+        const normalized = normalizeSegments(parts, [segment]);
 
-      expect(normalized.supports).toEqual([{
-        text: segment.text, startIndex: indexes[0], endIndex: indexes[1], groundingChunkIndices: [0],
-      }]);
-      expect(normalized.cleanSuccess).toBe(true);
-      expect(formatCleanGeminiSuccess(normalized, "wse_test")).toBe(output + sourcesSection);
-    });
+        assert.deepEqual(normalized.supports, [{
+          text: segment.text, startIndex: indexes[0], endIndex: indexes[1], groundingChunkIndices: [0],
+        }]);
+        assert.equal(normalized.cleanSuccess, true);
+        assert.equal(formatCleanGeminiSuccess(normalized, "wse_test"), output + sourcesSection);
+      });
+    }
 
-    it.each([undefined, null, false, "0", {}, [], NaN, Infinity, -1, 0.5, 1, 2, 3].map((partIndex) => ({ partIndex })))(
-      "does not fall back to global bytes for explicit partIndex $partIndex",
-      ({ partIndex }) => {
+    for (const partIndex of [undefined, null, false, "0", {}, [], NaN, Infinity, -1, 0.5, 1, 2, 3]) {
+      it(`does not fall back to global bytes for explicit partIndex ${partIndex}`, () => {
         const normalized = normalizeSegments(
           [{ text: "Café." }, { functionCall: { name: "lookup" } }, { text: 42 }],
           [{ text: "Café.", partIndex, startIndex: 0, endIndex: 6 }],
         );
 
-        expect(normalized.supports).toEqual([unpositioned]);
-        expect(formatCleanGeminiSuccess(normalized, "wse_test")).toBe("Café." + sourcesSection);
-      },
-    );
+        assert.deepEqual(normalized.supports, [unpositioned]);
+        assert.equal(formatCleanGeminiSuccess(normalized, "wse_test"), "Café." + sourcesSection);
+      });
+    }
 
-    it.each([undefined, null, false, "0", NaN, Infinity, -1, 0.5, 4, 7])(
-      "clears a valid endIndex when startIndex is invalid: %p",
-      (startIndex) => {
+    for (const startIndex of [undefined, null, false, "0", NaN, Infinity, -1, 0.5, 4, 7]) {
+      it(`clears a valid endIndex when startIndex is invalid: ${startIndex}`, () => {
         const normalized = normalizeSegments([{ text: "Café." }], [{ text: "Café.", startIndex, endIndex: 6 }]);
 
-        expect(normalized.supports).toEqual([unpositioned]);
-        expect(formatCleanGeminiSuccess(normalized, "wse_test")).toBe("Café." + sourcesSection);
-      },
-    );
+        assert.deepEqual(normalized.supports, [unpositioned]);
+        assert.equal(formatCleanGeminiSuccess(normalized, "wse_test"), "Café." + sourcesSection);
+      });
+    }
 
-    it.each([undefined, null, false, "6", NaN, Infinity, -1, 0.5, 4, 7])(
-      "clears both positions when endIndex is invalid: %p",
-      (endIndex) => {
+    for (const endIndex of [undefined, null, false, "6", NaN, Infinity, -1, 0.5, 4, 7]) {
+      it(`clears both positions when endIndex is invalid: ${endIndex}`, () => {
         const normalized = normalizeSegments([{ text: "Café." }], [{ text: "Café.", startIndex: 0, endIndex }]);
 
-        expect(normalized.supports).toEqual([unpositioned]);
-        expect(formatCleanGeminiSuccess(normalized, "wse_test")).toBe("Café." + sourcesSection);
-      },
-    );
+        assert.deepEqual(normalized.supports, [unpositioned]);
+        assert.equal(formatCleanGeminiSuccess(normalized, "wse_test"), "Café." + sourcesSection);
+      });
+    }
 
-    it.each([1, 2, 3])("rejects start and end byte offsets inside an emoji: %i", (offset) => {
-      const normalized = normalizeSegments([{ text: "😀." }], [
-        { text: "😀.", startIndex: offset, endIndex: 5 },
-        { text: "😀.", startIndex: 0, endIndex: offset },
-      ]);
+    for (const offset of [1, 2, 3]) {
+      it(`rejects start and end byte offsets inside an emoji: ${offset}`, () => {
+        const normalized = normalizeSegments([{ text: "😀." }], [
+          { text: "😀.", startIndex: offset, endIndex: 5 },
+          { text: "😀.", startIndex: 0, endIndex: offset },
+        ]);
 
-      expect(normalized.supports).toEqual([{ ...unpositioned, text: "😀." }, { ...unpositioned, text: "😀." }]);
-      expect(formatCleanGeminiSuccess(normalized, "wse_test")).toBe("😀." + sourcesSection);
-    });
+        assert.deepEqual(normalized.supports, [{ ...unpositioned, text: "😀." }, { ...unpositioned, text: "😀." }]);
+        assert.equal(formatCleanGeminiSuccess(normalized, "wse_test"), "😀." + sourcesSection);
+      });
+    }
 
-    it.each([
+    for (const { name, segment } of [
       { name: "reversed offsets", segment: { startIndex: 5, endIndex: 3 } },
       { name: "an endIndex outside its Part but inside the answer", segment: { partIndex: 0, endIndex: 7 } },
       { name: "an invalid local startIndex with a valid endIndex", segment: { partIndex: 0, startIndex: 7, endIndex: 6 } },
       { name: "a missing endIndex", segment: {} },
-    ])("keeps supports unpositioned for $name", ({ segment }) => {
-      const normalized = normalizeSegments([{ text: "Café." }, { text: " Tail." }], [{ text: "Café.", ...segment }]);
+    ]) {
+      it(`keeps supports unpositioned for ${name}`, () => {
+        const normalized = normalizeSegments([{ text: "Café." }, { text: " Tail." }], [{ text: "Café.", ...segment }]);
 
-      expect(normalized.supports).toEqual([unpositioned]);
-      expect(formatCleanGeminiSuccess(normalized, "wse_test")).toBe("Café. Tail." + sourcesSection);
-    });
+        assert.deepEqual(normalized.supports, [unpositioned]);
+        assert.equal(formatCleanGeminiSuccess(normalized, "wse_test"), "Café. Tail." + sourcesSection);
+      });
+    }
 
     it("preserves support counts, sources, and provider usability when positions are invalid", () => {
       const normalized = normalizeSegments([{ text: "Café." }], [
@@ -273,16 +277,16 @@ describe("Gemini grounding response normalizer", () => {
         { text: "Café." },
       ]);
 
-      expect(normalized.answer).toBe("Café.");
-      expect(normalized.supports).toEqual(Array(4).fill(unpositioned));
-      expect(normalized.sources).toHaveLength(1);
-      expect(isUsableGroundingAttempt({
+      assert.equal(normalized.answer, "Café.");
+      assert.deepEqual(normalized.supports, Array(4).fill(unpositioned));
+      assert.equal(normalized.sources.length, 1);
+      assert.equal(isUsableGroundingAttempt({
         provider: "gemini-exa-grounding", partner: "exa", model: "test-model",
         requestStartedAt: "2026-01-01T00:00:00.000Z", elapsedMs: 0,
         rawResponse: { status: 200, statusText: "OK", headers: {}, bodyText: "" },
         normalized,
-      })).toBe(true);
-      expect(formatCleanGeminiSuccess(normalized, "wse_test")).toBe("Café." + sourcesSection);
+      }), true);
+      assert.equal(formatCleanGeminiSuccess(normalized, "wse_test"), "Café." + sourcesSection);
     });
   });
 
@@ -302,9 +306,7 @@ describe("Gemini grounding response normalizer", () => {
       webSearchQueries: [],
     };
 
-    expect(formatCleanGeminiSuccess(normalized, "wse_test")).toBe(
-      "Citation but no source [0].\n\n### Sources:\n\nNo sources returned.\n",
-    );
+    assert.equal(formatCleanGeminiSuccess(normalized, "wse_test"), "Citation but no source [0].\n\n### Sources:\n\nNo sources returned.\n");
   });
 
   it("does not render a dangling dash for sources without URLs", () => {
@@ -319,7 +321,7 @@ describe("Gemini grounding response normalizer", () => {
 
     const output = formatCleanGeminiSuccess(normalized, "wse_test");
 
-    expect(output).toContain("### Sources:\n\n[0] Title Only\n");
-    expect(output).not.toContain("[0] Title Only - ");
+    assert.ok(output.includes("### Sources:\n\n[0] Title Only\n"));
+    assert.ok(!output.includes("[0] Title Only - "));
   });
 });

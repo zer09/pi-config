@@ -28,10 +28,12 @@ function fixtureHost(root: string): void {
   writeFileSync(path.join(root, "typescript/index.cjs"), "module.exports = {};\n");
 }
 
-test("host discovery uses the explicit override, BUN_INSTALL, then the home default", () => {
-  assert.equal(hostNodeModules({}, "/home/fixture"), "/home/fixture/.bun/install/global/node_modules");
-  assert.equal(hostNodeModules({ BUN_INSTALL: "/custom/bun" }, "/home/fixture"), "/custom/bun/install/global/node_modules");
-  assert.equal(hostNodeModules({ PI_DELEGATED_TYPECHECK_NODE_MODULES: "/host with spaces/node_modules", BUN_INSTALL: "/ignored" }), "/host with spaces/node_modules");
+test("host discovery checks npm only when no explicit target was selected", () => {
+  assert.equal(hostNodeModules({}, () => "/npm/global/node_modules"), "/npm/global/node_modules");
+  const target = "/host with spaces/node_modules";
+  assert.equal(hostNodeModules({ PI_DELEGATED_TYPECHECK_NODE_MODULES: target }, () => {
+    throw new Error("unexpected global lookup");
+  }), target);
   for (const root of ["", "relative/node_modules"]) {
     assert.throws(() => loadTypecheckHost(root), { message: HOST_DEPENDENCY_ERROR });
   }
@@ -48,6 +50,24 @@ test("host declarations follow package metadata including typings and d.mts with
     assert.deepEqual(host.paths[name], [path.join(root, name, name === "typebox" ? "index.d.mts" : "index.d.ts")]);
   }
   assert.deepEqual(readdirSync(root, { recursive: true }), before);
+});
+
+test("nested SDK dependencies and a separate compiler stay within the chosen npm roots", t => {
+  const root = mkdtempSync(path.join(tmpdir(), "delegate-npm-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const tools = path.join(root, "tools");
+  const nested = path.join(root, "@earendil-works/pi-coding-agent/node_modules");
+  fixtureHost(root);
+  fixtureHost(nested);
+  fixtureHost(tools);
+  const host = loadTypecheckHost(root, tools);
+  assert.deepEqual(host.paths["@earendil-works/pi-ai"], [path.join(nested, "@earendil-works/pi-ai/index.d.ts")]);
+  assert.deepEqual(host.paths.typebox, [path.join(nested, "typebox/index.d.mts")]);
+  assert.deepEqual(host.paths.typescript, [path.join(tools, "typescript/index.d.ts")]);
+  assert.deepEqual(host.typeRoots, [path.join(tools, "@types")]);
+  for (const invalid of ["", "relative", path.join(root, "missing")]) {
+    assert.throws(() => loadTypecheckHost(root, invalid), { message: HOST_DEPENDENCY_ERROR });
+  }
 });
 
 test("one fixed setup error covers each missing declaration and an unavailable compiler", (t) => {

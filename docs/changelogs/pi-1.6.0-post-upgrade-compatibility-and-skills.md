@@ -70,7 +70,6 @@ Not executed: real providers, real browser or daemon, Windows Chrome, visual TUI
 | Item | Status |
 | --- | --- |
 | 38 maintained local skills | Upstream sources compared; most already current |
-| `impeccable` | Excluded, unchanged |
 | convert-documents-to-markdown | Wrapper pin 0.2.4 → 0.2.5 (zip library security fix) |
 | gh-cli | References regenerated for gh 2.105.0, including gated `gh event` pages |
 | crit-cli | `crit push --viewed` now needs its own explicit request |

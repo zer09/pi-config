@@ -12,22 +12,28 @@ The tracked config root is `agent/`, which maps to the local Pi agent config dir
 
 | Path                       | Purpose                                                                                                              |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `agent/settings.json`      | Main Pi settings: configured packages, enabled models, default provider/model, thinking level, theme, and transport. |
+| `agent/settings.json`      | Main Pi settings: configured packages, enabled models, default provider/model, thinking level and transport. |
 | `agent/claude-bridge.json` | Claude Bridge package config; keeps the provider installed while disabling the AskClaude delegate tool.              |
 | `agent/AGENTS.md`          | Global agent instructions, communication preferences, safety defaults, and tool-routing rules.                       |
 | `agent/extensions/`        | Local TypeScript Pi extensions.                                                                                      |
 | `agent/skills/`            | Local runtime skills, references, scripts, and agent metadata.                                                       |
 | `agent/prompts/`           | Slash-command prompt templates.                                                                                      |
-| `agent/themes/`            | Custom `dark` and `light` Pi themes.                                                                                 |
+| `archive/themes/`          | Inactive palettes outside Pi discovery.                                                                                 |
 | `agent/pi-blackhole/`      | pi-blackhole config, local patch notes, and patch reapply helpers.                                                   |
 | `agent/pi-btw/`            | Local pi-btw patch helper, notes, and offline regression tests.                                                     |
-| `agent/pi-claude-bridge/`  | Historical Claude Bridge ordering repair notes. The installed package is stock.                                   |
+| `agent/pi-claude-bridge/`  | Historical Claude Bridge ordering repair notes. The pinned package needs no patch.                              |
 | `docs/`                    | Config changelog, upgrade notes, ADRs, and skill maintenance docs.                                                   |
 | `.gitignore`               | Boundary between tracked config and local-only runtime state, caches, secrets, and generated data.                   |
 
-## Current settings snapshot
+## First start on native openSUSE
 
-**Pi 1.10.0 is installed with the Blackhole and BTW repairs.** The user upgraded core and the package cache. Harness retains the recipe repair and Bridge is stock. See the [maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) for verified identities and cutover instructions. Pi can replace a mismatched exact pin with a **stock** package at startup. A matching version alone does not verify local repairs.
+**Native openSUSE uses the npm Pi 1.10.0 executable directly.** A fresh clone contains the settings and local sources. It does not include the installed npm packages, local account state or Google Cloud login. See the [migration record](docs/changelogs/opensuse-migration-dec-2026.md) for setup differences and offline checks.
+
+**Use `pi --offline` for the first inspection of an empty profile.** A normal launch can install missing packages or replace mismatched pins with stock copies. Offline mode skips missing packages. It still runs local extensions, so use it only with a reviewed checkout.
+
+Before normal use, verify the native package tree under `agent/npm/node_modules` against the [recorded package identities](docs/changelogs/pi-1.10.0-sequential-maintenance.md#package-cutover-and-rollback). Blackhole, BTW and Browser Harness need their local repairs. Claude Bridge uses the stock package. A matching version alone does not verify those repairs. See the [first-run checks](docs/changelogs/opensuse-migration-dec-2026.md#first-run-checks) for what to expect.
+
+## Current settings snapshot
 
 `agent/settings.json` is the main tracked settings file. The snapshot below describes the pinned selection; accounts remain unchanged.
 
@@ -36,9 +42,9 @@ Current defaults:
 | Setting                | Value                       |
 | ---------------------- | --------------------------- |
 | Default provider       | `openai-codex`              |
-| Default model          | `gpt-6.2-sol` (GPT-6.3 Astra also enabled) |
+| Default model          | `gpt-6.3-astra` |
 | Default thinking level | `xhigh`                     |
-| Theme                  | `dark` saved baseline; startup wrapper uses write-free `--use-theme` selection |
+| Theme                  | Pi default, no saved selection |
 | Transport              | `websocket-cached`          |
 
 The existing `enabledModels` selection and provider/account aliases remain authoritative in `agent/settings.json`. TUI mode remains `regular`; cache warming remains `off`.
@@ -93,19 +99,20 @@ Local extensions normally live under `agent/extensions/`. The [browser policy](a
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `codegraph/`       | Retained-but-retired source exploration extension. Excluded from normal loading; not an active tool capability. |
 | `context-mode/`    | Retained-but-retired large-output extension. Excluded from normal loading; not an active tool capability. |
-| `delegated-pi-loop/` | Native TypeScript `delegate_run` tool with persistent Pi RPC children, config-driven version-2 routing (role families derive from ordered `assignments` arrays in `routing.json`, with one normalized registry for validation, classification, contracts, and generated schemas/guidance), strict delegated child resource isolation with five fixed runtime extensions (Fastlane, then the provider-only Claude Bridge entry; catalog loads only the Codex alias and Claude Bridge provider entries), optional invocation-local `fastlane` (default off, increases subscription usage; call/progress/final/list indicators require child-confirmed enabled configuration), a read-only `delegate_model_catalog` lookup for exceptional one-run substitutions, renewable programmatic liveness with no total runtime ceiling (five-minute activity warning, ten-minute activity-idle stop, 15-minute structural-progress warning, and a renewable 45-minute gap between novel structural checkpoints), sequential operational fallback with live same-child continuation first and private persisted-session replacement for unusable children, bounded cleanup, schema 9 private run telemetry (failure diagnostics retain the exact final report up to 50 KiB with recognized terminal lines preserved and the watchdog-selected active `bash` command up to 4 KiB in `activeBashCommand`; both can contain secrets and stay local under 0700/0600 permissions, never in ToolResult data or rendering; metadata-only success records use `success-v9-` with 4,096-record retention, historical schema 3-8 files stay untouched, and the read-only percentile analyzer uses schema-9 completed samples), one same-session report recovery per route, and role isolation. Model-visible delegation text is centralized in `instructions.ts`: flat parent guidelines name their tool, children receive compact role prompts without parent workflow or mental time tracking, and failed attempts stop automatic advancement before the parent follows the user's ordinary next instruction without requesting special syntax. Direct Claude CLI delegation is removed; Claude-named models remain available through normal Pi providers. |
+| `delegated-pi-loop/` | Disabled in the current settings. Native TypeScript `delegate_run` tool with persistent Pi RPC children, config-driven version-2 routing (role families derive from ordered `assignments` arrays in `routing.json`, with one normalized registry for validation, classification, contracts, and generated schemas/guidance), strict delegated child resource isolation with five fixed runtime extensions (Fastlane, then the provider-only Claude Bridge entry; catalog loads only the Codex alias and Claude Bridge provider entries), optional invocation-local `fastlane` (default off, increases subscription usage; call/progress/final/list indicators require child-confirmed enabled configuration), a read-only `delegate_model_catalog` lookup for exceptional one-run substitutions, renewable programmatic liveness with no total runtime ceiling (five-minute activity warning, ten-minute activity-idle stop, 15-minute structural-progress warning, and a renewable 45-minute gap between novel structural checkpoints), sequential operational fallback with live same-child continuation first and private persisted-session replacement for unusable children, bounded cleanup, schema 9 private run telemetry (failure diagnostics retain the exact final report up to 50 KiB with recognized terminal lines preserved and the watchdog-selected active `bash` command up to 4 KiB in `activeBashCommand`; both can contain secrets and stay local under 0700/0600 permissions, never in ToolResult data or rendering; metadata-only success records use `success-v9-` with 4,096-record retention, historical schema 3-8 files stay untouched, and the read-only percentile analyzer uses schema-9 completed samples), one same-session report recovery per route, and role isolation. Model-visible delegation text is centralized in `instructions.ts`: flat parent guidelines name their tool, children receive compact role prompts without parent workflow or mental time tracking, and failed attempts stop automatic advancement before the parent follows the user's ordinary next instruction without requesting special syntax. Direct Claude CLI delegation is removed; Claude-named models remain available through normal Pi providers. |
 | `web-search/`      | `web_search` uses Gemini Helium with Parallel, then Exa, then direct Tavily search. It supports an API key or an [isolated Google Cloud login across projects](agent/extensions/web-search/README.md#isolated-google-cloud-login). `web_code_search` uses Firecrawl Developer and Exa Code. `fetch_contents` uses Firecrawl Scrape with Exa Contents as fallback. |
+| `github-ci/`       | Read-only GitHub Actions run checks through `github_ci_wait`. |
 | `footer/`          | Custom compact Pi TUI footer with git state, cwd, extension status, user-prompt waiting state, wall-clock timer, token/context usage, model, thinking glyph, and Fastlane indicator. |
 | `fastlane/`        | Session toggle for eligible Codex Fast mode via `/fastlane`; publishes active state consumed by `footer`. Delegated children use runtime-only `--fastlane` when `delegate_run.fastlane` is explicitly true, with child-owned eligibility and protected tiers; parent/footer state stays unchanged.                                             |
 | `openai-codex-aliases/` | Config-driven native provider aliases that keep separate Codex accounts, credentials, histories, and cached WebSocket identity. |
 | `claude-bridge-provider/` | Delegated-child entry (`delegate-entry.ts`) that loads the installed `pi-claude-bridge` package so `claude-bridge/*` routes exist in delegates. Forwards only provider and hook registration (AskClaude never reaches a child), commits nothing if activation fails, and skips the bridge in repositories with a project `.pi/claude-bridge.json`. Claude Code still loads project `.claude/` settings and hooks, so use `claude-bridge/*` delegate routes in trusted repositories only (ADR 0010). Not auto-discovered: the parent loads the package through `agent/settings.json`. |
-| `theme-overrides/` | Auto-switches between local `dark` and `light` themes from Windows/OS appearance. The wrapper supplies a write-free first-frame `--use-theme` default; explicit user choices win. |
+| `theme-overrides/` | Disabled. The old `/theme-sync` command stays outside discovery. |
 
 ### Retained-but-retired CodeGraph and Context Mode
 
-**CodeGraph and Context Mode remain retired in the installed setup.** `agent/settings.json` excludes the retained entries with `-extensions/codegraph/index.ts` and `-extensions/context-mode/src/index.ts`. It also excludes the retained upgrade prompt with `-prompts/codegraph-upgrade.md`. The delegated runtime profile omits both extensions and requires exactly five entries in order: `delegated-pi-loop/index.ts`, `openai-codex-aliases/index.ts`, `web-search/index.ts`, `fastlane/index.ts`, and provider-only `claude-bridge-provider/delegate-entry.ts`. The two-entry catalog is unchanged.
+**CodeGraph and Context Mode remain retired in this configuration.** `agent/settings.json` excludes the retained entries with `-extensions/codegraph/index.ts` and `-extensions/context-mode/src/index.ts`. The CodeGraph upgrade prompt has been removed. The delegated runtime profile omits both extensions and requires exactly five entries in order: `delegated-pi-loop/index.ts`, `openai-codex-aliases/index.ts`, `web-search/index.ts`, `fastlane/index.ts`, and provider-only `claude-bridge-provider/delegate-entry.ts`. The two-entry catalog is unchanged.
 
-Do not re-enable these resources, load them explicitly through CLI `-e` entries, alter child profiles to restore them, or bypass retirement with their CLIs. Use targeted native file reads and bounded shell searches/history/diagnostics instead. Preserve authenticated `gh` and the full unfiltered native Linear CLI exception. Sources, the prompt, installed dependencies, indexes, state, and caches remain retained; this retirement removes none of them.
+Do not re-enable these resources, load them explicitly through CLI `-e` entries, alter child profiles to restore them, or bypass retirement with their CLIs. Use targeted native file reads and bounded shell searches/history/diagnostics instead. Preserve authenticated `gh` and the full unfiltered native Linear CLI exception. The extension sources remain in the repository. Retiring the prompt leaves local indexes and caches untouched.
 
 Normal loading exclusions and model instructions are not an OS security boundary. Shell access can still execute programs; no absolute shell prevention is claimed. Synthetic Pi 1.10.0 parent discovery and RPC checks confirmed that these resources stay excluded. A Pi process started before an upgrade keeps its old modules in memory until it fully restarts.
 
@@ -121,16 +128,9 @@ Extension-specific docs live inside the extension directories where available. R
 
 ## Themes
 
-Custom themes live in:
+Run `pi` directly. Pi 1.10.0 defaults to `system`, which follows the terminal colors. This repository sets neither a theme nor a theme pair. The [previous palettes](archive/themes/) stay outside the agent directory, and [theme-overrides](agent/extensions/theme-overrides/) is disabled.
 
-```text
-agent/themes/dark.json
-agent/themes/light.json
-```
-
-The `theme-overrides` extension expects these themes to exist and switches between them when the host OS appearance changes.
-
-`agent/settings.json` keeps a normal saved fallback. `agent/bin/pi` passes a detected managed theme through `--use-theme` for the first frame without writing settings. Runtime theme switching remains in memory because this configuration follows Windows `AppsUseLightTheme`, which can differ from terminal color-scheme reports. An explicit user `--use-theme` choice disables the automatic override for that run.
+For a one-run preview of Pi's [terminal-based switching](https://docs.earendil.com/pi/latest/themes), use `pi --use-theme light/dark`. The light theme comes first. This command leaves settings unchanged.
 
 ## Prompt templates
 
@@ -140,7 +140,6 @@ Current tracked prompts include:
 
 | Prompt                  | Purpose                                                                                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `codegraph-upgrade.md`  | Retained but disabled by settings. Historical upgrade workflow, not an active slash command or authorization to restore CodeGraph. |
 | `codex-review.md`      | Review code changes with structured Markdown findings and a strict correctness verdict.                                                              |
 | `ts-split-module.md`    | Split a single monolithic TypeScript file into a documented multi-file module while preserving behavior and public API.                              |
 | `ts-split-scope.md`     | Split and simplify a broader TypeScript scope, such as a package, directory tree, or project area, with staged analysis, planning, and verification. |
@@ -159,8 +158,8 @@ Important skill groups include:
 - Firebase, Firestore, Firebase Auth, Firebase Hosting, Firebase App Hosting, Firebase Data Connect, and Genkit guidance
 - Python tooling skills for `uv`, `ruff`, and `ty`
 - database skills for Postgres and MySQL
-- Figma, Impeccable frontend design, and OpenAI-derived skills
-- session handoff and local continuity workflows; delegated Pi and Z.AI loops run through the native TypeScript extension, including Claude-named models served by Pi providers
+- Figma and OpenAI-derived skills
+- session handoff and local continuity workflows. Delegated Pi and Z.AI loops depend on the disabled delegated extension.
 - skill creation and maintenance workflows
 
 The canonical skill inventory and keep/slim/remove decisions live in:
@@ -209,7 +208,7 @@ pi-blackhole config lives in:
 agent/pi-blackhole/pi-blackhole-config.json
 ```
 
-This config is tuned for the current daily-driver session model and local observer/reflector/dropper model setup.
+Blackhole 0.5.20 reads `showPreCompactionMessage: false` from this file. Leave `PI_BLACKHOLE_SHOW_PRE_COMPACTION_MESSAGE` unset in the shell to use the tracked preference.
 
 Local package patches are documented in:
 
@@ -223,23 +222,25 @@ Active patch notes currently cover:
 - Pi 0.84.1+ nullable provider-header preservation for Blackhole workers
 - Pi 0.87.1 active `context_edit` projection for fresh Blackhole compaction input
 
-The installed `pi-blackhole@0.5.20` loads all three guarded repairs from `index.ts`. It keeps compaction, budget and quiet settings unchanged. Raw recall, history and prior summaries remain unchanged. Earlier public-provider and OM-auth repairs stay retired.
+The repaired `pi-blackhole@0.5.20` loads all three guarded repairs from `index.ts`. It keeps compaction, budget and quiet settings unchanged. Raw recall, history and prior summaries remain unchanged. Earlier public-provider and OM-auth repairs stay retired.
 
-The installed `pi-btw@0.9.1` repair lets cancellation stop runtime credential synchronization. Its version-specific helper targets verified disposable TMPDIR source, never live `node_modules`. Optional SSH remains inactive.
+The `pi-btw@0.9.1` repair lets cancellation stop runtime credential synchronization. Its version-specific helper targets verified disposable TMPDIR source, never live `node_modules`. Optional SSH remains inactive.
 
-`pi-browser-harness@0.19.2` still needs the guarded recipe-snapshot repair; the helper is rebased to 0.19.2 and the repaired package is installed. Upstream supplies per-receiving-API registration, so the old registration repair is retired. No live browser was tested. For the separately confirmed Windows connection, see [Use Windows Chrome from Pi in WSL](docs/windows-chrome-from-wsl.md).
+`pi-browser-harness@0.19.2` needs the recipe-snapshot repair. The [browser skill](agent/skills/pi-browser-harness/SKILL.md#required-user-setup-gate) describes how to check access and when the user should run `/browser-setup`. Use the intended native browser profile. This setup does not select a Windows browser or set a debugging port.
 
-`pi-claude-bridge@0.13.3` is installed stock. It removes AskClaude and forwards Pi's whole system prompt as the Claude Code preset's append. Its old prompt-ordering repair remains retired; do not reapply a historical helper. User-only Claude settings remain. Trusted-repository delegation remains required.
+Use stock `pi-claude-bridge@0.13.3`. It removes AskClaude and forwards Pi's whole system prompt as the Claude Code preset's append. Its old prompt-ordering repair remains retired; do not reapply a historical helper. User-only Claude settings remain. Trusted-repository delegation remains required.
 
 Package reinstalls can overwrite Blackhole, BTW and Harness repairs. Review their `LOCAL_PATCHES.md` records, prepare verified private repaired copies, and recheck every sibling after a transaction. These preparation notes authorize no live helper or deployment.
 
 ### What to run after an extension change
 
-From the repository root, run `node --test agent/tests/retired-*.test.mjs` for local discovery and an offline smoke test of the configured npm packages. The smoke test uses a disposable session to check reload, tree navigation and resume. It checks package identities and expected tools, not an exact tool count. It needs the installed packages, Node and Linux bubblewrap. Extension-owned suites stay with their extensions; the delegated loop discovers `tests/*.test.ts` through its `npm test` script.
+From the repository root, run `npm test` with Node 22.19 or newer. This runs the offline web search, theme and Linear suites and the npm package lookup checks. No `npm install`, Pi account or provider credentials are needed. The [Node migration guide](docs/changelogs/node-test-migration-dec-2026.md) lists the individual commands and compiler overrides.
+
+With npm Pi available on PATH, run `node --test agent/tests/retired-extension-discovery.test.mjs agent/tests/retired-tool-guidance.test.mjs` in a fresh checkout. The [npm host checks](docs/changelogs/node-test-migration-dec-2026.md#npm-package-discovery) use the installed Pi SDK by default. Once the verified packages are available under `agent/npm`, run `node --test agent/tests/retired-*.test.mjs` to include the offline package smoke test. The smoke test uses a disposable session to check reload, tree navigation and resume. It checks package identities and expected tools, not an exact tool count. It needs the installed packages, Node and Linux bubblewrap. Extension-owned suites stay with their extensions; the delegated loop discovers `tests/*.test.ts` through its `npm test` script.
 
 Use the five current patch helpers only on disposable, verified package extractions. On upgrade, test the required behavior against the **unmodified** package first. If upstream now provides it, retire the helper and keep the relevant behavior check. Otherwise port the helper, verify the repaired bytes and rerun its behavior, refusal and repeated-application checks before copying anything. The [Pi 1.10.0 maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) records the installed versions, verified package hashes and rollback steps.
 
-Because Pi installs a mismatched exact pin automatically at startup, change a package pin in `agent/settings.json` only together with installing its verified repaired candidate. Otherwise the next fresh start installs the stock package.
+When changing package pins in `agent/settings.json`, prepare and verify the matching package tree before starting Pi online.
 
 [`agent/upgrade-checks/`](agent/upgrade-checks/README.md) holds checks for specific Pi upgrade environments, not everyday tests. Superseded patch scripts and older port tests remain in Git: `git show d752800:<old-path>` retrieves a file without restoring it into the live agent directory.
 
@@ -263,8 +264,9 @@ The repo intentionally ignores local runtime state, caches, generated data, auth
 
 Do not commit:
 
-- `agent/auth.json`
-- OAuth/cache files under `agent/mcp-oauth/`
+- `agent/auth.json` and legacy `agent/oauth.json`
+- local MCP server configuration and credentials in `agent/mcp.json`, `agent/mcp-auth.json` and `agent/mcp-oauth/`
+- local error details in `agent/crashes.json`
 - generated `agent/models-store.json` catalog state and machine-local `agent/trust.json`
 - session and delegate-session logs
 - local npm/package caches
@@ -274,7 +276,7 @@ Do not commit:
 - temporary data, scratch files, logs, notes, and plans
 - local agent install/cache directories such as `.agents/`, `.claude/`, `.codex`-style tool state, or generated skill lock files
 
-`agent/settings.json` is intentionally tracked. Keep secrets and machine-private tokens out of it.
+`agent/settings.json` and `agent/models.json` are tracked. Keep credentials in the local auth store or environment. Review changes to both files before committing.
 
 ## Maintenance checklist
 

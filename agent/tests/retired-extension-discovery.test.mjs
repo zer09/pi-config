@@ -10,10 +10,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 // Load real local extensions only. Never start a session, invoke a tool, or request inference.
 const filename = fileURLToPath(import.meta.url);
 const repository = resolve(dirname(filename), "../..");
-const retiredEntries = ["codegraph/index.ts", "context-mode/src/index.ts"];
+const disabledEntries = [
+  "codegraph/index.ts", "context-mode/src/index.ts", "delegated-pi-loop/index.ts", "theme-overrides/index.ts",
+];
 const activeEntries = [
-  "delegated-pi-loop/index.ts", "fastlane/index.ts", "footer/index.ts", "github-ci/index.ts",
-  "openai-codex-aliases/index.ts", "theme-overrides/index.ts", "web-search/index.ts",
+  "fastlane/index.ts", "footer/index.ts", "github-ci/index.ts",
+  "openai-codex-aliases/index.ts", "web-search/index.ts",
 ];
 const json = (path) => JSON.parse(fs.readFileSync(path, "utf8"));
 
@@ -55,7 +57,7 @@ async function runFixture(root, piRoot) {
     const value = path instanceof URL ? fileURLToPath(path) : String(path);
     const entry = relative(join(agentDir, "extensions"), value).split(sep).join("/");
     // Discovery may read manifests, but it must not import any retired source.
-    if (/^(?:codegraph|context-mode)\//.test(entry) && /\.[cm]?[jt]s$/.test(entry)) {
+    if (/^(?:codegraph|context-mode|delegated-pi-loop|theme-overrides)\//.test(entry) && /\.[cm]?[jt]s$/.test(entry)) {
       attemptedImports.push(entry);
       throw new Error("Retired extension import attempted");
     }
@@ -67,30 +69,35 @@ async function runFixture(root, piRoot) {
     const pi = await import(pathToFileURL(join(piRoot, manifest.exports["."].import)));
     assert.equal(pi.getAgentDir(), agentDir);
     const settingsManager = pi.SettingsManager.create(cwd, agentDir);
-    const loader = new pi.DefaultResourceLoader({ cwd, agentDir, settingsManager, noThemes: true });
+    const loader = new pi.DefaultResourceLoader({ cwd, agentDir, settingsManager });
     await loader.reload();
     const loaded = loader.getExtensions();
     assert.deepEqual(loaded.errors, [], "all real active local extensions must load");
     assert.deepEqual(loaded.extensions.map((extension) => relative(join(agentDir, "extensions"), extension.path).split(sep).join("/")).sort(), [...activeEntries].sort());
     assert.deepEqual(attemptedImports, [], "disabled source must never reach the extension importer");
+    assert.deepEqual(loader.getThemes().diagnostics, []);
+    assert.deepEqual(loader.getThemes().themes, [], "Pi should discover no custom palettes");
+    assert.ok(loaded.extensions.every(extension => !extension.commands.has("theme-sync")));
     const tools = loaded.extensions.flatMap((extension) => [...extension.tools.keys()]).sort();
     assert.deepEqual(tools, [
-      "delegate_model_catalog", "delegate_run", "fetch_contents", "github_ci_wait", "web_code_search", "web_search",
+      "fetch_contents", "github_ci_wait", "web_code_search", "web_search",
     ]);
     assert.ok(tools.every((name) => !/^(?:codegraph_|ctx_)/.test(name)));
     assert.ok(loaded.runtime.pendingNativeProviderRegistrations.length > 0, "alias providers remain registered");
+    const { skills, diagnostics } = loader.getSkills();
+    assert.deepEqual(diagnostics, []);
+    const localSkills = fs.readdirSync(join(agentDir, "skills")).sort();
+    assert.deepEqual(skills.map(skill => skill.name).sort(), localSkills);
+    assert.deepEqual(skills.filter(skill => skill.disableModelInvocation).map(skill => skill.name), ["crit"]);
     const prompts = loader.getPrompts();
     assert.deepEqual(prompts.diagnostics, []);
-    const expectedPrompts = fs.readdirSync(join(agentDir, "prompts"))
-      .filter((name) => name.endsWith(".md") && name !== "codegraph-upgrade.md")
-      .map((name) => name.slice(0, -3)).sort();
-    assert.ok(expectedPrompts.length > 0, "unrelated prompts remain available");
+    const expectedPrompts = ["codex-review", "ts-split-module", "ts-split-scope"];
     assert.deepEqual(prompts.prompts.map((prompt) => prompt.name).sort(), expectedPrompts);
     const contexts = loader.getAgentsFiles().agentsFiles;
     assert.equal(contexts.length, 1, "the linked project context must not repeat the global instructions");
     const globalContext = contexts.find((file) => file.path === join(agentDir, "AGENTS.md"));
     assert.equal(globalContext?.content, fs.readFileSync(join(agentDir, "AGENTS.md"), "utf8"), "runtime context loading remains enabled");
-    console.log(`PASS production discovery (Pi ${pi.VERSION}): 7 local extensions, 6 tools, retired imports=0, prompt excluded, context enabled`);
+    console.log(`PASS production discovery (Pi ${pi.VERSION}): ${activeEntries.length} local extensions, ${tools.length} tools, retired imports=0, ${skills.length} local skills, three active prompts, context enabled`);
   } finally {
     fs.readFileSync = originalRead;
     syncBuiltinESMExports();
@@ -100,15 +107,20 @@ async function runFixture(root, piRoot) {
 if (process.argv[2] === "--fixture") {
   await runFixture(process.argv[3], process.argv[4]);
 } else {
-  test("settings exclude the retained extensions and upgrade prompt by exact agent-relative path", () => {
+  test("settings exclude retained extensions and the retired prompt is gone", () => {
     const settings = json(join(repository, "agent/settings.json"));
     assert.deepEqual(settings.extensions, [
       "-builtin:mcp", "-builtin:llama.cpp", "-builtin:codemode", "-builtin:tool-search",
-      ...retiredEntries.map((entry) => `-extensions/${entry}`),
+      ...disabledEntries.map((entry) => `-extensions/${entry}`),
     ]);
-    assert.deepEqual(settings.prompts, ["-prompts/codegraph-upgrade.md"]);
-    for (const entry of retiredEntries) assert.ok(fs.statSync(join(repository, "agent/extensions", entry)).isFile());
-    assert.ok(fs.statSync(join(repository, "agent/prompts/codegraph-upgrade.md")).isFile());
+    assert.equal(Object.hasOwn(settings, "prompts"), false);
+    assert.equal(Object.hasOwn(settings, "theme"), false);
+    assert.equal(Object.hasOwn(settings, "themes"), false);
+    assert.equal(fs.existsSync(join(repository, "agent/extensions/theme-overrides/index.ts")), false);
+    for (const entry of ["codegraph/index.ts", "context-mode/src/index.ts", "delegated-pi-loop/index.ts"]) {
+      assert.ok(fs.statSync(join(repository, "agent/extensions", entry)).isFile());
+    }
+    assert.equal(fs.existsSync(join(repository, "agent/prompts/codegraph-upgrade.md")), false);
   });
 
   test("production parent discovery filters retired resources before tool registration", { timeout: 60000 }, (t) => {
@@ -119,7 +131,7 @@ if (process.argv[2] === "--fixture") {
       fs.mkdirSync(join(root, dir), { recursive: true });
     }
     // Copy tracked resources, not live state, dependencies, graph indexes, or caches.
-    const tracked = childProcess.execFileSync("git", ["ls-files", "-z", "--", "agent/extensions", "agent/prompts", "agent/skills/*/SKILL.md", "agent/AGENTS.md", ":(exclude)agent/extensions/delegated-pi-loop/tests/**", ":(exclude)agent/extensions/**/*.test.ts", ":(exclude)agent/extensions/**/*fixture*"], {
+    const tracked = childProcess.execFileSync("git", ["ls-files", "-z", "--", "agent/extensions", "agent/themes", "agent/prompts", "agent/skills/*/SKILL.md", "agent/AGENTS.md", ":(exclude)agent/extensions/delegated-pi-loop/tests/**", ":(exclude)agent/extensions/**/*.test.ts", ":(exclude)agent/extensions/**/*fixture*"], {
       cwd: repository, encoding: "utf8", timeout: 10000,
     }).split("\0").filter(Boolean);
     for (const path of tracked) {
@@ -127,6 +139,8 @@ if (process.argv[2] === "--fixture") {
       fs.mkdirSync(dirname(join(root, path)), { recursive: true });
       fs.copyFileSync(join(repository, path), join(root, path));
     }
+    // An overlay on an older install can leave the old entry point behind.
+    fs.writeFileSync(join(root, "agent/extensions/theme-overrides/index.ts"), "throw Error('stale theme entry loaded')", { flag: "wx" });
     // The project can expose the same instructions through a second path.
     fs.symlinkSync(join(root, "agent/AGENTS.md"), join(root, "cwd/AGENTS.md"));
     const settings = json(join(repository, "agent/settings.json"));
