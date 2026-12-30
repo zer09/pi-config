@@ -1,5 +1,9 @@
 # Changelog
 
+## Move theme override tests to Node
+
+The [inactive theme extension](../agent/extensions/theme-overrides/README.md#offline-tests) now uses Node mocks for its command, operating system and Pi fixtures. Its discovery settings are unchanged.
+
 ## Run the Linear documentation tests under Node
 
 The [Linear checks](skills/linear-cli-update-process.md#checks-and-historical-260-results) now use Node's test runner and built-in TypeScript support. The Deno generator and bundled references are unchanged.

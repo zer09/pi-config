@@ -126,7 +126,7 @@ test("native target bindings and strict production theme/ExecResult fixture cont
   const filename = join(tmpdir(), "pi-152-theme-contract.ts");
   const fixtureText = fs.readFileSync(join(repository, "agent/extensions/theme-overrides/index.test.ts"), "utf8");
   const helper = fixtureText.match(/function validLightResult\(\): ExecResult \{[\s\S]*?\n\}/)?.[0];
-  assert.ok(helper, "Compile the actual Bun fixture helper without inventing bun:test declarations");
+  assert.ok(helper, "Compile the ExecResult fixture used by the Node tests");
   const text = 'import type { ExecResult, ExtensionAPI } from "@earendil-works/pi-coding-agent";\n' + helper + '\nexport const exec: ExtensionAPI["exec"] = async () => validLightResult();';
   const options = { noEmit: true, allowImportingTsExtensions: true, strict: true, noUnusedLocals: true, noUnusedParameters: true, skipLibCheck: true,
     target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,

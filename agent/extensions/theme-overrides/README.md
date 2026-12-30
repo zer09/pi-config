@@ -24,6 +24,10 @@ Only `/theme-sync` executes these one-shot local probes through Pi's extension A
 | WSL           | The same one-shot Windows `reg.exe` query through Windows interop                                            |
 | OrbStack      | `mac defaults read -g AppleInterfaceStyle`                                                                   |
 
+## Offline tests
+
+Run `node --test agent/extensions/theme-overrides/index.test.ts` from the repository root. The test supplies a temporary agent directory and mocks the OS and Pi calls. It imports `manual.ts` directly and leaves the extension disabled.
+
 ## Before reactivation
 
 The Linux probe maps both 0 and 2 to light. The desktop portal returned 0 (no preference) on this workstation. Preserve the existing theme when there is no preference and verify the probe against the desktop before restoring the command.
