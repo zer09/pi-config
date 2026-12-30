@@ -34,7 +34,7 @@ npm run render:instructions-doc
 
 Pi adds a custom tool's `promptSnippet` to **Available tools** and its `promptGuidelines` to **Guidelines** while the tool is active. See:
 
-- Pi behavior: `/home/gc/.bun/install/global/node_modules/@earendil-works/pi-coding-agent/docs/extensions.md` (custom tools)
+- For custom tool behavior, see `$(npm root -g)/@earendil-works/pi-coding-agent/docs/extensions.md` in the npm installation of Pi.
 - Tool registration: `agent/extensions/delegated-pi-loop/index.ts` consumes `DELEGATE_RUN_TOOL` and `delegateRunPromptGuidelines` from `instructions.ts`
 
 Because the policy is tool-scoped, tool-scoped prompt content is absent when `delegate_run` is inactive, and `delegate_model_catalog` receives only its own concise lookup guidance, never the delegation workflow. Delegated children register neither tool and receive none of the parent tool guidelines.

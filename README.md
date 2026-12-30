@@ -227,6 +227,8 @@ Package reinstalls can overwrite Blackhole, BTW and Harness repairs. Review thei
 
 ### What to run after an extension change
 
+The [Bun inventory](docs/changelogs/opensuse-migration-dec-2026.md#bun-references) lists the three suites that need Bun and the package paths to supply for Node checks on an npm installation.
+
 From the repository root, run `node --test agent/tests/retired-*.test.mjs` for local discovery and an offline smoke test of the configured npm packages. The smoke test uses a disposable session to check reload, tree navigation and resume. It checks package identities and expected tools, not an exact tool count. It needs the installed packages, Node and Linux bubblewrap. Extension-owned suites stay with their extensions; the delegated loop discovers `tests/*.test.ts` through its `npm test` script.
 
 Use the five current patch helpers only on disposable, verified package extractions. On upgrade, test the required behavior against the **unmodified** package first. If upstream now provides it, retire the helper and keep the relevant behavior check. Otherwise port the helper, verify the repaired bytes and rerun its behavior, refusal and repeated-application checks before copying anything. The [Pi 1.10.0 maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) records the installed versions, verified package hashes and rollback steps.

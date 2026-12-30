@@ -198,7 +198,7 @@ Every stored request and response passes deep redaction covering `GOOGLE_CLOUD_A
 
 ## Tests
 
-Deterministic, no network:
+Pi runs this extension under Node. The offline suite imports `bun:test` and needs a Bun test runner. See the [openSUSE test inventory](../../../docs/changelogs/opensuse-migration-dec-2026.md#bun-references).
 
 ```bash
 cd agent/extensions/web-search && bun test
