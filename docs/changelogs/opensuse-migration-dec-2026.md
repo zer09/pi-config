@@ -95,3 +95,7 @@ Use `gcloud auth login --no-launch-browser` with the [isolated search profile](.
 Removed the complete skill directory, including the browser editor and its server, and cleaned up the maintenance index, policy, tests and references. The delegated allowlist did not change. The browser harness and other design and walkthrough skills remain available.
 
 All 40 remaining skill directories passed validation and matched the inventory. Pi 1.10.0 discovered all 40 without diagnostics. Only `crit` requires explicit invocation. The offline rerun passed 490 root tests, 1,653 delegated tests and eight discovery and guidance tests. The Pi 1.5.2 resource fixture passed syntax checking only.
+
+## Private state in a Git checkout
+
+A checkout used as `~/.pi` shares its working tree with local Pi state. The original ignore rules missed `agent/mcp-auth.json`, `agent/mcp.json`, `agent/oauth.json` and `agent/crashes.json`. None were tracked. MCP remains disabled. The new rules keep these paths out of ordinary staging while preserving the tracked settings, models and Blackhole configuration.

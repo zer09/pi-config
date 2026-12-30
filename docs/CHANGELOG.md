@@ -1,5 +1,9 @@
 # Changelog
 
+## Keep local Pi credentials and crash reports out of Git
+
+The [runtime state exclusions](../README.md#what-should-not-be-committed) now cover Pi 1.10.0's MCP token store and server configuration, legacy OAuth credentials and crash reports.
+
 ## Remove the explicit-only frontend design skill
 
 Removed its browser editor, local server, scripts, references, and maintenance guide. The [skill inventory](skills/installed-skills-trim-verdict.md) now contains 40 entries. Crit is the only local skill that requires explicit invocation.
