@@ -1,5 +1,9 @@
 # Changelog
 
+## Verify the native Pi configuration
+
+[Offline verification](changelogs/opensuse-migration-dec-2026.md#offline-verification) covered direct Pi startup, command discovery, session resume, browser policy, Blackhole settings and Google Cloud CLI selection. The README now separates the tracked configuration from the packages needed for a full installation.
+
 ## Locate remaining Bun dependencies
 
 The [Bun inventory](changelogs/opensuse-migration-dec-2026.md#bun-references) distinguishes tests that run under Bun from Node checks that look for packages in the old global directory. Pi startup uses Node.

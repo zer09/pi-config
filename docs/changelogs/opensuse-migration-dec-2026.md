@@ -1,6 +1,6 @@
 # Native openSUSE migration, December 2026
 
-The migration starts from `8940a4b` on 30 December. The repository contains the configuration under review. The native workstation runs Pi 1.10.0 through npm under NVM.
+The migration starts from `8940a4b` on 30 December 2026 on branch `opensuse-migration-dec-2026`. The repository contains the configuration under review. The native workstation runs Pi 1.10.0 through npm under NVM.
 
 ## Start Pi directly
 
@@ -12,7 +12,7 @@ The wrapper tests and the synthetic Windows launcher case in the Pi 1.5.2 checks
 
 ## Use the default theme
 
-Pi can select a light and dark pair based on terminal colors. This configuration leaves the choice unset. The [retained extension](../../agent/extensions/theme-overrides/) has no discoverable entry point. The exclusion also protects installs with a leftover `index.ts`. For a previous installation, move old custom `dark.json` and `light.json` files out of the active themes directory.
+Pi 1.10.0 defaults to `system` and uses terminal colors. It also supports an optional light and dark pair. This configuration leaves the choice unset. The [retained extension](../../agent/extensions/theme-overrides/) has no discoverable entry point. The exclusion also protects installs with a leftover `index.ts`. For a previous installation, move old custom `dark.json` and `light.json` files out of the active themes directory.
 
 The discovery check now uses the existing delegated-loop exclusion and verifies that a stale theme entry cannot load. The earlier check expected a delegated loop even though settings already disabled it.
 
@@ -67,3 +67,20 @@ To reproduce the original list with line numbers, run the following command from
 ```sh
 git grep -inE '(^|[^[:alnum:]_])bun([^[:alnum:]_]|$)|bun_install|bunx|bunfs' a7dc805 -- agent docs findings
 ```
+
+## Offline verification
+
+Pi 1.10.0 ran under Node 26.15.1 in a network-isolated Linux Bubblewrap sandbox with an empty home. For package checks, the sandbox mounted a disposable copy of dependencies from the 27 December WSL backup. The four top-level package trees matched the [recorded SHA-256 identities](pi-1.10.0-sequential-maintenance.md) for repaired Blackhole 0.5.20, BTW 0.9.1, Browser Harness 0.19.2 and stock Claude Bridge 0.13.3. The host SDK came from the native npm Pi installation. The backup supplied Bun 1.4.5 only for the three Bun suites.
+
+| Check | Result |
+| --- | --- |
+| `pi --offline --no-approve --no-session --mode rpc` against a temporary configuration | `get_state` and `get_commands` succeeded. Three prompts, `/fastlane`, `/btw` and `/browser-setup` appeared. Neither retired command appeared. Settings were unchanged after exit. |
+| `node --test agent/tests/retired-*.test.mjs agent/pi-browser-harness/policy.test.mjs` | 14 passed. Five local extensions, four local tools, no retired imports, no custom themes. Synthetic reload, tree navigation and resume passed. |
+| Node extension tests | 78 GitHub CI tests and 10 delegated documentation and typecheck-driver tests passed. The Fastlane, footer and Codex alias test scripts passed. |
+| Bun suites in separate processes | 459 web search, 16 retained theme and 12 Linear generator tests passed. |
+| Blackhole config | The 0.5.20 loader returned `showPreCompactionMessage: false` with the shell override unset. |
+| Google Cloud CLI | The real CLI read an empty disposable profile. A separate Node check chose a test executable in the Linuxbrew directory and ignored a project executable earlier on the parent PATH. |
+
+In the empty offline profile Pi reported no matches for `openai-codex/gpt-6.2-sol`, `openai-codex/gpt-6.3-astra` and `orcarouter/deepseek/deepseek-v4-flash-free`. Model selection and credentials were left alone. No live model call, Google login, browser connection or interactive terminal color check was performed. The historical Pi 1.5.2 upgrade fixtures were syntax-checked only.
+
+This work changes the repository. It leaves the live Pi directory, shell configuration and global packages untouched.
