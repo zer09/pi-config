@@ -63,12 +63,12 @@ async function fixture(t, before = () => {}) {
   const starts = [], errors = [], frames = [], held = [];
   const loader = new pi.DefaultResourceLoader({ cwd, agentDir, settingsManager, noExtensions: true, noSkills: true,
     noPromptTemplates: true, noContextFiles: true, noThemes: true,
-    additionalExtensionPaths: [join(repository, "agent/extensions/footer/index.ts"), join(repository, "agent/extensions/theme-overrides/index.ts")],
+    additionalExtensionPaths: [join(repository, "agent/extensions/footer/index.ts"), join(repository, "agent/extensions/theme-overrides/manual.ts")],
     extensionFactories: [extension => { extension.on("before_agent_start", async (event, ctx) => { starts.push(structuredClone(event)); await before(event, ctx); }); }],
   });
   await loader.reload();
   assert.deepEqual(loader.getExtensions().errors, []);
-  const themeExtension = loader.getExtensions().extensions.find(extension => extension.path.endsWith("theme-overrides/index.ts"));
+  const themeExtension = loader.getExtensions().extensions.find(extension => extension.path.endsWith("theme-overrides/manual.ts"));
   assert.ok(themeExtension);
   assert.deepEqual([...themeExtension.commands.keys()], ["theme-sync"]);
   assert.equal(themeExtension.handlers.size, 0, "the real loader must not add startup hooks or polling");
@@ -135,7 +135,7 @@ test("native target bindings and strict production theme/ExecResult fixture cont
       "@earendil-works/pi-ai": [join(modules, "@earendil-works/pi-ai/dist/index.d.ts")],
       "@earendil-works/pi-tui": [join(modules, "@earendil-works/pi-tui/dist/index.d.ts")],
     } };
-  const production = ["index.ts", "apply-override.ts", "system-appearance.ts", "system-commands.ts", "theme-state.ts"].map(file => join(repository, "agent/extensions/theme-overrides", file));
+  const production = ["manual.ts", "apply-override.ts", "system-appearance.ts", "system-commands.ts", "theme-state.ts"].map(file => join(repository, "agent/extensions/theme-overrides", file));
   function check(source, files) {
     const host = ts.createCompilerHost(options), original = host.getSourceFile.bind(host);
     host.getSourceFile = (file, language, ...args) => file === filename ? ts.createSourceFile(file, source, language) : original(file, language, ...args);
@@ -247,7 +247,7 @@ test("native schema validation and initial/reload theme loading preserve both tr
   fs.mkdirSync(join(dir, "themes"));
   const palettes = { dark: "f149ebdbff483936c50c2d44dc89fed4096dfdf9cc27bd570bdac521a5a65d8f", light: "b931597a1b3d390dbeb44e0fedb96eeb7c37060e41d0e3682044ddd3c88a4faf" };
   for (const name of ["dark", "light"]) {
-    const path = join(repository, "agent/themes", `${name}.json`), data = json(path);
+    const path = join(repository, "archive/themes", `${name}.json`), data = json(path);
     assert.equal(data.$schema, schema.$id); assert.ok(validate(data), JSON.stringify(validate.errors)); validateThemeJson(name, data);
     const invalid = { ...data, colors: { ...data.colors, unknownToken: "#123456" } };
     assert.equal(validate(invalid), false); assert.throws(() => validateThemeJson(name, invalid), /Invalid theme/);

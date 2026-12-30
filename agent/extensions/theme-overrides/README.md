@@ -1,6 +1,8 @@
 # theme-overrides
 
-Pi starts through its standard executable. This extension registers a manual `/theme-sync` command and performs no startup probe or background polling. A manual sync updates the running TUI without writing settings. It respects an explicit `--use-theme` choice.
+**Disabled on native openSUSE.** Pi uses its built-in themes. The old entry point is excluded in [settings](../../settings.json) in case a previous installation still has it. The implementation lives in `manual.ts` outside automatic discovery. The custom palettes are [archived](../../../archive/themes/) outside the agent directory.
+
+The notes below describe the retained code. No command, startup hook or appearance probe runs from this extension in the current configuration.
 
 ## Fixed behavior
 
@@ -22,9 +24,6 @@ Only `/theme-sync` executes these one-shot local probes through Pi's extension A
 | WSL           | The same one-shot Windows `reg.exe` query through Windows interop                                            |
 | OrbStack      | `mac defaults read -g AppleInterfaceStyle`                                                                   |
 
-## Troubleshooting
+## Before reactivation
 
-- **Theme does not change:** run `/theme-sync`; system changes no longer trigger automatic runtime updates. Make sure the active and saved themes are managed, and no explicit `--use-theme` was supplied.
-- **Linux does not switch:** ensure a DBus session and `xdg-desktop-portal` are available.
-- **WSL does not switch:** ensure `reg.exe` is available at `/mnt/c/Windows/System32/reg.exe` or on PATH.
-- **Theme changes without `/theme-sync`:** check for another auto-theme extension or Pi's terminal-following theme selection.
+The Linux probe maps both 0 and 2 to light. The desktop portal returned 0 (no preference) on this workstation. Preserve the existing theme when there is no preference and verify the probe against the desktop before restoring the command.

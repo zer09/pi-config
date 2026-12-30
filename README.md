@@ -12,13 +12,13 @@ The tracked config root is `agent/`, which maps to the local Pi agent config dir
 
 | Path                       | Purpose                                                                                                              |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `agent/settings.json`      | Main Pi settings: configured packages, enabled models, default provider/model, thinking level, theme, and transport. |
+| `agent/settings.json`      | Main Pi settings: configured packages, enabled models, default provider/model, thinking level and transport. |
 | `agent/claude-bridge.json` | Claude Bridge package config; keeps the provider installed while disabling the AskClaude delegate tool.              |
 | `agent/AGENTS.md`          | Global agent instructions, communication preferences, safety defaults, and tool-routing rules.                       |
 | `agent/extensions/`        | Local TypeScript Pi extensions.                                                                                      |
 | `agent/skills/`            | Local runtime skills, references, scripts, and agent metadata.                                                       |
 | `agent/prompts/`           | Slash-command prompt templates.                                                                                      |
-| `agent/themes/`            | Custom `dark` and `light` Pi themes.                                                                                 |
+| `archive/themes/`          | Inactive palettes outside Pi discovery.                                                                                 |
 | `agent/pi-blackhole/`      | pi-blackhole config, local patch notes, and patch reapply helpers.                                                   |
 | `agent/pi-btw/`            | Local pi-btw patch helper, notes, and offline regression tests.                                                     |
 | `agent/pi-claude-bridge/`  | Historical Claude Bridge ordering repair notes. The installed package is stock.                                   |
@@ -36,9 +36,9 @@ Current defaults:
 | Setting                | Value                       |
 | ---------------------- | --------------------------- |
 | Default provider       | `openai-codex`              |
-| Default model          | `gpt-6.2-sol` (GPT-6.3 Astra also enabled) |
+| Default model          | `gpt-6.3-astra` |
 | Default thinking level | `xhigh`                     |
-| Theme                  | `dark` |
+| Theme                  | Pi default, no saved selection |
 | Transport              | `websocket-cached`          |
 
 The existing `enabledModels` selection and provider/account aliases remain authoritative in `agent/settings.json`. TUI mode remains `regular`; cache warming remains `off`.
@@ -99,7 +99,7 @@ Local extensions normally live under `agent/extensions/`. The [browser policy](a
 | `fastlane/`        | Session toggle for eligible Codex Fast mode via `/fastlane`; publishes active state consumed by `footer`. Delegated children use runtime-only `--fastlane` when `delegate_run.fastlane` is explicitly true, with child-owned eligibility and protected tiers; parent/footer state stays unchanged.                                             |
 | `openai-codex-aliases/` | Config-driven native provider aliases that keep separate Codex accounts, credentials, histories, and cached WebSocket identity. |
 | `claude-bridge-provider/` | Delegated-child entry (`delegate-entry.ts`) that loads the installed `pi-claude-bridge` package so `claude-bridge/*` routes exist in delegates. Forwards only provider and hook registration (AskClaude never reaches a child), commits nothing if activation fails, and skips the bridge in repositories with a project `.pi/claude-bridge.json`. Claude Code still loads project `.claude/` settings and hooks, so use `claude-bridge/*` delegate routes in trusted repositories only (ADR 0010). Not auto-discovered: the parent loads the package through `agent/settings.json`. |
-| `theme-overrides/` | Manual `/theme-sync` command for an interactive session. |
+| `theme-overrides/` | Disabled. The old `/theme-sync` command stays outside discovery. |
 
 ### Retained-but-retired CodeGraph and Context Mode
 
@@ -121,14 +121,9 @@ Extension-specific docs live inside the extension directories where available. R
 
 ## Themes
 
-Custom themes live in:
+Run `pi` directly. Pi chooses its built-in theme. This repository sets neither a theme nor a theme pair. The [previous palettes](archive/themes/) stay outside the agent directory, and [theme-overrides](agent/extensions/theme-overrides/) is disabled.
 
-```text
-agent/themes/dark.json
-agent/themes/light.json
-```
-
-Start Pi directly with `pi`. The manual `/theme-sync` command can query system appearance once. Pi receives the original arguments without a shell function or startup script.
+For a one-run preview of Pi's [terminal-based switching](https://docs.earendil.com/pi/latest/themes), use `pi --use-theme light/dark`. The light theme comes first. This command leaves settings unchanged.
 
 ## Prompt templates
 

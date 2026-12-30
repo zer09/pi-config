@@ -1,5 +1,9 @@
 # Changelog
 
+## Use Pi's built-in themes
+
+Removed the saved theme and the automatic entry point for `theme-overrides`. The [old palettes](../archive/themes/) remain available outside Pi's theme directory.
+
 ## Native Pi startup on openSUSE
 
 Run `pi` directly. The [openSUSE migration](changelogs/opensuse-migration-dec-2026.md) removes the WSL launcher and its tests. Blackhole keeps pre-compaction notices off through its tracked configuration.
