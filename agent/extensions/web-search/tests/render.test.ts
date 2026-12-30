@@ -70,7 +70,7 @@ describe("web_search result details rendering", () => {
       answerProvider: "tavily-search", degraded: true, failureCategories: ["gcloud_auth_unavailable"],
       fallbackReason: "private stderr",
     });
-    assert.ok(line.includes("gcloud auth login"));
+    assert.ok(line.includes("gcloud auth login --no-launch-browser"));
     assert.ok(!line.includes("private stderr"));
   });
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Keep Google Cloud browser selection manual
+
+The [Google Cloud setup](../agent/extensions/web-search/README.md#isolated-google-cloud-login) and Pi's authentication hint now use `gcloud auth login --no-launch-browser`. Open the printed URL in the browser of your choice.
+
 ## Verify the Node migration on openSUSE
 
 [Final verification](changelogs/node-test-migration-dec-2026.md#final-verification) passed 2,235 Node tests, the three CommonJS extension scripts and both strict type checks. The active agent tree no longer references Bun.
