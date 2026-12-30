@@ -4,7 +4,7 @@ The migration starts from `8940a4b` on 30 December 2026 on branch `opensuse-migr
 
 ## Start Pi directly
 
-Use `pi` from PATH. There is no repository launcher, shell function, injected theme, browser port or extra Node flag. When migrating a shell separately, leave out the old `pi()` function and the `~/.pi/agent/bin` PATH entry. A fresh openSUSE shell already selects the npm executable.
+Use `pi` from PATH. There is no repository launcher, shell function, injected theme, browser port or extra Node flag. When migrating a shell separately, leave out the old `pi()` function and the `~/.pi/agent/bin` PATH entry. A fresh openSUSE shell already selects the npm executable. When copying files over an old installation, omit any stale `agent/bin/pi` script too. Pi adds its own `agent/bin` to the PATH of tool shells.
 
 Blackhole 0.5.20 reads [the existing preference](../../agent/pi-blackhole/pi-blackhole-config.json) in `src/core/unified-config.ts`. Its cosmetic output hook returns early when the preference is false. The shell needs no change. Keep the environment override unset for the tracked value to apply.
 
@@ -99,3 +99,16 @@ All 40 remaining skill directories passed validation and matched the inventory. 
 ## Private state in a Git checkout
 
 A checkout used as `~/.pi` shares its working tree with local Pi state. The original ignore rules missed `agent/mcp-auth.json`, `agent/mcp.json`, `agent/oauth.json` and `agent/crashes.json`. None were tracked. MCP remains disabled. The new rules keep these paths out of ordinary staging while preserving the tracked settings, models and Blackhole configuration.
+
+## First-run checks
+
+Three reviewers checked WSL dependencies, npm compatibility and profile activation. The remaining Windows probes belong to the disabled theme extension and its tests. The NotebookLM reference documents an optional flag. No active launcher, skill or extension requires WSL or Bun.
+
+The review used separate disposable homes and a network-isolated Pi 1.10.0 process.
+
+- **Empty cache.** A recording npm stub rejected install requests. A normal launch tried to install all four packages under `agent/npm`. With `--offline`, Pi still queried the global npm root but made no install requests. Local prompts and Fastlane loaded. BTW and Browser Harness commands were absent.
+- **Prepared checkout.** A temporary `~/.pi` symlink pointed to the checkout with verified package fixtures. The RPC checks found `/btw`, `/browser-setup`, `/fastlane` and all three local prompts. The retired commands remained absent. Settings stayed unchanged and Git reported only ignored local state. The unauthenticated model warnings described above remained.
+- **Git exclusions.** A dry run of `git add` with empty fixture files selected settings and models and skipped all four private paths. Ten local paths passed `git check-ignore`. The settings, models and Blackhole configuration stayed trackable.
+- **Regression checks.** All 490 root tests, 78 GitHub CI tests, 14 discovery, session and policy tests and three CommonJS scripts passed. Pi discovered 40 local skills without diagnostics.
+
+Offline mode limits Pi's automatic network activity. It does not sandbox extension code. These checks did not sign in, exercise providers, attach a browser or change the live profile.

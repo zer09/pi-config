@@ -25,11 +25,15 @@ The tracked config root is `agent/`, which maps to the local Pi agent config dir
 | `docs/`                    | Config changelog, upgrade notes, ADRs, and skill maintenance docs.                                                   |
 | `.gitignore`               | Boundary between tracked config and local-only runtime state, caches, secrets, and generated data.                   |
 
-## Current settings snapshot
+## First start on native openSUSE
 
 **Native openSUSE uses the npm Pi 1.10.0 executable directly.** A fresh clone contains the settings and local sources. It does not include the installed npm packages, local account state or Google Cloud login. See the [migration record](docs/changelogs/opensuse-migration-dec-2026.md) for setup differences and offline checks.
 
-The previous installation used repaired Blackhole, BTW and Browser Harness packages and stock Claude Bridge. See the [maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) for verified identities and cutover instructions. Pi can replace a mismatched exact pin with a **stock** package at startup. A matching version alone does not verify local repairs.
+**Use `pi --offline` for the first inspection of an empty profile.** A normal launch can install missing packages or replace mismatched pins with stock copies. Offline mode skips missing packages. It still runs local extensions, so use it only with a reviewed checkout.
+
+Before normal use, verify the native package tree under `agent/npm/node_modules` against the [recorded package identities](docs/changelogs/pi-1.10.0-sequential-maintenance.md#package-cutover-and-rollback). Blackhole, BTW and Browser Harness need their local repairs. Claude Bridge uses the stock package. A matching version alone does not verify those repairs. See the [first-run checks](docs/changelogs/opensuse-migration-dec-2026.md#first-run-checks) for what to expect.
+
+## Current settings snapshot
 
 `agent/settings.json` is the main tracked settings file. The snapshot below describes the pinned selection; accounts remain unchanged.
 
@@ -236,7 +240,7 @@ With npm Pi available on PATH, run `node --test agent/tests/retired-extension-di
 
 Use the five current patch helpers only on disposable, verified package extractions. On upgrade, test the required behavior against the **unmodified** package first. If upstream now provides it, retire the helper and keep the relevant behavior check. Otherwise port the helper, verify the repaired bytes and rerun its behavior, refusal and repeated-application checks before copying anything. The [Pi 1.10.0 maintenance record](docs/changelogs/pi-1.10.0-sequential-maintenance.md) records the installed versions, verified package hashes and rollback steps.
 
-Because Pi installs a mismatched exact pin automatically at startup, change a package pin in `agent/settings.json` only together with installing its verified repaired candidate. Otherwise the next fresh start installs the stock package.
+When changing package pins in `agent/settings.json`, prepare and verify the matching package tree before starting Pi online.
 
 [`agent/upgrade-checks/`](agent/upgrade-checks/README.md) holds checks for specific Pi upgrade environments, not everyday tests. Superseded patch scripts and older port tests remain in Git: `git show d752800:<old-path>` retrieves a file without restoring it into the live agent directory.
 
