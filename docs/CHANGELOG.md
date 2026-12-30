@@ -1,5 +1,9 @@
 # Changelog
 
+## Remove the explicit-only frontend design skill
+
+Removed its browser editor, local server, scripts, references, and maintenance guide. The [skill inventory](skills/installed-skills-trim-verdict.md) now contains 40 entries. Crit is the only local skill that requires explicit invocation.
+
 ## Keep Google Cloud browser selection manual
 
 The [Google Cloud setup](../agent/extensions/web-search/README.md#isolated-google-cloud-login) and Pi's authentication hint now use `gcloud auth login --no-launch-browser`. Open the printed URL in the browser of your choice.
@@ -143,7 +147,7 @@ This document summarizes local Pi configuration changes. Detailed change records
 Details: [the full preparation record](./changelogs/pi-1.5.2-full-setup-maintenance-preparation.md).
 
 - **Prepared in a separate worktree, not deployed.** Select exact Pi 1.5.2 and BTW 0.8.1; retain repaired Blackhole 0.5.15/Harness 0.13.0 and stock Bridge 0.9.3. Hold behavior-changing updates and preserve defaults, accounts, disabled/retired resources, cache warming off and `lastChangelogVersion: "1.4.0"`.
-- Maintain all 38 in-scope local skills, including Outpour; leave Impeccable unchanged. Prepare gh 2.103.3 and Crit 0.23.2 without installing them. Align already-current CLIs and retain explicit SDK/credential/cache migration holds.
+- Maintain all 38 in-scope local skills, including Outpour. Prepare gh 2.103.3 and Crit 0.23.2 without installing them. Align already-current CLIs and retain explicit SDK/credential/cache migration holds.
 - Correct App Hosting's hidden API-enablement risk before list/get. Preserve semantic/security guards and target-bound SDK, process, provider, session, prompt and theme contracts. Final SDK/bundled/unbundled RPC passes; Blackhole accounting is retained 51 plus one revised shutdown pass, not a fresh 52-case run.
 - Harness's three reproduced upstream type diagnostics, Firebase's transitive Node-engine mismatch, unperformed live/visual checks, earlier failed attempts and containment exceptions remain explicit. All changes stay unstaged; integration, installation, restart and rollback require separate authorization.
 
@@ -231,7 +235,7 @@ Details: [`docs/changelogs/pi-to-0.99.2-compatibility-preparation.md`](./changel
 
 Details: [`docs/changelogs/2026-10-01-skill-and-cli-maintenance.md`](./changelogs/2026-10-01-skill-and-cli-maintenance.md).
 
-- Completed the approved source-based maintenance of 36 Local Skills, preserving compact routers, metadata, project dependency choices, and exact hosted-action gates. Outpour remained TODO-only; Impeccable remained untouched pending future removal.
+- Completed the approved source-based maintenance of 36 Local Skills, preserving compact routers, metadata, project dependency choices, and exact hosted-action gates. Outpour remained TODO-only.
 - Upgraded the approved CLIs and Browser Harness package. Retained Browser Harness's `skills: []` filter and existing installation ownership. The parent completed the slow Astral builds/installations after a stalled delegate attempt.
 - Selectively updated Firebase, Printing Press, Directus, PostgreSQL, and CLI references. Verified Genkit's replacement origin at `genkit-ai/skills` and compared all 79 runtime source files across four language skills. Recorded intentional source no-ops and preserved the Intent Layer snapshot.
 - Reconciled 38 installed roots and 36 automatically visible catalog entries. Refreshed offline catalog attribution to 3,261 local `o200k_base` tokens without rerunning provider calibration or historical full-context totals.
@@ -292,14 +296,6 @@ Details: [`docs/changelogs/pi-0.84.1-to-0.85.1-upgrade.md`](./changelogs/pi-0.84
 - Upgraded `pi-blackhole` 0.4.5 to 0.5.1, ported percentage compaction and nullable header patches, retained source entry loading, and set the new `retainedToolOutputMaxTokens` setting to `0` to preserve prior provider-visible output behavior. Upgraded CodeGraph SDK/CLI 1.5.0 to 1.6.0; the user later rebuilt the real index at extraction 25. Kept pi-btw 0.4.1 patched, Browser Harness 0.10.2 with `skills: []`, Claude Bridge 0.6.3 with AskClaude disabled, and context-mode 1.0.169. Merged the local Cursor checkout with upstream 0.5.1 at `c42ebcf6`, preserving local ancestry while making its source tree match upstream exactly.
 - Fixed the pre-existing Codex alias test's stale Personal/Business expectation and added coverage for provider thinking metadata, `endTurn`, raw stop reasons, response IDs, and additive fields. Current delegated routing now passes 489/489; the historical five expectation failures no longer reproduce.
 - Validation stayed local: all 13 active entrypoints and 60 tools loaded through the published target SDK, wrapper/theme/footer/alias suites passed, web-search passed 366/366, context-mode 216/216 plus typecheck/fuzz, CodeGraph 70/70, Cursor 440/440 plus lint/format/build and a live Proxy rotation/model-catalog smoke, BTW 5/5, and Blackhole 1,551/1,553 with the same two inactive optional-timeout Undici harness failures before and after patches. No live delegate, paid inference, browser, auth refresh, or original-session migration ran.
-
-## 2026-08-30 — Install the locally adapted Impeccable skill
-
-- Installed the upstream Impeccable Pi payload as regular files under `agent/skills/impeccable/`, sourced from upstream commit `b0594c72d18006b5865c70eb3a97e8b04064e600` (generated skill `4.1.2`, package `3.6.1`, Apache-2.0). Classified it as `keep it` because its visual design playbooks, detector, live-mode helpers, comp gates, and image tooling are specialized and hard to reconstruct.
-- Made the broad workflow explicit-only through `disable-model-invocation: true`, added valid `agents/openai.yaml`, converted native command routing to `/skill:impeccable`, and made Markdown script examples resolve through the global Pi skill directory. Pinning and automatic Impeccable hooks are unsupported in Pi; manual detector runs and bundled degraded role references are the documented fallbacks.
-- Added local hosted-service safety overlays: anonymous choice telemetry now requires explicit authorization plus `IMPECCABLE_ALLOW_TELEMETRY=1`, and billed OpenAI image generation now requires explicit authorization plus `IMPECCABLE_ALLOW_IMAGE_API=1` after disclosure of any uploaded `--ref` images. Fake-image validation remains network-free. Blind upstream install/update commands are prohibited because they would erase local overlays.
-- Added `docs/skills/impeccable-update-process.md`, updated the skill inventory, maintenance index, README, and context-cost accounting, and placed `impeccable` in the delegated resource policy's excluded partition until child browser, visual, hosted-service, and recursive workflow support receives a separate review.
-- Validation: target and all 35 Local Skill validators passed; all 120 bundled JavaScript/MJS files passed `node --check`; offline fake-image, blocked real-image, and telemetry-default-off smokes passed; the focused delegated resource suite passed 46/46; secret, path, symlink, cache, whitespace, and diff checks passed. The final five-member review gate reported no blocking findings after Pi-native-agent fallback wording and one upstream secret-shaped placeholder were corrected. The full delegated extension suite remains at 485/490 because of five pre-existing provider-routing expectation failures in untouched routing files. No live browser, network, telemetry, image upload, or billed API smoke was run.
 
 ## 2026-08-29 — Delegated schema-8 diagnostic report persistence
 

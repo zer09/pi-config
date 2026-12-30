@@ -154,7 +154,7 @@ Important skill groups include:
 - Firebase, Firestore, Firebase Auth, Firebase Hosting, Firebase App Hosting, Firebase Data Connect, and Genkit guidance
 - Python tooling skills for `uv`, `ruff`, and `ty`
 - database skills for Postgres and MySQL
-- Figma, Impeccable frontend design, and OpenAI-derived skills
+- Figma and OpenAI-derived skills
 - session handoff and local continuity workflows. Delegated Pi and Z.AI loops depend on the disabled delegated extension.
 - skill creation and maintenance workflows
 

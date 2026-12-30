@@ -105,7 +105,6 @@ Installing a new skill means:
 - `gh-cli-update-process.md`: update workflow for the generated GitHub CLI skill and its command references.
 - `grill-with-docs-usage.md`: usage reference for initializing CONTEXT.md and applying ADR guidance in other repos.
 - `intent-layer-update-process.md`: update workflow for the Crafter Station Intent Layer skill.
-- `impeccable-update-process.md`: update workflow for the locally adapted, explicit-only Impeccable frontend design skill.
 - `linear-cli-update-process.md`: update workflow for the Linear CLI skill.
 - `mattpocock-skills-update-process.md`: update workflow for the remaining Matt Pocock engineering skills.
 - `minimax-cli-update-process.md`: retired-skill notes and reinstall checklist for the former MiniMax CLI skill.
@@ -120,10 +119,6 @@ Installing a new skill means:
 - `pp-klaviyo-update-process.md`: update workflow for the Printing Press Klaviyo CLI skill.
 - `pp-posthog-update-process.md`: update workflow for the Printing Press PostHog CLI skill.
 - `refine-linear-task-update-process.md`: retired-skill notes and reinstall checklist for the former Linear task refinement skill.
-
-## Deferred maintenance
-
-- `impeccable` is excluded from the current update and remains untouched, explicit-only, pending future removal. This exclusion does not authorize removal.
 
 ## Retired skills
 

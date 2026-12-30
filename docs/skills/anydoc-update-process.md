@@ -52,7 +52,7 @@ npm_config_offline=true uv run --no-project --offline python <skill-dir>/scripts
 ## Manual sync
 
 1. Start with the [maintenance README](README.md), [local invariants](local-skill-update-invariants.md), [slimming process](skill-slimming-process.md), and [ADR 0020](../adr/0020-gpt-6-astra-skill-maintenance-policy.md).
-2. Load `skill-creator` and `gh-cli`. Inspect local changes before editing. Preserve user changes and the deferred Outpour/Impeccable exclusions.
+2. Load `skill-creator` and `gh-cli`. Inspect local changes before editing. Preserve user changes and keep unrelated skill updates separate.
 3. Use authenticated `gh` with native `bash` and bounded output from the repository root. Fetch the pinned source for comparison with these read-only commands:
 
    ```bash
@@ -96,7 +96,7 @@ GIT_OPTIONAL_LOCKS=0 git diff --check
 
 The helper suite uses mocks and a sandbox fake npx, not the installed AnyDoc CLI or network. Two launcher methods also use installed uv with the existing interpreter, offline safety settings, and blocked Python downloads. Each runs from a nested synthetic caller project with an unresolved dependency, both without and with existing lock/venv markers. Snapshots include symlink text without following interpreter targets; cleanup removes links, never targets. Missing uv skips only the launcher methods. Test children receive a clean environment with no key or a clearly synthetic test credential. The suite covers local stdout/file output, one retry, official-only destinations, missing keys, opt-out, exact stdin replay, argument/format/output preservation, unsafe outputs, error boundaries, redaction, standalone invocation, timeout, and closed downstream pipes. Fake calls do not prove live service behavior or agent privacy judgment.
 
-Also check all skill frontmatter/UI metadata, changed local Markdown links, the inventory/root count, and the exact four-file tree. Scan changed files and staged diff for home paths, secret-like values, placeholders, and generated artifacts without displaying secret values. Confirm that the Git index and unrelated user changes remain unchanged. Preserve the 39-root/38-classified inventory and deferred Outpour/Impeccable exclusions.
+Also check all skill frontmatter/UI metadata, changed local Markdown links, the inventory/root count, and the exact four-file tree. Scan changed files and staged diff for home paths, secret-like values, placeholders, and generated artifacts without displaying secret values. Confirm that the Git index and unrelated user changes remain unchanged. Compare the skill directories with the [tracked inventory](installed-skills-trim-verdict.md).
 
 For future CLI source/version changes, repeat native local regressions with synthetic CSV, RTF, DOCX, image-only/mixed PDF, stdin, format overrides, output, and generic usage/read failures. Use an already cached pinned package, strip the real key, and block external OCR fetches; do not retrieve packages without separate authority. A hosted simulation requires separately authorized test-only loopback interception and a synthetic credential. Verify whole-PDF bytes, multipart fields, environment-key authentication, and exactly one request; test auth, credits, rate-limit, service, network, and missing-Markdown failures. Production endpoint restrictions must remain official-only.
 
@@ -134,7 +134,7 @@ Original fixture hashes stayed unchanged. Native `read` confirmed the four-line 
 
 Target validation and all **39** installed Local Skill validators passed, including the deferred Outpour root for validation only. The inventory has **38** classified roots plus one blank Outpour row. Metadata, 13 changed-file local Markdown links, changed-file scans, the two-file runtime tree, and whitespace checks passed. The Git index stayed unchanged. Check these again on every later sync rather than treating this installation record as future proof.
 
-Context Mode rejected a bare shell loop before execution because its environment prefix preceded `for`. A Python launcher then ran the same validators successfully. The inventory audit initially compared the authorized count/date change as if it were exclusion text; correcting that matcher confirmed unchanged Outpour and Impeccable exclusions.
+Context Mode rejected a bare shell loop before execution because its environment prefix preceded `for`. A Python launcher then ran the same validators successfully. The inventory audit initially compared the authorized count/date change as if it were exclusion text; correcting that matcher confirmed the original exclusions.
 
 ### Semantic review and evidence limits
 
@@ -145,8 +145,8 @@ Context Mode rejected a bare shell loop before execution because its environment
 - Fixtures cover CSV, RTF, and one image-only PDF, not every advertised format, malformed-document variant, platform, or large-document workload.
 - The loopback counter and reject-mode results support the local OCR boundary. They are not network-wide monitoring or evidence of hosted OCR correctness, billing, quotas, or service privacy. Hosted OCR tests against a real service are prohibited for this installation.
 - At installation, runtime examples preserved upstream's unpinned npm command. The later wrapper pins `0.2.4`; repeat native regressions before updating that pin.
-- The artifact scan found pre-existing `impeccable/node_modules` and `skill-creator/scripts/__pycache__/quick_validate.cpython-314.pyc` (August/September timestamps). These remain untouched. No generated artifacts exist in the new skill; Python checks used `-B`.
-- Outpour remediation and Impeccable removal remain deferred and untouched.
+- The artifact scan found pre-existing dependency and Python caches. The check left both untouched. No generated artifacts exist in the new skill; Python checks used `-B`.
+- Outpour remediation was deferred during this pass.
 
 ## Historical declarative automatic-retry policy evidence
 
@@ -165,7 +165,7 @@ A task-created temporary reference harness ran **37 passing checks** with **9 lo
 
 Every test launcher removed the real key; test children received no key or only a clearly synthetic credential. A Node fetch guard allowed only the isolated loopback Parse URL. No real Firecrawl request, real user document, source fetch, package retrieval, or installation occurred. Test artifacts stayed outside the repository and were removed after symlink checks.
 
-The policy cases and routing/opt-out review are reference-harness tests plus semantic review, not proof of model execution. No model benchmark or real hosted OCR test ran. The historical format/platform/large-document and unpinned-runtime-version limits above still apply. Outpour and Impeccable remain deferred and untouched.
+The policy cases and routing/opt-out review are reference-harness tests plus semantic review, not proof of model execution. No model benchmark or real hosted OCR test ran. The historical format/platform/large-document and unpinned-runtime-version limits above still apply.
 
 ## Bundled-wrapper acceptance evidence
 
@@ -181,7 +181,7 @@ Redaction-order remediation applies the existing case-insensitive credential-URL
 
 Exact-value overlap remediation replaces sequential substitutions with one escaped, longest-first alternation per byte/string stage and callback replacements. Three added methods cover key prefixes, interior path/query overlaps, reverse/identical values, replacement-marker text, regex metacharacters, repeated endpoint occurrences, and invalid UTF-8. The three methods failed 48 subcases before the fix; all passed afterward. The first corrected run found two test assertions that incorrectly exempted URL-stage marker text from existing exact-key masking, plus a Ruff loop-binding error in the snapshot fixture. Correcting those assertions and binding the fixture's project retained the two-stage contract; tests and lint passed. Existing URL/key, whitespace, path, endpoint, retry, and unchanged-Markdown controls still pass. The two launcher methods first rejected the old documented examples, then passed with isolated normal and explicit offline/no-network launchers. All caller snapshots, including existing lock/venv markers and interpreter links, stayed unchanged. No sync, download, network access, real service request, or real key was used. Focused offline Ruff, target/all 39 validators, metadata/local-link/scans/artifact/whitespace checks passed; staging stayed unchanged.
 
-Human/agent selection of `--no-ocr` for sensitive data or explicit opt-outs remains a policy boundary, not automatic content classification. Buffering, stable-filesystem, non-atomic output, non-POSIX cleanup, native-format coverage, and live-service limits remain as documented above. Independent review is a separate parent gate, not implementation approval. Outpour and Impeccable remain excluded and untouched.
+Human/agent selection of `--no-ocr` for sensitive data or explicit opt-outs remains a policy boundary, not automatic content classification. Buffering, stable-filesystem, non-atomic output, non-POSIX cleanup, native-format coverage, and live-service limits remain as documented above. Independent review is a separate parent gate, not implementation approval.
 
 ## Upstream MIT notice
 

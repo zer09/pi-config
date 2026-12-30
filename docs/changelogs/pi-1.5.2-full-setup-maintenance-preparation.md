@@ -49,11 +49,11 @@ The baseline locks bind 287 entries and 236 installed entries to official archiv
 
 Defaults, aliases/accounts, models, routing, `max` thinking, regular TUI, themes, wrapper argv/bypass behavior, `websocket-cached`, and explicit cache warming off remain. Harness retains object-form `skills: []`. The runtime child has five ordered extensions and seven active tools; its catalog has two extensions. MCP, llama.cpp, codemode and tool-search stay disabled. CodeGraph, Context Mode and their prompt/CLIs remain retired; their source/data are preserved, not executed.
 
-The final SDK parent loads eleven production entries, 39 local roots plus BTW's package skill, and no skill collisions. The two explicit-only local roots remain `crit` and `impeccable`. Fresh bundled/unbundled RPC parents each report 57 registered and 53 active tools, including 42 browser tools. Runtime children expose seven active tools; catalog children expose four core tools. Test-only commands/providers are not production inventory claims.
+The final SDK parent loads eleven production entries, 39 local roots plus BTW's package skill, and no skill collisions. Two local roots were explicit-only at the time. Fresh bundled/unbundled RPC parents each report 57 registered and 53 active tools, including 42 browser tools. Runtime children expose seven active tools; catalog children expose four core tools. Test-only commands/providers are not production inventory claims.
 
 ## Every local skill
 
-There are 39 retained/classified roots: 38 maintained here and Impeccable expressly excluded. No root was added, removed or renamed. Source comparison does not mean wholesale synchronization or SDK migration. Local overlays, licenses/notices, descriptions/UI tokens, progressive disclosure, exact hosted-write authority and project package managers remain.
+This pass maintained 38 of the 39 classified roots. No root was added, removed or renamed. Source comparison does not mean wholesale synchronization or SDK migration. Local overlays, licenses/notices, descriptions/UI tokens, progressive disclosure, exact hosted-write authority and project package managers remain.
 
 Source keys below identify exact compared inputs, all from authenticated GitHub/Git-blob evidence under `RUN/evidence/skills` unless noted:
 
@@ -96,7 +96,6 @@ Source keys below identify exact compared inputs, all from authenticated GitHub/
 | `firebase-security-rules-auditor` | FB. | No-op; retain read-only Firestore audit scope, not new Storage scope/dependencies. |
 | `gh-cli` | Official gh 2.103.3 help. | Refresh 23 manuals and add seven artifact manuals; preserve authenticated gh and write authority. |
 | `grill-with-docs` | MP. | No-op; keep one material question, evidence-first bounded planning and explicit documentation authority. No mandatory extra delegates. |
-| `impeccable` | Excluded. | Unchanged, including its existing explicit-only classification; no helpers executed. |
 | `improve-codebase-architecture` | MP. | No-op; preserve domain/ADR grounding, candidate pause and read-only scope. Fresh-context wording adds no required runtime change. |
 | `intent-layer` | IL. | Retained snapshot; three existing measurement helpers pass syntax and synthetic local checks. |
 | `linear-cli` | Installed 3.1.0/source help. | Update grammar and generated references; preserve full unfiltered native issue reads and exact mutation authority. |
