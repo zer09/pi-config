@@ -34,6 +34,8 @@ The [retirement decision](../adr/0010-delegated-child-resource-isolation.md#pare
 
 ## Bun references
 
+**Historical inventory.** The [Node test migration](node-test-migration-dec-2026.md) supersedes the runner requirements and package paths below. Use `npm test` from the repository root for the current offline suites.
+
 At `a7dc805`, 44 tracked files under `agent/` mention Bun. The current Pi launcher and the five enabled local extensions run on Node. No Bun installation or test port is part of this migration.
 
 ### Tests that require Bun

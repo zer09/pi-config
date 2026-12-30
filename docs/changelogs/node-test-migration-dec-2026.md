@@ -2,6 +2,12 @@
 
 This work starts at `dca3ff0` on `opensuse-migration-dec-2026`. The [openSUSE audit](opensuse-migration-dec-2026.md#bun-references) recorded three test suites that needed Bun and several Node checks that looked for its global packages. The migration uses the Node test runner and npm. Test fixtures stay offline.
 
+## Run the checks
+
+From the repository root, run `npm test` with Node 22.19 or newer. No local dependency installation is needed. Web search runs in its own npm script so its TypeScript loader stays scoped to that suite. The remaining process runs theme, Linear and npm host tests.
+
+Use the [README](../../README.md#what-to-run-after-an-extension-change) for additional checks that need an installed SDK or package fixtures. Installing the configuration, signing in to providers and enabling extensions are separate operations.
+
 ## Linear documentation tests
 
 Run `node --test agent/skills/linear-cli/scripts/generate-docs.test.ts` from the root. Node strips types from the generator before running it in the existing VM with a mock filesystem and mock commands. All 12 tests passed, including the help round trip and the three failure-before-write cases. The Linear skill passed local validation. No live CLI, account, regenerated reference or new dependency was needed.
@@ -47,3 +53,7 @@ The Pi 1.5.2 sandbox checks now reject hidden directories under the workstation 
 The Impeccable Live guide gives an npm development-server example. Its browser script changed only in comments. Printing the old and new JavaScript without comments produced identical code. All 41 skill directories passed local validation.
 
 The npm package records in the [Linear](../skills/linear-cli-update-process.md#native-opensuse) and [Notion](../skills/notion-update-process.md#native-opensuse) guides describe upstream comparisons and previous installations. On this host the selected Linear executable is under Cargo and the selected Notion CLI is a Homebrew cask. Neither installation was changed. Dated records retain the package manager names that applied at the time.
+
+## Root test command
+
+The private ESM package defines only the test script and Node baseline. `npm test` passed all 490 cases in the empty, offline home with no project dependencies. This includes 459 search, 16 theme, 12 Linear and three npm host tests. Node 26.15.1 emits an experimental API warning when the Linear fixture calls `stripTypeScriptTypes`.

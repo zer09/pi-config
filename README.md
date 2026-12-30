@@ -230,7 +230,7 @@ Package reinstalls can overwrite Blackhole, BTW and Harness repairs. Review thei
 
 ### What to run after an extension change
 
-The [Bun inventory](docs/changelogs/opensuse-migration-dec-2026.md#bun-references) lists the three suites that need Bun and the package paths to supply for Node checks on an npm installation.
+From the repository root, run `npm test` with Node 22.19 or newer. This runs the offline web search, theme and Linear suites and the npm package lookup checks. No `npm install`, Pi account or provider credentials are needed. The [Node migration guide](docs/changelogs/node-test-migration-dec-2026.md) lists the individual commands and compiler overrides.
 
 With npm Pi available on PATH, run `node --test agent/tests/retired-extension-discovery.test.mjs agent/tests/retired-tool-guidance.test.mjs` in a fresh checkout. The [npm host checks](docs/changelogs/node-test-migration-dec-2026.md#npm-package-discovery) use the installed Pi SDK by default. Once the verified packages are available under `agent/npm`, run `node --test agent/tests/retired-*.test.mjs` to include the offline package smoke test. The smoke test uses a disposable session to check reload, tree navigation and resume. It checks package identities and expected tools, not an exact tool count. It needs the installed packages, Node and Linux bubblewrap. Extension-owned suites stay with their extensions; the delegated loop discovers `tests/*.test.ts` through its `npm test` script.
 
