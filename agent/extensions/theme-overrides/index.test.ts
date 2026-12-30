@@ -13,7 +13,7 @@ mock.module("@earendil-works/pi-coding-agent", () => ({ getAgentDir: () => testA
 
 const [{ applyOverride }, { default: themeOverridesExtension }, { hasExplicitUseTheme }] = await Promise.all([
   import("./apply-override.ts"),
-  import("./index.ts"),
+  import("./manual.ts"),
   import("./theme-state.ts"),
 ])
 

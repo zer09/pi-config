@@ -1,5 +1,5 @@
 /**
- * Public Pi extension entry point for manual theme synchronization.
+ * Retained implementation for manual theme synchronization.
  *
  * The command runs only when the user requests /theme-sync.
  */

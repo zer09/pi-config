@@ -21,7 +21,8 @@
     "-builtin:tool-search",
     "-extensions/codegraph/index.ts",
     "-extensions/context-mode/src/index.ts",
-    "-extensions/delegated-pi-loop/index.ts"
+    "-extensions/delegated-pi-loop/index.ts",
+    "-extensions/theme-overrides/index.ts"
   ],
   "prompts": [
     "-prompts/codegraph-upgrade.md"
@@ -36,7 +37,6 @@
   "defaultModel": "gpt-6.3-astra",
   "defaultThinkingLevel": "xhigh",
   "cacheWarming": "off",
-  "theme": "dark",
   "transport": "websocket-cached",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-blackhole@0.5.20\",\"scope\":\"user\"}": "0.5.20",
