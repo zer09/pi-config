@@ -268,21 +268,18 @@ describe("applyOverride", () => {
     expect(setTheme).not.toHaveBeenCalled()
   })
 
-  test("distinguishes a user theme choice from the wrapper-injected default", () => {
-    expect(hasExplicitUseTheme(["--use-theme", "light"], false)).toBe(true)
-    expect(hasExplicitUseTheme(["--use-theme", "light"], true)).toBe(false)
-    expect(hasExplicitUseTheme(["--name", "--use-theme", "hello"], false)).toBe(false)
-    expect(hasExplicitUseTheme(["--", "--use-theme", "light"], false)).toBe(false)
+  test("recognizes a theme flag only in option position", () => {
+    expect(hasExplicitUseTheme(["--use-theme", "light"])).toBe(true)
+    expect(hasExplicitUseTheme(["--name", "--use-theme", "hello"])).toBe(false)
+    expect(hasExplicitUseTheme(["--", "--use-theme", "light"])).toBe(false)
   })
 
   test("does not undo an explicit per-run theme choice", async () => {
     const originalArgv = process.argv
-    const originalMarker = process.env.PI_THEME_WRAPPER_INJECTED
     const setTheme = mock(() => ({ success: true }))
     const exec = mock(async () => validLightResult())
     try {
       process.argv = [originalArgv[0]!, originalArgv[1]!, "--use-theme", "dark"]
-      delete process.env.PI_THEME_WRAPPER_INJECTED
       const controller = new AbortController()
 
       await applyOverride({ exec } as unknown as ExtensionAPI, makeContext({ setTheme }), controller.signal, () => true)
@@ -291,8 +288,6 @@ describe("applyOverride", () => {
       expect(setTheme).toHaveBeenCalledTimes(0)
     } finally {
       process.argv = originalArgv
-      if (originalMarker === undefined) delete process.env.PI_THEME_WRAPPER_INJECTED
-      else process.env.PI_THEME_WRAPPER_INJECTED = originalMarker
     }
   })
 

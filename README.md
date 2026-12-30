@@ -38,7 +38,7 @@ Current defaults:
 | Default provider       | `openai-codex`              |
 | Default model          | `gpt-6.2-sol` (GPT-6.3 Astra also enabled) |
 | Default thinking level | `xhigh`                     |
-| Theme                  | `dark` saved baseline; startup wrapper uses write-free `--use-theme` selection |
+| Theme                  | `dark` |
 | Transport              | `websocket-cached`          |
 
 The existing `enabledModels` selection and provider/account aliases remain authoritative in `agent/settings.json`. TUI mode remains `regular`; cache warming remains `off`.
@@ -99,7 +99,7 @@ Local extensions normally live under `agent/extensions/`. The [browser policy](a
 | `fastlane/`        | Session toggle for eligible Codex Fast mode via `/fastlane`; publishes active state consumed by `footer`. Delegated children use runtime-only `--fastlane` when `delegate_run.fastlane` is explicitly true, with child-owned eligibility and protected tiers; parent/footer state stays unchanged.                                             |
 | `openai-codex-aliases/` | Config-driven native provider aliases that keep separate Codex accounts, credentials, histories, and cached WebSocket identity. |
 | `claude-bridge-provider/` | Delegated-child entry (`delegate-entry.ts`) that loads the installed `pi-claude-bridge` package so `claude-bridge/*` routes exist in delegates. Forwards only provider and hook registration (AskClaude never reaches a child), commits nothing if activation fails, and skips the bridge in repositories with a project `.pi/claude-bridge.json`. Claude Code still loads project `.claude/` settings and hooks, so use `claude-bridge/*` delegate routes in trusted repositories only (ADR 0010). Not auto-discovered: the parent loads the package through `agent/settings.json`. |
-| `theme-overrides/` | Auto-switches between local `dark` and `light` themes from Windows/OS appearance. The wrapper supplies a write-free first-frame `--use-theme` default; explicit user choices win. |
+| `theme-overrides/` | Manual `/theme-sync` command for an interactive session. |
 
 ### Retained-but-retired CodeGraph and Context Mode
 
@@ -128,9 +128,7 @@ agent/themes/dark.json
 agent/themes/light.json
 ```
 
-The `theme-overrides` extension expects these themes to exist and switches between them when the host OS appearance changes.
-
-`agent/settings.json` keeps a normal saved fallback. `agent/bin/pi` passes a detected managed theme through `--use-theme` for the first frame without writing settings. Runtime theme switching remains in memory because this configuration follows Windows `AppsUseLightTheme`, which can differ from terminal color-scheme reports. An explicit user `--use-theme` choice disables the automatic override for that run.
+Start Pi directly with `pi`. The manual `/theme-sync` command can query system appearance once. Pi receives the original arguments without a shell function or startup script.
 
 ## Prompt templates
 
@@ -209,7 +207,7 @@ pi-blackhole config lives in:
 agent/pi-blackhole/pi-blackhole-config.json
 ```
 
-This config is tuned for the current daily-driver session model and local observer/reflector/dropper model setup.
+Blackhole 0.5.20 reads `showPreCompactionMessage: false` from this file. Leave `PI_BLACKHOLE_SHOW_PRE_COMPACTION_MESSAGE` unset in the shell to use the tracked preference.
 
 Local package patches are documented in:
 

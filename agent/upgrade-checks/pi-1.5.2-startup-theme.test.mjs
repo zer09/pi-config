@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { createRequire, registerHooks } from "node:module";
@@ -147,34 +146,6 @@ test("native target bindings and strict production theme/ExecResult fixture cont
   assert.deepEqual(check(text, [...production, filename]), []);
   const missing = check(text + '\nexport const missing: ExecResult = { stdout: "", stderr: "", code: 0, killed: false };', [filename]);
   assert.equal(missing.length, 1); assert.equal(missing[0].code, 2741); assert.match(missing[0].message, /truncated/);
-});
-
-test("synthetic Windows wrapper preserves quoted argv, explicit themes and management/mode bypasses", () => {
-  const dir = fs.mkdtempSync(join(tmpdir(), "pi-theme-wrapper-")), home = join(dir, "home");
-  try {
-    const fakePi = join(home, ".bun/bin/pi"), registry = join(dir, "reg.exe");
-    fs.mkdirSync(dirname(fakePi), { recursive: true });
-    fs.writeFileSync(fakePi, 'console.log(JSON.stringify({ args: process.argv.slice(2), injected: process.env.PI_THEME_WRAPPER_INJECTED }));\n');
-    fs.writeFileSync(registry, '#!/usr/bin/env node\nprocess.stdout.write("AppsUseLightTheme REG_DWORD 0x1");\n', { mode: 0o755 });
-    const args = ["--name", `literal "double" and 'single'`, "--theme", join(dir, "custom theme.json"), "--", "", "line 1\nline 2", "$(never execute)", "`never execute`"];
-    const env = { ...process.env, HOME: home, PATH: `${dir}:${process.env.PATH}`, PI_THEME_WRAPPER_INJECTED: "stale-parent-value" };
-    for (const explicit of [false, true]) {
-      const original = explicit ? ["--use-theme", "custom", ...args] : args;
-      const result = spawnSync("bash", [join(repository, "agent/bin/pi"), ...original], { encoding: "utf8", env });
-      assert.equal(result.error, undefined); assert.equal(result.status, 0, result.stderr);
-      const actual = JSON.parse(result.stdout);
-      assert.deepEqual(actual.args, explicit ? original : ["--use-theme", "light", ...original]);
-      assert.equal(actual.injected, explicit ? undefined : "1");
-    }
-    // A working light probe makes these true bypass checks, not no-evidence passes.
-    for (const original of [["auth", "login"], ["auth", "logout"], ["update"], ["install", "npm:fixture@1"],
-      ["remove", "npm:fixture@1"], ["uninstall", "npm:fixture@1"], ["config"], ["list"],
-      ["--print", "hello"], ["--mode", "json"], ["--mode=rpc"]]) {
-      const result = spawnSync("bash", [join(repository, "agent/bin/pi"), ...original], { encoding: "utf8", env });
-      assert.equal(result.error, undefined); assert.equal(result.status, 0, result.stderr);
-      const actual = JSON.parse(result.stdout); assert.deepEqual(actual.args, original); assert.equal(actual.injected, undefined);
-    }
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test("ordinary and custom starts preserve native prompt sections and only user runs start the footer timer", { timeout: 30000 }, async t => {

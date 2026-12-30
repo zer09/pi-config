@@ -1,5 +1,9 @@
 # Changelog
 
+## Native Pi startup on openSUSE
+
+Run `pi` directly. The [openSUSE migration](changelogs/opensuse-migration-dec-2026.md) removes the WSL launcher and its tests. Blackhole keeps pre-compaction notices off through its tracked configuration.
+
 ## Full search queries in Pi
 
 `web_search` and `web_code_search` now wrap long queries instead of cutting them off at 480 characters. You can read the entire query without expanding the results.
