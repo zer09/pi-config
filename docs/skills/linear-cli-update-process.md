@@ -173,14 +173,14 @@ All Linear CLI output used direct `bash`, never Context Mode. GitHub/source comp
 From the repository root:
 
 ```bash
-bun test agent/skills/linear-cli/scripts/generate-docs.test.ts
+node --test agent/skills/linear-cli/scripts/generate-docs.test.ts
 uv run --with pyyaml python agent/skills/skill-creator/scripts/quick_validate.py agent/skills/linear-cli
 deno check --no-config --no-lock --no-remote agent/skills/linear-cli/scripts/generate-docs.ts
 deno fmt --no-config --prose-wrap=never --no-semicolons --check agent/skills/linear-cli
 git diff --check -- agent/skills/linear-cli docs/skills/linear-cli-update-process.md
 ```
 
-Use the isolated temporary Deno binary when Deno is not installed. The tests execute the real generator with an in-memory `Deno` mock. They do not spawn Linear, contact a model, or inspect credentials.
+The [Node test migration](../changelogs/node-test-migration-dec-2026.md) uses `node:module` to strip the generator's types inside the offline fixture. The tests execute the real generator with an in-memory `Deno` mock. Deno is still needed to regenerate, check or format the documentation. They do not spawn Linear, contact a model, or inspect credentials.
 
 Historical results for the 2.6.0 increment:
 
