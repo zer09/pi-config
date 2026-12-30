@@ -44,7 +44,7 @@ node --import ./test-host.ts --test *.test.ts
 node typecheck.mjs
 ```
 
-Tests use `node:test`, fake monotonic time, fake sleeps, and mocked `pi.exec`. They make no GitHub calls and do not wait for real timers. The type check covers production code and tests.
+The test loader finds TypeBox under the installed npm Pi package or at the top level of the selected package directory. Tests use `node:test`, fake monotonic time, fake sleeps, and mocked `pi.exec`. They make no GitHub calls and do not wait for real timers. The type check covers production code and tests.
 
 `PI_GITHUB_CI_HOST_NODE_MODULES` selects the `node_modules` directory containing Pi and TypeBox. The test loader uses its TypeBox package; the type check uses its Pi and TypeBox declarations. `PI_GITHUB_CI_COMPILER_NODE_MODULES` selects the separate `node_modules` directory containing TypeScript and `@types/node` for the type check. Each override independently defaults to `$BUN_INSTALL/install/global/node_modules`, or `~/.bun/install/global/node_modules` when `BUN_INSTALL` is unset. Explicit missing packages or declarations fail instead of falling back. Neither helper installs dependencies.
 

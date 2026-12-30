@@ -1,31 +1,14 @@
 const assert = require("node:assert/strict");
-const { execFileSync } = require("node:child_process");
-const fs = require("node:fs");
 const Module = require("node:module");
 const path = require("node:path");
 
-function resolveGlobalNodeModules() {
-	const candidates = [];
-	try {
-		candidates.push(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim());
-	} catch {
-		// npm may be unavailable in minimal validation environments.
-	}
-	if (process.env.HOME) candidates.push(path.join(process.env.HOME, ".bun", "install", "global", "node_modules"));
-	candidates.push(path.resolve(path.dirname(process.execPath), "..", "lib", "node_modules"));
-
-	for (const candidate of candidates) {
-		if (fs.existsSync(path.join(candidate, "@earendil-works", "pi-coding-agent"))) return candidate;
-	}
-	return candidates[0];
-}
-
-const globalNodeModules = resolveGlobalNodeModules();
+const { piTestRoot } = require("../../tests/npm-host.mts");
+const globalNodeModules = piTestRoot();
 const piPackageRoot = path.join(globalNodeModules, "@earendil-works", "pi-coding-agent");
 process.env.NODE_PATH = [
 	path.join(piPackageRoot, "node_modules"),
 	globalNodeModules,
-	process.env.NODE_PATH,
+	process.env.PI_TEST_NODE_MODULES ? undefined : process.env.NODE_PATH,
 ].filter(Boolean).join(path.delimiter);
 Module._initPaths();
 

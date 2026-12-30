@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
 // Run with: node --test agent/tests/retired-session-tools.test.mjs (Linux, bubblewrap).
 if (process.argv[2] !== "--fixture") {
+  const { piTestRoot } = await import("./npm-host.mts");
   test("old sessions keep current tools without reactivating retired tools", t => {
     const agent = resolve(import.meta.dirname, "..");
-    const modules = process.env.PI_TEST_NODE_MODULES ?? join(process.env.BUN_INSTALL ?? join(homedir(), ".bun"), "install/global/node_modules");
+    const modules = piTestRoot();
     const { packages, extensions } = JSON.parse(readFileSync(join(agent, "settings.json"), "utf8"));
     // Exercise the configured npm packages and local web-search without mounting live agent state.
     const output = execFileSync("bwrap", [
@@ -20,10 +20,14 @@ if (process.argv[2] !== "--fixture") {
       "--ro-bind", join(agent, "npm"), "/tmp/agent/npm",
       "--ro-bind", join(agent, "pi-browser-harness/policy.ts"), "/tmp/agent/pi-browser-harness/policy.ts",
       "--ro-bind", join(agent, "extensions/web-search"), "/tmp/agent/extensions/web-search",
-      "--ro-bind", import.meta.filename, "/host/test.mjs", "--chdir", "/tmp/cwd",
+      // Resolve Pi's nested pi-ai first, then the flat host tree. The symlink
+      // keeps the SDK and the fixture on the same physical module instance.
+      "--dir", "/host/fixture",
+      "--symlink", "/host/node_modules/@earendil-works/pi-coding-agent/node_modules", "/host/fixture/node_modules",
+      "--ro-bind", import.meta.filename, "/host/fixture/test.mjs", "--chdir", "/tmp/cwd",
       "--setenv", "HOME", "/tmp/home", "--setenv", "PI_CODING_AGENT_DIR", "/tmp/agent",
       "--setenv", "PI_OFFLINE", "1", "--setenv", "PI_CACHE_WARMING", "off",
-      "/bin/node", "/host/test.mjs", "--fixture", JSON.stringify({ packages, extensions, cacheWarming: "off" }),
+      "/bin/node", "/host/fixture/test.mjs", "--fixture", JSON.stringify({ packages, extensions, cacheWarming: "off" }),
     ], { encoding: "utf8", timeout: 60000 });
     assert.match(output, /Verified reload, tree navigation and resume on Pi /);
     t.diagnostic(output.trim());
