@@ -37,3 +37,7 @@ Against the installed npm Pi 1.10.0 SDK and isolated TypeScript 6.0.3 and Node 2
 ## Progress timing fixture
 
 One full run recorded a 0.3 second gap for a child delay of 350 ms. The parent measures the time between observed events and rounds to tenths of a second. A small scheduling difference at the midpoint can put the result below the 0.35 second assertion. The fixture now waits 450 ms and retains both assertions for maximum and current idle time. Three consecutive focused runs passed.
+
+## Historical upgrade checks
+
+The Pi 1.5.2 sandbox checks now reject hidden directories under the workstation home, including npm caches, NVM and previous installations. They still require explicit, version-matched fixtures. The edited scripts passed Node syntax checks. The old 1.5.2 runtime and Blackhole 0.5.8 checks were not rerun.

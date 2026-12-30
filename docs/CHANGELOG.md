@@ -1,5 +1,9 @@
 # Changelog
 
+## Isolate historical upgrade fixtures
+
+The [upgrade checks](../agent/upgrade-checks/README.md) now exclude private home directories without naming a particular package manager. The Blackhole verification notes use explicit npm package paths.
+
 ## Stabilize the delegated progress test
 
 The supervisor fixture now waits 450 ms before its first checkpoint. This keeps timing jitter away from the reporting threshold. The existing assertions and runtime timing are unchanged.
