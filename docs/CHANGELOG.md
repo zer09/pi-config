@@ -1,5 +1,9 @@
 # Changelog
 
+## Locate remaining Bun dependencies
+
+The [Bun inventory](changelogs/opensuse-migration-dec-2026.md#bun-references) distinguishes tests that run under Bun from Node checks that look for packages in the old global directory. Pi startup uses Node.
+
 ## Retire the CodeGraph upgrade prompt
 
 Removed `/codegraph-upgrade` and its settings exclusion. The CodeGraph and Context Mode extensions remain disabled.
