@@ -1,5 +1,9 @@
 # Changelog
 
+## Retire the Windows Chrome setup
+
+Removed the WSL networking and Windows shortcut guide. The [browser skill](../agent/skills/pi-browser-harness/SKILL.md#required-user-setup-gate) still governs access and manual setup.
+
 ## Use Pi's built-in themes
 
 Removed the saved theme and the automatic entry point for `theme-overrides`. The [old palettes](../archive/themes/) remain available outside Pi's theme directory.
@@ -56,7 +60,7 @@ The user upgraded Pi core to 1.6.0 and pinned Blackhole 0.5.19, Harness 0.19.2 a
 
 ## Windows Chrome from Pi in WSL
 
-Documented the [Windows Chrome setup](windows-chrome-from-wsl.md) for Browser Harness 0.19.1. The user confirmed that `/browser-setup` opened its GitHub test tab in the dedicated Windows Chrome window. This checks the connection, not CPU or memory use. No Pi package or tracked launcher change was needed.
+Documented the Windows Chrome setup for Browser Harness 0.19.1. The original guide is available with `git show 8940a4b:docs/windows-chrome-from-wsl.md`. The user confirmed that `/browser-setup` opened its GitHub test tab in the dedicated Windows Chrome window. This checks the connection, not CPU or memory use. No Pi package or tracked launcher change was needed.
 
 ## Extension maintenance cleanup
 

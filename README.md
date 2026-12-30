@@ -220,7 +220,7 @@ The installed `pi-blackhole@0.5.20` loads all three guarded repairs from `index.
 
 The installed `pi-btw@0.9.1` repair lets cancellation stop runtime credential synchronization. Its version-specific helper targets verified disposable TMPDIR source, never live `node_modules`. Optional SSH remains inactive.
 
-`pi-browser-harness@0.19.2` still needs the guarded recipe-snapshot repair; the helper is rebased to 0.19.2 and the repaired package is installed. Upstream supplies per-receiving-API registration, so the old registration repair is retired. No live browser was tested. For the separately confirmed Windows connection, see [Use Windows Chrome from Pi in WSL](docs/windows-chrome-from-wsl.md).
+`pi-browser-harness@0.19.2` needs the recipe-snapshot repair. The [browser skill](agent/skills/pi-browser-harness/SKILL.md#required-user-setup-gate) describes how to check access and when the user should run `/browser-setup`. Use the intended native browser profile. This setup does not select a Windows browser or set a debugging port.
 
 `pi-claude-bridge@0.13.3` is installed stock. It removes AskClaude and forwards Pi's whole system prompt as the Claude Code preset's append. Its old prompt-ordering repair remains retired; do not reapply a historical helper. User-only Claude settings remain. Trusted-repository delegation remains required.
 
