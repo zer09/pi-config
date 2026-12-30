@@ -1,5 +1,9 @@
 # Changelog
 
+## Run the Linear documentation tests under Node
+
+The [Linear checks](skills/linear-cli-update-process.md#checks-and-historical-260-results) now use Node's test runner and built-in TypeScript support. The Deno generator and bundled references are unchanged.
+
 ## Verify the native Pi configuration
 
 [Offline verification](changelogs/opensuse-migration-dec-2026.md#offline-verification) covered direct Pi startup, command discovery, session resume, browser policy, Blackhole settings and Google Cloud CLI selection. The README now separates the tracked configuration from the packages needed for a full installation.
