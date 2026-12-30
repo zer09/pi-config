@@ -177,7 +177,7 @@ describe("isolated gcloud grounding", () => {
       const result = await search();
       assert.deepEqual(calls.map(call => call.url), ["https://api.tavily.com/search"]);
       assert.equal(result.details.answerProvider, "tavily-search");
-      assert.ok(result.details.fallbackReason.includes("gcloud auth login"));
+      assert.ok(result.details.fallbackReason.includes("gcloud auth login --no-launch-browser"));
       const stored = await readFile(responsePath(root, String(result.details.responseId)), "utf8");
       for (const secret of [token, "private-stderr", account, TEST_KEYS.google]) {
         assert.ok(!(stored + JSON.stringify(result)).includes(secret));

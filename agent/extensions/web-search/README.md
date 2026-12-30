@@ -97,13 +97,13 @@ Enable the Vertex AI API on the search project and use an account with `serviceu
   export CLOUDSDK_CONFIG="$HOME/.config/gcloud-pi"
   export CLOUDSDK_ACTIVE_CONFIG_NAME=default
   unset CLOUDSDK_CORE_ACCOUNT
-  gcloud auth login
+  gcloud auth login --no-launch-browser
   account=$(gcloud config get-value account)
   printf '%s' "${account,,}" | sha256sum
 )
 ```
 
-Confirm the account shown at login. The last command prints a fingerprint of its lowercase email, without a trailing newline in the input. Copy only the 64 hex characters. Do not copy tokens or the login code into Pi.
+Open the printed URL in your chosen browser. Confirm the account and enter the authorization code only at the CLI prompt. The last command prints a fingerprint of its lowercase email, without a trailing newline in the input. Copy only the 64 hex characters. Do not copy tokens or the login code into Pi.
 
 **Configure the global extension.** In `~/.pi/agent/extensions/web-search/config.json`, set the `google` section as follows. Replace the project ID and fingerprint. Use an absolute path or `~/` for `configDir`. Only `global` is supported. Git ignores this file, so a fresh checkout uses API-key mode until you configure it.
 

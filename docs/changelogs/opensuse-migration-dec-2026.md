@@ -86,3 +86,7 @@ Pi 1.10.0 ran under Node 26.15.1 in a network-isolated Linux Bubblewrap sandbox 
 In the empty offline profile Pi reported no matches for `openai-codex/gpt-6.2-sol`, `openai-codex/gpt-6.3-astra` and `orcarouter/deepseek/deepseek-v4-flash-free`. Model selection and credentials were left alone. No live model call, Google login, browser connection or interactive terminal color check was performed. The historical Pi 1.5.2 upgrade fixtures were syntax-checked only.
 
 This work changes the repository. It leaves the live Pi directory, shell configuration and global packages untouched.
+
+## Manual Google Cloud sign-in
+
+Use `gcloud auth login --no-launch-browser` with the [isolated search profile](../../agent/extensions/web-search/README.md#isolated-google-cloud-login). The CLI prints a URL and waits for the code. Pi shows the same flag in its fallback and error messages. The extension never starts a login on its own. All 459 search tests passed, including the rendered hint and fallback reason. The original benchmark response remains verbatim so its citation offsets stay valid.
