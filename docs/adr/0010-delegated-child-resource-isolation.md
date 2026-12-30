@@ -119,9 +119,9 @@ Routing policy and ordering, Oracle self-review prevention, role contracts, gate
 
 ### Parent retirement amendment; packages retained
 
-No package is uninstalled or disabled. `agent/settings.json` keeps `pi-browser-harness` and every other configured package. It now excludes the retained `codegraph/index.ts` and `context-mode/src/index.ts` extensions and the retained `codegraph-upgrade.md` prompt from normal parent discovery. Child isolation remains separately allowlisted.
+No package is uninstalled or disabled. `agent/settings.json` keeps `pi-browser-harness` and every other configured package. It excludes the retained `codegraph/index.ts` and `context-mode/src/index.ts` extensions from normal parent discovery. The openSUSE migration removed the previously excluded `codegraph-upgrade.md` prompt and its redundant settings entry. Child isolation remains separately allowlisted.
 
-Do not re-enable the retired resources, load them explicitly with `-e`, change child profiles to restore them, or bypass retirement with their CLIs. Use native file reads and bounded shell searches/history/diagnostics. Retain source, prompt, dependencies, indexes, state, and caches. Normal loading exclusions are not an OS security boundary. After user-authorized deployment, finish active children and restart fresh parent, child, and side sessions; do not reload or deploy during worktree preparation.
+Do not re-enable the retired resources, load them explicitly with `-e`, change child profiles to restore them, or bypass retirement with their CLIs. Use native file reads and bounded shell searches/history/diagnostics. Retain source, dependencies, indexes, state, and caches. Normal loading exclusions are not an OS security boundary. After user-authorized deployment, finish active children and restart fresh parent, child, and side sessions; do not reload or deploy during worktree preparation.
 
 ## Consequences
 

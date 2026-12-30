@@ -103,9 +103,9 @@ Local extensions normally live under `agent/extensions/`. The [browser policy](a
 
 ### Retained-but-retired CodeGraph and Context Mode
 
-**CodeGraph and Context Mode remain retired in the installed setup.** `agent/settings.json` excludes the retained entries with `-extensions/codegraph/index.ts` and `-extensions/context-mode/src/index.ts`. It also excludes the retained upgrade prompt with `-prompts/codegraph-upgrade.md`. The delegated runtime profile omits both extensions and requires exactly five entries in order: `delegated-pi-loop/index.ts`, `openai-codex-aliases/index.ts`, `web-search/index.ts`, `fastlane/index.ts`, and provider-only `claude-bridge-provider/delegate-entry.ts`. The two-entry catalog is unchanged.
+**CodeGraph and Context Mode remain retired in the installed setup.** `agent/settings.json` excludes the retained entries with `-extensions/codegraph/index.ts` and `-extensions/context-mode/src/index.ts`. The CodeGraph upgrade prompt has been removed. The delegated runtime profile omits both extensions and requires exactly five entries in order: `delegated-pi-loop/index.ts`, `openai-codex-aliases/index.ts`, `web-search/index.ts`, `fastlane/index.ts`, and provider-only `claude-bridge-provider/delegate-entry.ts`. The two-entry catalog is unchanged.
 
-Do not re-enable these resources, load them explicitly through CLI `-e` entries, alter child profiles to restore them, or bypass retirement with their CLIs. Use targeted native file reads and bounded shell searches/history/diagnostics instead. Preserve authenticated `gh` and the full unfiltered native Linear CLI exception. Sources, the prompt, installed dependencies, indexes, state, and caches remain retained; this retirement removes none of them.
+Do not re-enable these resources, load them explicitly through CLI `-e` entries, alter child profiles to restore them, or bypass retirement with their CLIs. Use targeted native file reads and bounded shell searches/history/diagnostics instead. Preserve authenticated `gh` and the full unfiltered native Linear CLI exception. The extension sources remain in the repository. Retiring the prompt leaves local indexes and caches untouched.
 
 Normal loading exclusions and model instructions are not an OS security boundary. Shell access can still execute programs; no absolute shell prevention is claimed. Synthetic Pi 1.10.0 parent discovery and RPC checks confirmed that these resources stay excluded. A Pi process started before an upgrade keeps its old modules in memory until it fully restarts.
 
@@ -133,7 +133,6 @@ Current tracked prompts include:
 
 | Prompt                  | Purpose                                                                                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `codegraph-upgrade.md`  | Retained but disabled by settings. Historical upgrade workflow, not an active slash command or authorization to restore CodeGraph. |
 | `codex-review.md`      | Review code changes with structured Markdown findings and a strict correctness verdict.                                                              |
 | `ts-split-module.md`    | Split a single monolithic TypeScript file into a documented multi-file module while preserving behavior and public API.                              |
 | `ts-split-scope.md`     | Split and simplify a broader TypeScript scope, such as a package, directory tree, or project area, with staged analysis, planning, and verification. |

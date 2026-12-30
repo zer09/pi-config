@@ -24,9 +24,6 @@
     "-extensions/delegated-pi-loop/index.ts",
     "-extensions/theme-overrides/index.ts"
   ],
-  "prompts": [
-    "-prompts/codegraph-upgrade.md"
-  ],
   "enabledModels": [
     "openai-codex/gpt-6.2-sol",
     "openai-codex/gpt-6.3-astra",

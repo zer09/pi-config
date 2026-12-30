@@ -119,10 +119,10 @@ const aiRoot = join(modules, "@earendil-works/pi-ai");
 const { validateToolArguments } = await import(pathToFileURL(join(aiRoot, json(join(aiRoot, "package.json")).exports["."].import)));
 const settings = json(join(repository, "agent/settings.json"));
 
-// Resolve real local templates through the target loader and current exclusions.
+// Resolve real local templates through the target loader.
 // Packages declare no prompts. Do not reconcile packages or load executable resources.
 assert.equal(settings.cacheWarming, "off");
-assert.deepEqual(settings.prompts, ["-prompts/codegraph-upgrade.md"]);
+assert.equal(Object.hasOwn(settings, "prompts"), false);
 const cwd = join(fixture, "cwd");
 fs.mkdirSync(cwd);
 const loader = new DefaultResourceLoader({
