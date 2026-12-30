@@ -6,29 +6,8 @@ const { tmpdir } = require("node:os");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
-function resolveGlobalNodeModules() {
-	if (Object.hasOwn(process.env, "PI_TEST_NODE_MODULES")) {
-		assert.ok(path.isAbsolute(process.env.PI_TEST_NODE_MODULES), "PI_TEST_NODE_MODULES must be an absolute target path");
-		const root = fs.realpathSync(process.env.PI_TEST_NODE_MODULES);
-		assert.ok(fs.existsSync(path.join(root, "@earendil-works/pi-coding-agent/package.json")));
-		return root;
-	}
-	const candidates = [];
-	try {
-		candidates.push(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim());
-	} catch {
-		// npm may be unavailable in minimal validation environments.
-	}
-	if (process.env.HOME) candidates.push(path.join(process.env.HOME, ".bun", "install", "global", "node_modules"));
-	candidates.push(path.resolve(path.dirname(process.execPath), "..", "lib", "node_modules"));
-
-	for (const candidate of candidates) {
-		if (fs.existsSync(path.join(candidate, "@earendil-works", "pi-coding-agent"))) return candidate;
-	}
-	return candidates[0];
-}
-
-const globalNodeModules = resolveGlobalNodeModules();
+const { piTestRoot } = require("../../tests/npm-host.mts");
+const globalNodeModules = piTestRoot();
 const piPackageRoot = path.join(globalNodeModules, "@earendil-works", "pi-coding-agent");
 process.env.NODE_PATH = [
 	path.join(piPackageRoot, "node_modules"),

@@ -1,5 +1,9 @@
 # Changelog
 
+## Find Pi test packages through npm
+
+The [npm host checks](changelogs/node-test-migration-dec-2026.md#npm-package-discovery) cover flat and nested SDK dependencies and isolated package overrides. Session, GitHub CI, Fastlane, footer and Codex alias tests no longer need the previous global package directory.
+
 ## Run web search tests with npm
 
 All 21 [web search test files](../agent/extensions/web-search/README.md#tests) now use Node's test runner and strict assertions. The test loader resolves TypeScript sources and supplies the Pi TUI stub.
