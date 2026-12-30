@@ -25,3 +25,11 @@ The [test helper](../../agent/tests/npm-host.mts) reads `npm root -g`. A local `
 - GitHub CI uses `PI_GITHUB_CI_HOST_NODE_MODULES` for an isolated target. Without that variable the tests find the native npm Pi package and its nested TypeBox.
 
 The three extension scripts, 78 GitHub CI tests and 14 discovery, session and browser policy tests passed. The session and policy checks used temporary package copies verified against the [installation record](pi-1.10.0-sequential-maintenance.md).
+
+## SDK checks and child processes
+
+The GitHub CI and delegated-loop drivers resolve package declarations under the selected npm root. The delegated launcher reuses the running Node executable and an existing script, or looks up `pi` on PATH when Node has no script. The disabled extension stays excluded.
+
+Use `npm run typecheck` from each extension directory. The npm Pi installation supplies SDK declarations. For a separate compiler, point `PI_GITHUB_CI_COMPILER_NODE_MODULES` and `PI_DELEGATED_COMPILER_NODE_MODULES` at an absolute directory containing TypeScript and `@types/node`. No compiler is installed automatically. See the [GitHub CI checks](../../agent/extensions/github-ci/README.md#local-checks) and [delegated checks](../skills/delegated-pi-loop-update-process.md#required-checks).
+
+Against the installed npm Pi 1.10.0 SDK and isolated TypeScript 6.0.3 and Node 26.6.12 declarations, both drivers returned zero diagnostics across 12 and 59 files respectively. The full suite exposed two additional flat package assumptions in the delegated rendering and monitor fixtures. All 64 focused fixture, declaration and documentation checks passed after updating the paths.

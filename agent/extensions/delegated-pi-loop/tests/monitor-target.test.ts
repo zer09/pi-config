@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test, { type TestContext } from "node:test";
 import { pathToFileURL } from "node:url";
+import { packageRoot } from "../../../tests/npm-host.mts";
 import type { AssistantMessage, ToolCall } from "@earendil-works/pi-ai";
 import { failureDiagnostic } from "../diagnostics.ts";
 import { PiRpcMonitor } from "../monitor.ts";
@@ -16,15 +17,17 @@ const root = process.env.PI_SESSION_PROJECTION_PACKAGE_ROOT;
 assert.ok(root && path.isAbsolute(root), "select an isolated exact Pi 1.10.0 package");
 await loadTargetSessionManager(root);
 const require = createRequire(path.join(root, "package.json"));
+const modules = path.resolve(root, "../..");
+const sdkPackage = (name: string) => packageRoot(modules, `@earendil-works/${name}`);
 for (const name of ["pi-agent-core", "pi-ai", "pi-tui"]) {
-  const manifest = JSON.parse(readFileSync(path.join(root, "..", name, "package.json"), "utf8"));
+  const manifest = JSON.parse(readFileSync(path.join(sdkPackage(name), "package.json"), "utf8"));
   assert.equal(manifest.name, `@earendil-works/${name}`);
   assert.equal(manifest.version, "1.10.0");
 }
 const pi: typeof import("@earendil-works/pi-coding-agent") = await import(pathToFileURL(path.join(root, "dist/index.js")).href);
-const ai: typeof import("@earendil-works/pi-ai") = await import(pathToFileURL(path.join(root, "../pi-ai/dist/index.js")).href);
+const ai: typeof import("@earendil-works/pi-ai") = await import(pathToFileURL(path.join(sdkPackage("pi-ai"), "dist/index.js")).href);
 const { Type }: typeof import("typebox") = await import(pathToFileURL(require.resolve("typebox")).href);
-const { runAgentLoop } = await import(pathToFileURL(path.join(root, "../pi-agent-core/dist/agent-loop.js")).href);
+const { runAgentLoop } = await import(pathToFileURL(path.join(sdkPackage("pi-agent-core"), "dist/agent-loop.js")).href);
 const { toJsonEvent } = await import(pathToFileURL(path.join(root, "dist/modes/json-event.js")).href);
 const completed = "Done.\nDELEGATE_RESULT: COMPLETED";
 const privateMarker = "MALFORMED_ARGUMENT_FIXTURE_PRIVATE";

@@ -16,12 +16,25 @@ import {
   DEFAULT_PROGRESS_STALL_MS,
   DEFAULT_PROGRESS_WARNING_MS,
   observableProgressGapMs,
+  resolvePiInvocation,
   supervisePi,
   terminateProcessGroupWith,
   terminationProbes,
   type TerminationProbes,
 } from "../supervisor.ts";
 import type { DelegateProgress, PiRoute } from "../types.ts";
+
+test("a Node parent reuses its entry script or selects pi on PATH when there is none", () => {
+  const argv = process.argv;
+  try {
+    process.argv = [process.execPath, import.meta.filename];
+    assert.deepEqual(resolvePiInvocation(), { command: process.execPath, prefixArgs: [import.meta.filename] });
+    process.argv = [process.execPath];
+    assert.deepEqual(resolvePiInvocation(), { command: "pi", prefixArgs: [] });
+  } finally {
+    process.argv = argv;
+  }
+});
 
 const ROUTE: PiRoute = { kind: "pi", provider: "fake", model: "model", thinking: "high" };
 

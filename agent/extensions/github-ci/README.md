@@ -46,7 +46,7 @@ node typecheck.mjs
 
 The test loader finds TypeBox under the installed npm Pi package or at the top level of the selected package directory. Tests use `node:test`, fake monotonic time, fake sleeps, and mocked `pi.exec`. They make no GitHub calls and do not wait for real timers. The type check covers production code and tests.
 
-`PI_GITHUB_CI_HOST_NODE_MODULES` selects the `node_modules` directory containing Pi and TypeBox. The test loader uses its TypeBox package; the type check uses its Pi and TypeBox declarations. `PI_GITHUB_CI_COMPILER_NODE_MODULES` selects the separate `node_modules` directory containing TypeScript and `@types/node` for the type check. Each override independently defaults to `$BUN_INSTALL/install/global/node_modules`, or `~/.bun/install/global/node_modules` when `BUN_INSTALL` is unset. Explicit missing packages or declarations fail instead of falling back. Neither helper installs dependencies.
+The default host is `npm root -g`. Set `PI_GITHUB_CI_HOST_NODE_MODULES` to an absolute directory containing Pi and TypeBox to check an isolated SDK. The compiler defaults to the same package directory. If TypeScript and `@types/node` are prepared separately, set `PI_GITHUB_CI_COMPILER_NODE_MODULES` to their absolute `node_modules` directory. These checks install nothing. Invalid explicit directories fail the check.
 
 For a private preparation directory identified by `RUN`, use the existing isolated host and compiler inputs:
 
@@ -60,4 +60,4 @@ PI_GITHUB_CI_COMPILER_NODE_MODULES="$RUN/graph-baseline/test-tools/node_modules"
 
 These bindings are verified with exact Pi 1.5.2, TypeBox 1.3.27, TypeScript 6.0.3, and `@types/node` 24.13.2. Maintenance acceptance runs the checks in an OS-network-denied sandbox with a synthetic HOME.
 
-Bun's test resolver did not resolve the host TypeBox package in this worktree, so the checks use Node's existing test runner instead. Live GitHub testing and global activation remain outside this increment.
+Use `npm test` and `npm run typecheck` for the same checks from this directory. Neither check activates the extension or contacts GitHub.

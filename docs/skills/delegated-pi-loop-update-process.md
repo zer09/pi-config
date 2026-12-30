@@ -204,7 +204,7 @@ Diagnostics and analyzer maintenance: schema-version changes to run telemetry mu
 
 Run each command block from the checkout being maintained, not the live Pi config. Use an explicit working directory and bounded output. Do not deploy or reload as a validation step.
 
-Run the extension suite in an offline test environment with a disposable home. Set `PI_SESSION_PROJECTION_PACKAGE_ROOT` to the absolute path of the isolated `@earendil-works/pi-coding-agent` package (currently 1.6.0), and put its `pi` executable on `PATH`. The session-history tests use that exact SDK; they do not fall back to another version.
+Run the extension suite in an offline test environment with a disposable home. Set `PI_SESSION_PROJECTION_PACKAGE_ROOT` to the absolute path of the isolated `@earendil-works/pi-coding-agent` package (currently 1.10.0), and put its `pi` executable on `PATH`. The session-history tests use that exact SDK; they do not fall back to another version.
 
 ```bash
 cd agent/extensions/delegated-pi-loop
@@ -220,11 +220,13 @@ npm run typecheck
 
 `typecheck.ts` builds its config in memory and checks every extension `**/*.ts` file, excluding `**/node_modules/**`. It enables `strict`, `noUnusedLocals`, `noUnusedParameters`, and `noEmit`; `typecheck.test.ts` pins the complete compiler options. Use the same command through bounded native `bash` with the extension directory as `cwd`.
 
-Host declaration discovery uses `PI_DELEGATED_TYPECHECK_NODE_MODULES` when set. Otherwise it uses `$BUN_INSTALL/install/global/node_modules`, or `~/.bun/install/global/node_modules` when `BUN_INSTALL` is unset. The override must name an absolute directory containing `@earendil-works/pi-coding-agent`, `@earendil-works/pi-ai`, `@earendil-works/pi-tui`, `typebox`, `typescript`, and `@types/node`. The driver follows each package's `types` or `typings` metadata, including `.d.mts` declarations, and points `typeRoots` at the host's `@types` directory. It loads the host TypeScript compiler, not the Pi runtime.
+The driver uses `npm root -g` unless `PI_DELEGATED_TYPECHECK_NODE_MODULES` selects an absolute SDK directory. It finds `@earendil-works/pi-coding-agent` at the root and resolves `pi-ai`, `pi-tui` and TypeBox inside Pi first, then at the root. Use the same SDK for the tests and projection fixture. The target tests verify the package versions before using them.
+
+TypeScript and `@types/node` default to the same host. Set `PI_DELEGATED_COMPILER_NODE_MODULES` to a separate, absolute npm package directory to use a prepared compiler. The driver follows `types` and `typings` metadata, including `.d.mts` declarations. Only the compiler runs during type checking.
 
 The check makes no network requests, installs no packages, and writes no config or emitted files. It adds no local dependencies or symlinks that could shadow Pi's host runtime packages. Do not install local Pi or TypeScript dependencies to satisfy this gate.
 
-If host declarations or the compiler are unavailable, the driver exits 1 with one fixed, bounded stderr line and no local fallback. It does not expose discovered paths, environment values, raw filesystem errors, or stack traces. The exact line is `typecheck: host declarations or compiler unavailable; set PI_DELEGATED_TYPECHECK_NODE_MODULES to an absolute Bun global node_modules directory containing Pi, typebox, TypeScript, and @types/node.`
+If host declarations or the compiler are unavailable, the driver exits 1 with one fixed, bounded stderr line and no local fallback. It does not expose discovered paths, environment values, raw filesystem errors, or stack traces. The exact line is `typecheck: host declarations or compiler unavailable; check PI_DELEGATED_TYPECHECK_NODE_MODULES and PI_DELEGATED_COMPILER_NODE_MODULES for the npm SDK and compiler packages.`
 
 The nested CLI setup-failure test copies the environment, omits only ambient `NODE_OPTIONS`, and retains the explicit host override. This prevents preload telemetry from altering stderr without weakening the production one-line-error assertion. Preserve the inherited-`NODE_OPTIONS` regression. Context Mode's preload was the historical motivating case, not a required active runner.
 

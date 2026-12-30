@@ -1,5 +1,9 @@
 # Changelog
 
+## Use npm for SDK and compiler discovery
+
+GitHub CI and the disabled delegated loop now support npm's nested SDK dependencies and separate TypeScript tooling. The [Node migration](changelogs/node-test-migration-dec-2026.md#sdk-checks-and-child-processes) records the package selectors and fixture changes.
+
 ## Find Pi test packages through npm
 
 The [npm host checks](changelogs/node-test-migration-dec-2026.md#npm-package-discovery) cover flat and nested SDK dependencies and isolated package overrides. Session, GitHub CI, Fastlane, footer and Codex alias tests no longer need the previous global package directory.
