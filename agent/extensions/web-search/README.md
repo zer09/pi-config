@@ -88,15 +88,16 @@ Use `gcloud` mode to charge Gemini requests to one Google Cloud project regardle
 
 Enable the Vertex AI API on the search project and use an account with `serviceusage.services.use` and `aiplatform.endpoints.predict` there. The account also needs access to the chosen model. Partner keys and billing are separate from Google authentication.
 
-**Sign in once per machine.** This Bash example uses a dedicated CLI directory on WSL. The parentheses keep the settings local to the example. Use the same trusted `gcloud` executable here and in the configuration below.
+**Sign in once per machine.** This Bash example uses a dedicated CLI directory and the same restricted search path as the extension. The parentheses keep the settings local to the example.
 
 ```bash
 (
   set -eu
+  export PATH=/usr/local/bin:/usr/bin:/bin:/home/linuxbrew/.linuxbrew/bin
   export CLOUDSDK_CONFIG="$HOME/.config/gcloud-pi"
   export CLOUDSDK_ACTIVE_CONFIG_NAME=default
   unset CLOUDSDK_CORE_ACCOUNT
-  gcloud auth login --no-launch-browser
+  gcloud auth login
   account=$(gcloud config get-value account)
   printf '%s' "${account,,}" | sha256sum
 )
@@ -104,7 +105,7 @@ Enable the Vertex AI API on the search project and use an account with `serviceu
 
 Confirm the account shown at login. The last command prints a fingerprint of its lowercase email, without a trailing newline in the input. Copy only the 64 hex characters. Do not copy tokens or the login code into Pi.
 
-**Configure the global extension.** In `~/.pi/agent/extensions/web-search/config.json`, set the `google` section as follows. Replace the project ID, executable path and fingerprint. Both paths must be absolute or start with `~/`. Only `global` is supported. Git ignores this file, so a fresh checkout uses API-key mode until you configure it.
+**Configure the global extension.** In `~/.pi/agent/extensions/web-search/config.json`, set the `google` section as follows. Replace the project ID and fingerprint. Use an absolute path or `~/` for `configDir`. Only `global` is supported. Git ignores this file, so a fresh checkout uses API-key mode until you configure it.
 
 ```json
 {
@@ -113,11 +114,12 @@ Confirm the account shown at login. The last command prints a fingerprint of its
     "project": "your-project-id",
     "location": "global",
     "configDir": "~/.config/gcloud-pi",
-    "executable": "~/google-cloud-sdk/bin/gcloud",
     "accountSha256": "<fingerprint>"
   }
 }
 ```
+
+Omit `google.executable` to use `gcloud`. The extension searches the directories shown above in order, independent of the current project's PATH. Remove the old WSL SDK path from a restored private config. For a different installation, set `google.executable` to an absolute path or a path starting with `~/` and use that executable for login too.
 
 Run `/reload` in any Pi session that was open during the extension update. Only `web_search` invokes the CLI. It checks the `default` profile against the fingerprint, then requests the current access token once per search. Both Gemini partners share that token. The CLI handles refresh on demand, so you do not need to log in hourly.
 

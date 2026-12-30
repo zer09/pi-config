@@ -17,7 +17,7 @@ async function gcloudToken(settings: GcloudSettings, signal?: AbortSignal): Prom
     cwd: settings.configDir,
     env: {
       HOME: homedir(),
-      PATH: "/usr/local/bin:/usr/bin:/bin",
+      PATH: "/usr/local/bin:/usr/bin:/bin:/home/linuxbrew/.linuxbrew/bin",
       CLOUDSDK_CONFIG: settings.configDir,
       CLOUDSDK_ACTIVE_CONFIG_NAME: "default",
       CLOUDSDK_CORE_DISABLE_PROMPTS: "true",
