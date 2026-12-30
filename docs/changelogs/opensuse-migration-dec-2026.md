@@ -25,3 +25,9 @@ The WSL guide was a standalone document. No skill depended on it. The browser po
 Only `web_search` needs the Google Cloud CLI, and only in `gcloud` mode. On this machine Homebrew supplies it under `/home/linuxbrew/.linuxbrew/bin`. The extension searches that directory after the system directories. It ignores the calling project's PATH and keeps the separate account, project and fingerprint checks.
 
 The ignored `config.json` stays private. Leave out `google.executable` when recreating it, or remove the old WSL path when restoring it. A fresh clone defaults to API-key mode. See the [login procedure](../../agent/extensions/web-search/README.md#isolated-google-cloud-login).
+
+## Retire the CodeGraph prompt
+
+Deleted the obsolete upgrade workflow and removed its exclusion. Parent discovery should now list only `/codex-review`, `/ts-split-module` and `/ts-split-scope` from this checkout. A manual copy over an old installation can leave `agent/prompts/codegraph-upgrade.md` behind. Remove that stale file before starting Pi.
+
+The [retirement decision](../adr/0010-delegated-child-resource-isolation.md#parent-retirement-amendment-packages-retained) still applies to both extensions. Historical cost tables retain the earlier measurements.

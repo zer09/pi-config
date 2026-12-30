@@ -86,16 +86,13 @@ async function runFixture(root, piRoot) {
     assert.ok(loaded.runtime.pendingNativeProviderRegistrations.length > 0, "alias providers remain registered");
     const prompts = loader.getPrompts();
     assert.deepEqual(prompts.diagnostics, []);
-    const expectedPrompts = fs.readdirSync(join(agentDir, "prompts"))
-      .filter((name) => name.endsWith(".md") && name !== "codegraph-upgrade.md")
-      .map((name) => name.slice(0, -3)).sort();
-    assert.ok(expectedPrompts.length > 0, "unrelated prompts remain available");
+    const expectedPrompts = ["codex-review", "ts-split-module", "ts-split-scope"];
     assert.deepEqual(prompts.prompts.map((prompt) => prompt.name).sort(), expectedPrompts);
     const contexts = loader.getAgentsFiles().agentsFiles;
     assert.equal(contexts.length, 1, "the linked project context must not repeat the global instructions");
     const globalContext = contexts.find((file) => file.path === join(agentDir, "AGENTS.md"));
     assert.equal(globalContext?.content, fs.readFileSync(join(agentDir, "AGENTS.md"), "utf8"), "runtime context loading remains enabled");
-    console.log(`PASS production discovery (Pi ${pi.VERSION}): ${activeEntries.length} local extensions, ${tools.length} tools, retired imports=0, prompt excluded, context enabled`);
+    console.log(`PASS production discovery (Pi ${pi.VERSION}): ${activeEntries.length} local extensions, ${tools.length} tools, retired imports=0, three active prompts, context enabled`);
   } finally {
     fs.readFileSync = originalRead;
     syncBuiltinESMExports();
@@ -105,20 +102,20 @@ async function runFixture(root, piRoot) {
 if (process.argv[2] === "--fixture") {
   await runFixture(process.argv[3], process.argv[4]);
 } else {
-  test("settings exclude the retained extensions and upgrade prompt by exact agent-relative path", () => {
+  test("settings exclude retained extensions and the retired prompt is gone", () => {
     const settings = json(join(repository, "agent/settings.json"));
     assert.deepEqual(settings.extensions, [
       "-builtin:mcp", "-builtin:llama.cpp", "-builtin:codemode", "-builtin:tool-search",
       ...disabledEntries.map((entry) => `-extensions/${entry}`),
     ]);
-    assert.deepEqual(settings.prompts, ["-prompts/codegraph-upgrade.md"]);
+    assert.equal(Object.hasOwn(settings, "prompts"), false);
     assert.equal(Object.hasOwn(settings, "theme"), false);
     assert.equal(Object.hasOwn(settings, "themes"), false);
     assert.equal(fs.existsSync(join(repository, "agent/extensions/theme-overrides/index.ts")), false);
     for (const entry of ["codegraph/index.ts", "context-mode/src/index.ts", "delegated-pi-loop/index.ts"]) {
       assert.ok(fs.statSync(join(repository, "agent/extensions", entry)).isFile());
     }
-    assert.ok(fs.statSync(join(repository, "agent/prompts/codegraph-upgrade.md")).isFile());
+    assert.equal(fs.existsSync(join(repository, "agent/prompts/codegraph-upgrade.md")), false);
   });
 
   test("production parent discovery filters retired resources before tool registration", { timeout: 60000 }, (t) => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Retire the CodeGraph upgrade prompt
+
+Removed `/codegraph-upgrade` and its settings exclusion. The CodeGraph and Context Mode extensions remain disabled.
+
 ## Use gcloud on native Linux
 
 The [Google Cloud login](../agent/extensions/web-search/README.md#isolated-google-cloud-login) no longer needs an executable path for the standard openSUSE setup. Existing absolute and home-relative overrides still work.
