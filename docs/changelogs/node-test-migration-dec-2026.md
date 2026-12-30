@@ -33,3 +33,7 @@ The GitHub CI and delegated-loop drivers resolve package declarations under the 
 Use `npm run typecheck` from each extension directory. The npm Pi installation supplies SDK declarations. For a separate compiler, point `PI_GITHUB_CI_COMPILER_NODE_MODULES` and `PI_DELEGATED_COMPILER_NODE_MODULES` at an absolute directory containing TypeScript and `@types/node`. No compiler is installed automatically. See the [GitHub CI checks](../../agent/extensions/github-ci/README.md#local-checks) and [delegated checks](../skills/delegated-pi-loop-update-process.md#required-checks).
 
 Against the installed npm Pi 1.10.0 SDK and isolated TypeScript 6.0.3 and Node 26.6.12 declarations, both drivers returned zero diagnostics across 12 and 59 files respectively. The full suite exposed two additional flat package assumptions in the delegated rendering and monitor fixtures. All 64 focused fixture, declaration and documentation checks passed after updating the paths.
+
+## Progress timing fixture
+
+One full run recorded a 0.3 second gap for a child delay of 350 ms. The parent measures the time between observed events and rounds to tenths of a second. A small scheduling difference at the midpoint can put the result below the 0.35 second assertion. The fixture now waits 450 ms and retains both assertions for maximum and current idle time. Three consecutive focused runs passed.
