@@ -1,5 +1,9 @@
 # Changelog
 
+## Run web search tests with npm
+
+All 21 [web search test files](../agent/extensions/web-search/README.md#tests) now use Node's test runner and strict assertions. The test loader resolves TypeScript sources and supplies the Pi TUI stub.
+
 ## Move theme override tests to Node
 
 The [inactive theme extension](../agent/extensions/theme-overrides/README.md#offline-tests) now uses Node mocks for its command, operating system and Pi fixtures. Its discovery settings are unchanged.

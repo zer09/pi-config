@@ -198,11 +198,13 @@ Every stored request and response passes deep redaction covering `GOOGLE_CLOUD_A
 
 ## Tests
 
-Pi runs this extension under Node. The offline suite imports `bun:test` and needs a Bun test runner. See the [openSUSE test inventory](../../../docs/changelogs/opensuse-migration-dec-2026.md#bun-references).
+Use Node 22.19 or newer and npm. Run this command from the repository root. The test runner needs no package installation.
 
 ```bash
-cd agent/extensions/web-search && bun test
+npm --prefix agent/extensions/web-search test
 ```
+
+The script preloads `tests/test-host.ts` to resolve local TypeScript sources and supply the Pi TUI stub. To run one file from the extension directory, use `node --import ./tests/test-host.ts --test tests/config.test.ts`.
 
 Tests stub HTTP, use temporary caches and pass test-only credentials. The OAuth tests use a fake executable in a temporary directory, not a real Google login.
 

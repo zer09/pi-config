@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -92,9 +93,9 @@ describe("stored response reads", () => {
       throw new Error("expected readStoredResponse to throw");
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      expect(message).toBe("Stored response wse_missing_deadbeef was not found or has expired.");
-      expect(message).not.toContain(cacheDir);
-      expect(message).not.toContain("ENOENT");
+      assert.equal(message, "Stored response wse_missing_deadbeef was not found or has expired.");
+      assert.ok(!message.includes(cacheDir));
+      assert.ok(!message.includes("ENOENT"));
     } finally {
       await rm(cacheDir, { recursive: true, force: true });
     }
@@ -108,11 +109,11 @@ describe("stored response reads", () => {
       ]);
       await writeStoredResponse(cacheDir, record, secrets);
 
-      expect(await readFile(responsePath(cacheDir, record.responseId), "utf8")).not.toContain("primaryAttempts");
+      assert.ok(!(await readFile(responsePath(cacheDir, record.responseId), "utf8")).includes("primaryAttempts"));
 
       const read = await readStoredResponse(cacheDir, record.responseId);
-      expect(read.primaryAttempts).toBeUndefined();
-      expect(read.primary.rawResponse?.status).toBe(200);
+      assert.equal(read.primaryAttempts, undefined);
+      assert.equal(read.primary.rawResponse?.status, 200);
     } finally {
       await rm(cacheDir, { recursive: true, force: true });
     }
@@ -128,19 +129,19 @@ describe("stored response reads", () => {
       await writeStoredResponse(cacheDir, record, secrets);
 
       const read = await readStoredResponse(cacheDir, record.responseId);
-      expect(read.primaryAttempts).toHaveLength(2);
-      expect(read.primaryAttempts?.[0]?.rawResponse?.status).toBe(400);
-      expect(read.primaryAttempts?.[1]?.rawResponse?.status).toBe(200);
-      expect(read.primary.rawResponse?.status).toBe(200);
+      assert.equal(read.primaryAttempts.length, 2);
+      assert.equal(read.primaryAttempts?.[0]?.rawResponse?.status, 400);
+      assert.equal(read.primaryAttempts?.[1]?.rawResponse?.status, 200);
+      assert.equal(read.primary.rawResponse?.status, 200);
 
       const serialized = JSON.stringify(read);
-      expect(serialized).not.toContain(GOOGLE_KEY);
-      expect(serialized).not.toContain(PARALLEL_KEY);
-      expect(serialized).not.toContain(EXA_KEY);
-      expect(serialized).not.toContain(FIRECRAWL_KEY);
+      assert.ok(!serialized.includes(GOOGLE_KEY));
+      assert.ok(!serialized.includes(PARALLEL_KEY));
+      assert.ok(!serialized.includes(EXA_KEY));
+      assert.ok(!serialized.includes(FIRECRAWL_KEY));
       for (const storedAttempt of read.primaryAttempts ?? []) {
-        expect(storedAttempt.rawRequest?.headers["x-goog-api-key"]).toBe("[REDACTED_GOOGLE_CLOUD_API_KEY]");
-        expect(JSON.stringify(storedAttempt.rawRequest?.body)).toContain("[REDACTED_PARALLEL_API_KEY]");
+        assert.equal(storedAttempt.rawRequest?.headers["x-goog-api-key"], "[REDACTED_GOOGLE_CLOUD_API_KEY]");
+        assert.ok(JSON.stringify(storedAttempt.rawRequest?.body).includes("[REDACTED_PARALLEL_API_KEY]"));
       }
     } finally {
       await rm(cacheDir, { recursive: true, force: true });
@@ -154,15 +155,15 @@ describe("stored response reads", () => {
       await writeStoredResponse(cacheDir, record, secrets);
 
       const serialized = await readFile(responsePath(cacheDir, record.responseId), "utf8");
-      expect(serialized).not.toContain(FIRECRAWL_KEY);
-      expect(serialized).not.toContain(EXA_KEY);
-      expect(serialized).not.toContain(PARALLEL_KEY);
-      expect(serialized).not.toContain(GOOGLE_KEY);
+      assert.ok(!serialized.includes(FIRECRAWL_KEY));
+      assert.ok(!serialized.includes(EXA_KEY));
+      assert.ok(!serialized.includes(PARALLEL_KEY));
+      assert.ok(!serialized.includes(GOOGLE_KEY));
       const parsed = JSON.parse(serialized) as StoredCodeSearchResponse;
-      expect(parsed.attempts[0].rawRequest?.headers.Authorization).toBe("Bearer [REDACTED_FIRECRAWL_API_KEY]");
+      assert.equal(parsed.attempts[0].rawRequest?.headers.Authorization, "Bearer [REDACTED_FIRECRAWL_API_KEY]");
       const body = JSON.stringify(parsed.attempts[0].rawRequest?.body);
-      expect(body).toContain("[REDACTED_EXA_API_KEY]");
-      expect(body).toContain("[REDACTED_PARALLEL_API_KEY]");
+      assert.ok(body.includes("[REDACTED_EXA_API_KEY]"));
+      assert.ok(body.includes("[REDACTED_PARALLEL_API_KEY]"));
     } finally {
       await rm(cacheDir, { recursive: true, force: true });
     }

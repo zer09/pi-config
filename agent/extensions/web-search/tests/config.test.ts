@@ -1,29 +1,30 @@
-import { describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import { configFromRaw, DEFAULT_CONFIG, expandHome } from "../src/config.js";
 
 describe("config defaults", () => {
   it("uses the documented provider-neutral defaults", () => {
     const config = configFromRaw({});
 
-    expect(config.googleAuth).toEqual({ authMode: "apiKey" });
-    expect(config.googleCloudApiKeyEnv).toBe("GOOGLE_CLOUD_API_KEY");
-    expect(config.parallelApiKeyEnv).toBe("PARALLEL_API_KEY");
-    expect(config.exaApiKeyEnv).toBe("EXA_API_KEY");
-    expect(config.firecrawlApiKeyEnv).toBe("FIRECRAWL_API_KEY");
-    expect(config.tavilyApiKeyEnv).toBe("TAVILY_API_KEY");
-    expect(config.model).toBe("gemini-helium");
-    expect(config.webSearch.defaultDepth).toBe("standard");
-    expect(config.webSearch.parallel).toEqual({ standardMode: "basic", deepMode: "advanced" });
-    expect(config.webSearch.exa.standard).toEqual({ type: "fast", numResults: 5, maxHighlightCharacters: 2000 });
-    expect(config.webSearch.exa.deep).toEqual({ type: "fast", numResults: 10, maxHighlightCharacters: 4000 });
-    expect(config.webSearch.tavily.standard).toEqual({ searchDepth: "basic", maxResults: 5 });
-    expect(config.webSearch.tavily.deep).toEqual({ searchDepth: "advanced", maxResults: 10 });
-    expect(config.codeSearch.firecrawl).toEqual({ k: 10, passages: 2 });
-    expect(config.codeSearch.exaCode.tokensNum).toBe("dynamic");
-    expect(config.contents).toEqual({ defaultMaxAgeHours: 24, concurrency: 3, scrapeTimeoutMs: 60_000 });
-    expect(config.rawResponseTtlMs).toBe(DEFAULT_CONFIG.rawResponseTtlMs);
-    expect(config.contentCacheTtlMs).toBe(DEFAULT_CONFIG.contentCacheTtlMs);
-    expect(config.cacheDir).toBe(expandHome("~/.pi/web_search_cache"));
+    assert.deepEqual(config.googleAuth, { authMode: "apiKey" });
+    assert.equal(config.googleCloudApiKeyEnv, "GOOGLE_CLOUD_API_KEY");
+    assert.equal(config.parallelApiKeyEnv, "PARALLEL_API_KEY");
+    assert.equal(config.exaApiKeyEnv, "EXA_API_KEY");
+    assert.equal(config.firecrawlApiKeyEnv, "FIRECRAWL_API_KEY");
+    assert.equal(config.tavilyApiKeyEnv, "TAVILY_API_KEY");
+    assert.equal(config.model, "gemini-helium");
+    assert.equal(config.webSearch.defaultDepth, "standard");
+    assert.deepEqual(config.webSearch.parallel, { standardMode: "basic", deepMode: "advanced" });
+    assert.deepEqual(config.webSearch.exa.standard, { type: "fast", numResults: 5, maxHighlightCharacters: 2000 });
+    assert.deepEqual(config.webSearch.exa.deep, { type: "fast", numResults: 10, maxHighlightCharacters: 4000 });
+    assert.deepEqual(config.webSearch.tavily.standard, { searchDepth: "basic", maxResults: 5 });
+    assert.deepEqual(config.webSearch.tavily.deep, { searchDepth: "advanced", maxResults: 10 });
+    assert.deepEqual(config.codeSearch.firecrawl, { k: 10, passages: 2 });
+    assert.equal(config.codeSearch.exaCode.tokensNum, "dynamic");
+    assert.deepEqual(config.contents, { defaultMaxAgeHours: 24, concurrency: 3, scrapeTimeoutMs: 60_000 });
+    assert.equal(config.rawResponseTtlMs, DEFAULT_CONFIG.rawResponseTtlMs);
+    assert.equal(config.contentCacheTtlMs, DEFAULT_CONFIG.contentCacheTtlMs);
+    assert.equal(config.cacheDir, expandHome("~/.pi/web_search_cache"));
   });
 
   it("uses the gcloud command by default and accepts an explicit command name", () => {
@@ -31,8 +32,8 @@ describe("config defaults", () => {
       authMode: "gcloud", project: "search-test", accountSha256: "a".repeat(64), configDir: "/tmp/search",
     };
     const expected = { ...google, location: "global", executable: "gcloud" };
-    expect(configFromRaw({ google }).googleAuth).toEqual(expected);
-    expect(configFromRaw({ google: { ...google, executable: "gcloud" } }).googleAuth).toEqual(expected);
+    assert.deepEqual(configFromRaw({ google }).googleAuth, expected);
+    assert.deepEqual(configFromRaw({ google: { ...google, executable: "gcloud" } }).googleAuth, expected);
   });
 
   it("expands isolated gcloud paths independently of the current directory and defaults to global", () => {
@@ -40,7 +41,7 @@ describe("config defaults", () => {
       authMode: "gcloud", project: "search-test", accountSha256: "a".repeat(64),
       configDir: "~/.config/search", executable: "~/sdk/bin/gcloud",
     } as const;
-    expect(configFromRaw({ google }).googleAuth).toEqual({
+    assert.deepEqual(configFromRaw({ google }).googleAuth, {
       ...google, location: "global", configDir: expandHome(google.configDir), executable: expandHome(google.executable),
     });
     for (const invalid of [
@@ -48,9 +49,9 @@ describe("config defaults", () => {
       { configDir: "." }, { executable: "./gcloud" }, { executable: "other" }, { executable: "" },
       { executable: null }, { executable: 1 }, { accountSha256: "" },
     ]) {
-      expect(() => configFromRaw({ google: { ...google, ...invalid } })).toThrow(/google\./);
+      assert.throws(() => configFromRaw({ google: { ...google, ...invalid } }), /google\./);
     }
-    expect(configFromRaw({ google: { authMode: "apiKey" } }).googleAuth).toEqual({ authMode: "apiKey" });
+    assert.deepEqual(configFromRaw({ google: { authMode: "apiKey" } }).googleAuth, { authMode: "apiKey" });
   });
 
   it("loads the new provider-neutral sections", () => {
@@ -78,24 +79,24 @@ describe("config defaults", () => {
       cache: { dir: "/tmp/alt-cache", rawResponseTtlMs: 1000, contentCacheTtlMs: 2000 },
     });
 
-    expect(config.googleCloudApiKeyEnv).toBe("GOOGLE_ALT");
-    expect(config.parallelApiKeyEnv).toBe("PARALLEL_ALT");
-    expect(config.exaApiKeyEnv).toBe("EXA_ALT");
-    expect(config.firecrawlApiKeyEnv).toBe("FIRECRAWL_ALT");
-    expect(config.tavilyApiKeyEnv).toBe("TAVILY_ALT");
-    expect(config.model).toBe("gemini-3.5-pro");
-    expect(config.webSearch.defaultDepth).toBe("deep");
-    expect(config.webSearch.parallel.standardMode).toBe("advanced");
-    expect(config.webSearch.exa.standard).toEqual({ type: "fast", numResults: 3, maxHighlightCharacters: 900 });
-    expect(config.webSearch.exa.deep).toEqual({ type: "fast", numResults: 20, maxHighlightCharacters: 8000 });
-    expect(config.webSearch.tavily.standard).toEqual({ searchDepth: "advanced", maxResults: 3 });
-    expect(config.webSearch.tavily.deep).toEqual({ searchDepth: "basic", maxResults: 20 });
-    expect(config.codeSearch.exaCode.tokensNum).toBe(2000);
-    expect(config.contents.defaultMaxAgeHours).toBe(48);
-    expect(config.contents.concurrency).toBe(6);
-    expect(config.cacheDir).toBe("/tmp/alt-cache");
-    expect(config.rawResponseTtlMs).toBe(1000);
-    expect(config.contentCacheTtlMs).toBe(2000);
+    assert.equal(config.googleCloudApiKeyEnv, "GOOGLE_ALT");
+    assert.equal(config.parallelApiKeyEnv, "PARALLEL_ALT");
+    assert.equal(config.exaApiKeyEnv, "EXA_ALT");
+    assert.equal(config.firecrawlApiKeyEnv, "FIRECRAWL_ALT");
+    assert.equal(config.tavilyApiKeyEnv, "TAVILY_ALT");
+    assert.equal(config.model, "gemini-3.5-pro");
+    assert.equal(config.webSearch.defaultDepth, "deep");
+    assert.equal(config.webSearch.parallel.standardMode, "advanced");
+    assert.deepEqual(config.webSearch.exa.standard, { type: "fast", numResults: 3, maxHighlightCharacters: 900 });
+    assert.deepEqual(config.webSearch.exa.deep, { type: "fast", numResults: 20, maxHighlightCharacters: 8000 });
+    assert.deepEqual(config.webSearch.tavily.standard, { searchDepth: "advanced", maxResults: 3 });
+    assert.deepEqual(config.webSearch.tavily.deep, { searchDepth: "basic", maxResults: 20 });
+    assert.equal(config.codeSearch.exaCode.tokensNum, 2000);
+    assert.equal(config.contents.defaultMaxAgeHours, 48);
+    assert.equal(config.contents.concurrency, 6);
+    assert.equal(config.cacheDir, "/tmp/alt-cache");
+    assert.equal(config.rawResponseTtlMs, 1000);
+    assert.equal(config.contentCacheTtlMs, 2000);
   });
 
   it("loads explicit Exa type fast for both depths", () => {
@@ -108,13 +109,12 @@ describe("config defaults", () => {
       },
     });
 
-    expect(config.webSearch.exa.standard).toEqual({ type: "fast", numResults: 3, maxHighlightCharacters: 900 });
-    expect(config.webSearch.exa.deep).toEqual({ type: "fast", numResults: 20, maxHighlightCharacters: 8000 });
+    assert.deepEqual(config.webSearch.exa.standard, { type: "fast", numResults: 3, maxHighlightCharacters: 900 });
+    assert.deepEqual(config.webSearch.exa.deep, { type: "fast", numResults: 20, maxHighlightCharacters: 8000 });
   });
 
-  it.each([undefined, null, "", "auto", "lite", "instant", "neural", "deep", "AUTO", 42, {}])(
-    "normalizes missing or invalid Exa type %j to fast without changing numeric budgets",
-    (type) => {
+  for (const type of [undefined, null, "", "auto", "lite", "instant", "neural", "deep", "AUTO", 42, {}]) {
+    it(`normalizes missing or invalid Exa type ${JSON.stringify(type)} to fast without changing numeric budgets`, () => {
       const config = configFromRaw({
         webSearch: {
           exaGrounding: {
@@ -124,10 +124,10 @@ describe("config defaults", () => {
         },
       });
 
-      expect(config.webSearch.exa.standard).toEqual({ type: "fast", numResults: 3, maxHighlightCharacters: 900 });
-      expect(config.webSearch.exa.deep).toEqual({ type: "fast", numResults: 20, maxHighlightCharacters: 8000 });
-    },
-  );
+      assert.deepEqual(config.webSearch.exa.standard, { type: "fast", numResults: 3, maxHighlightCharacters: 900 });
+      assert.deepEqual(config.webSearch.exa.deep, { type: "fast", numResults: 20, maxHighlightCharacters: 8000 });
+    });
+  }
 
   it("silently falls back to the per-depth Tavily defaults for invalid fields", () => {
     const config = configFromRaw({
@@ -139,18 +139,18 @@ describe("config defaults", () => {
       },
     });
 
-    expect(config.webSearch.tavily.standard).toEqual({ searchDepth: "basic", maxResults: 5 });
-    expect(config.webSearch.tavily.deep).toEqual({ searchDepth: "advanced", maxResults: 10 });
+    assert.deepEqual(config.webSearch.tavily.standard, { searchDepth: "basic", maxResults: 5 });
+    assert.deepEqual(config.webSearch.tavily.deep, { searchDepth: "advanced", maxResults: 10 });
     // Boundary values stay honored.
     const boundary = configFromRaw({
       webSearch: { tavily: { standard: { searchDepth: "advanced", maxResults: 1 }, deep: { searchDepth: "basic", maxResults: 20 } } },
     });
-    expect(boundary.webSearch.tavily.standard).toEqual({ searchDepth: "advanced", maxResults: 1 });
-    expect(boundary.webSearch.tavily.deep).toEqual({ searchDepth: "basic", maxResults: 20 });
+    assert.deepEqual(boundary.webSearch.tavily.standard, { searchDepth: "advanced", maxResults: 1 });
+    assert.deepEqual(boundary.webSearch.tavily.deep, { searchDepth: "basic", maxResults: 20 });
     // Non-integer or non-numeric maxResults values fall back too.
     const fractional = configFromRaw({ webSearch: { tavily: { standard: { maxResults: 2.5 }, deep: { maxResults: "10" } } } });
-    expect(fractional.webSearch.tavily.standard.maxResults).toBe(5);
-    expect(fractional.webSearch.tavily.deep.maxResults).toBe(10);
+    assert.equal(fractional.webSearch.tavily.standard.maxResults, 5);
+    assert.equal(fractional.webSearch.tavily.deep.maxResults, 10);
   });
 });
 
@@ -169,16 +169,16 @@ describe("legacy config compatibility", () => {
       },
     });
 
-    expect(config.googleCloudApiKeyEnv).toBe("LEGACY_GOOGLE");
-    expect(config.exaApiKeyEnv).toBe("LEGACY_EXA");
-    expect(config.model).toBe("gemini-3.5-flash-legacy");
-    expect(config.cacheDir).toBe("/tmp/legacy-cache");
-    expect(config.rawResponseTtlMs).toBe(1111);
-    expect(config.contentCacheTtlMs).toBe(2222);
+    assert.equal(config.googleCloudApiKeyEnv, "LEGACY_GOOGLE");
+    assert.equal(config.exaApiKeyEnv, "LEGACY_EXA");
+    assert.equal(config.model, "gemini-3.5-flash-legacy");
+    assert.equal(config.cacheDir, "/tmp/legacy-cache");
+    assert.equal(config.rawResponseTtlMs, 1111);
+    assert.equal(config.contentCacheTtlMs, 2222);
     // The legacy single Exa budget covered every grounding request, so it
     // continues to load for both depth budgets.
-    expect(config.webSearch.exa.standard).toEqual({ type: "fast", numResults: 7, maxHighlightCharacters: 1500 });
-    expect(config.webSearch.exa.deep).toEqual({ type: "fast", numResults: 7, maxHighlightCharacters: 1500 });
+    assert.deepEqual(config.webSearch.exa.standard, { type: "fast", numResults: 7, maxHighlightCharacters: 1500 });
+    assert.deepEqual(config.webSearch.exa.deep, { type: "fast", numResults: 7, maxHighlightCharacters: 1500 });
   });
 
   it("prefers the new exaGrounding section over the legacy budget", () => {
@@ -193,39 +193,43 @@ describe("legacy config compatibility", () => {
       },
     });
 
-    expect(config.model).toBe("configured-model");
-    expect(config.webSearch.exa.standard).toEqual({ type: "fast", numResults: 4, maxHighlightCharacters: 1200 });
-    expect(config.webSearch.exa.deep).toEqual({ type: "fast", numResults: 12, maxHighlightCharacters: 5000 });
+    assert.equal(config.model, "configured-model");
+    assert.deepEqual(config.webSearch.exa.standard, { type: "fast", numResults: 4, maxHighlightCharacters: 1200 });
+    assert.deepEqual(config.webSearch.exa.deep, { type: "fast", numResults: 12, maxHighlightCharacters: 5000 });
   });
 
-  it.each(["auto", "fast"])("ignores the legacy searchType value %s", (searchType) => {
-    const config = configFromRaw({ geminiExaGrounding: { searchType } });
-    expect(config.webSearch.exa.standard).toEqual({ type: "fast", numResults: 5, maxHighlightCharacters: 2000 });
-    expect(config.webSearch.exa.deep).toEqual({ type: "fast", numResults: 10, maxHighlightCharacters: 4000 });
+  for (const searchType of ["auto", "fast"]) {
+    it(`ignores the legacy searchType value ${JSON.stringify(searchType)}`, () => {
+      const config = configFromRaw({ geminiExaGrounding: { searchType } });
+      assert.deepEqual(config.webSearch.exa.standard, { type: "fast", numResults: 5, maxHighlightCharacters: 2000 });
+      assert.deepEqual(config.webSearch.exa.deep, { type: "fast", numResults: 10, maxHighlightCharacters: 4000 });
 
-    const legacyBudget = configFromRaw({ geminiExaGrounding: { searchType, numResults: 7, maxHighlightCharacters: 1500 } });
-    expect(legacyBudget.webSearch.exa.standard).toEqual({ type: "fast", numResults: 7, maxHighlightCharacters: 1500 });
-    expect(legacyBudget.webSearch.exa.deep).toEqual({ type: "fast", numResults: 7, maxHighlightCharacters: 1500 });
-  });
+      const legacyBudget = configFromRaw({ geminiExaGrounding: { searchType, numResults: 7, maxHighlightCharacters: 1500 } });
+      assert.deepEqual(legacyBudget.webSearch.exa.standard, { type: "fast", numResults: 7, maxHighlightCharacters: 1500 });
+      assert.deepEqual(legacyBudget.webSearch.exa.deep, { type: "fast", numResults: 7, maxHighlightCharacters: 1500 });
+    });
+  }
 
-  it.each([
+  for (const budget of [
     { numResults: 7 },
     { numResults: 7, maxHighlightCharacters: -1 },
     { maxHighlightCharacters: 1500 },
     { numResults: 0, maxHighlightCharacters: 1500 },
-  ])("keeps legacy single-budget numeric fallbacks for %j", (budget) => {
-    const config = configFromRaw({
-      geminiExaGrounding: { ...budget, searchType: "fast" },
-      webSearch: { exaGrounding: { standard: { type: "instant" }, deep: {} } },
+  ]) {
+    it(`keeps legacy single-budget numeric fallbacks for ${JSON.stringify(budget)}`, () => {
+      const config = configFromRaw({
+        geminiExaGrounding: { ...budget, searchType: "fast" },
+        webSearch: { exaGrounding: { standard: { type: "instant" }, deep: {} } },
+      });
+      const expected = {
+        type: "fast" as const,
+        numResults: budget.numResults === 7 ? 7 : 5,
+        maxHighlightCharacters: budget.maxHighlightCharacters === 1500 ? 1500 : 2000,
+      };
+      assert.deepEqual(config.webSearch.exa.standard, expected);
+      assert.deepEqual(config.webSearch.exa.deep, expected);
     });
-    const expected = {
-      type: "fast" as const,
-      numResults: budget.numResults === 7 ? 7 : 5,
-      maxHighlightCharacters: budget.maxHighlightCharacters === 1500 ? 1500 : 2000,
-    };
-    expect(config.webSearch.exa.standard).toEqual(expected);
-    expect(config.webSearch.exa.deep).toEqual(expected);
-  });
+  }
 
   it("falls back to defaults for invalid enum and range values", () => {
     const config = configFromRaw({
@@ -233,24 +237,24 @@ describe("legacy config compatibility", () => {
       contents: { defaultMaxAgeHours: 999, concurrency: -1 },
     });
 
-    expect(config.webSearch.defaultDepth).toBe("standard");
-    expect(config.webSearch.parallel.standardMode).toBe("basic");
-    expect(config.contents.defaultMaxAgeHours).toBe(24);
-    expect(config.contents.concurrency).toBe(3);
+    assert.equal(config.webSearch.defaultDepth, "standard");
+    assert.equal(config.webSearch.parallel.standardMode, "basic");
+    assert.equal(config.contents.defaultMaxAgeHours, 24);
+    assert.equal(config.contents.concurrency, 3);
   });
 
   it("honors configured concurrency only for integers 1 through 10", () => {
-    expect(configFromRaw({ contents: { concurrency: 1 } }).contents.concurrency).toBe(1);
-    expect(configFromRaw({ contents: { concurrency: 5 } }).contents.concurrency).toBe(5);
-    expect(configFromRaw({ contents: { concurrency: 10 } }).contents.concurrency).toBe(10);
+    assert.equal(configFromRaw({ contents: { concurrency: 1 } }).contents.concurrency, 1);
+    assert.equal(configFromRaw({ contents: { concurrency: 5 } }).contents.concurrency, 5);
+    assert.equal(configFromRaw({ contents: { concurrency: 10 } }).contents.concurrency, 10);
     // Values outside the 1..10 integer range fall back to the default 3,
     // matching the project's silent-fallback config pattern.
-    expect(configFromRaw({ contents: { concurrency: 11 } }).contents.concurrency).toBe(3);
-    expect(configFromRaw({ contents: { concurrency: 0 } }).contents.concurrency).toBe(3);
-    expect(configFromRaw({ contents: { concurrency: -1 } }).contents.concurrency).toBe(3);
-    expect(configFromRaw({ contents: { concurrency: 2.5 } }).contents.concurrency).toBe(3);
-    expect(configFromRaw({ contents: { concurrency: "3" } }).contents.concurrency).toBe(3);
-    expect(configFromRaw({ contents: { concurrency: null } }).contents.concurrency).toBe(3);
-    expect(configFromRaw({}).contents.concurrency).toBe(3);
+    assert.equal(configFromRaw({ contents: { concurrency: 11 } }).contents.concurrency, 3);
+    assert.equal(configFromRaw({ contents: { concurrency: 0 } }).contents.concurrency, 3);
+    assert.equal(configFromRaw({ contents: { concurrency: -1 } }).contents.concurrency, 3);
+    assert.equal(configFromRaw({ contents: { concurrency: 2.5 } }).contents.concurrency, 3);
+    assert.equal(configFromRaw({ contents: { concurrency: "3" } }).contents.concurrency, 3);
+    assert.equal(configFromRaw({ contents: { concurrency: null } }).contents.concurrency, 3);
+    assert.equal(configFromRaw({}).contents.concurrency, 3);
   });
 });

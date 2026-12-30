@@ -8,7 +8,7 @@
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect } from "bun:test";
+import assert from "node:assert/strict";
 import { DEFAULT_CONFIG } from "../src/config.js";
 import type { SearchConfig } from "../src/types.js";
 
@@ -19,7 +19,7 @@ import type { SearchConfig } from "../src/types.js";
  */
 export function expectNoSecretFragments(text: string, secret: string): void {
   for (let length = secret.length - 1; length >= 4; length -= 1) {
-    expect(text).not.toContain(secret.slice(0, length));
+    assert.ok(!text.includes(secret.slice(0, length)));
   }
 }
 

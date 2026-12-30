@@ -1,10 +1,9 @@
-import "./pi-tui-mock.js";
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-// Imported dynamically so the pi-tui stub is registered before tools.ts loads render.ts.
 const { executeWebSearch } = await import("../src/tools.js");
 const { responsePath } = await import("../src/storage.js");
 const { configFromRaw } = await import("../src/config.js");
@@ -79,17 +78,17 @@ describe("web_search grounding orchestration", () => {
     install([jsonResponse(cleanGroundingBody())]);
     const result = await run();
 
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe(GEMINI_URL);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.url, GEMINI_URL);
     // Omitted depth resolves to standard, which maps to Parallel mode basic.
-    expect(toolOf(calls[0]!.body).parallelAiSearch.customConfigs.mode).toBe("basic");
-    expect(toolOf(calls[0]!.body).parallelAiSearch.api_key).toBe(TEST_KEYS.parallel);
-    expect(result.details.answerProvider).toBe("gemini-parallel-grounding");
-    expect(result.details.fallbackUsed).toBe(false);
-    expect(result.details.attemptCount).toBe(1);
-    expect(result.details.sourceCount).toBe(1);
-    expect(result.content[0].text).toContain("Grounded answer [0].");
-    expect(result.content[0].text).toContain("### Sources:");
+    assert.equal(toolOf(calls[0]!.body).parallelAiSearch.customConfigs.mode, "basic");
+    assert.equal(toolOf(calls[0]!.body).parallelAiSearch.api_key, TEST_KEYS.parallel);
+    assert.equal(result.details.answerProvider, "gemini-parallel-grounding");
+    assert.equal(result.details.fallbackUsed, false);
+    assert.equal(result.details.attemptCount, 1);
+    assert.equal(result.details.sourceCount, 1);
+    assert.ok(result.content[0].text.includes("Grounded answer [0]."));
+    assert.ok(result.content[0].text.includes("### Sources:"));
   });
 
   it("omits the Parallel api_key when no partner key is configured", async () => {
@@ -97,16 +96,16 @@ describe("web_search grounding orchestration", () => {
     install([jsonResponse(cleanGroundingBody())]);
     await run();
 
-    expect("api_key" in toolOf(calls[0]!.body).parallelAiSearch).toBe(false);
+    assert.equal("api_key" in toolOf(calls[0]!.body).parallelAiSearch, false);
   });
 
   it("maps depth to the Parallel mode in the request body", async () => {
     install([jsonResponse(cleanGroundingBody()), jsonResponse(cleanGroundingBody())]);
     await run({ depth: "standard" });
-    expect(toolOf(calls[0]!.body).parallelAiSearch.customConfigs.mode).toBe("basic");
+    assert.equal(toolOf(calls[0]!.body).parallelAiSearch.customConfigs.mode, "basic");
 
     await run({ depth: "deep" });
-    expect(toolOf(calls[1]!.body).parallelAiSearch.customConfigs.mode).toBe("advanced");
+    assert.equal(toolOf(calls[1]!.body).parallelAiSearch.customConfigs.mode, "advanced");
   });
 
   it("starts Gemini + Exa grounding after an eligible Parallel failure", async () => {
@@ -116,21 +115,21 @@ describe("web_search grounding orchestration", () => {
     ]);
     const result = await run();
 
-    expect(calls).toHaveLength(2);
+    assert.equal(calls.length, 2);
     for (const call of calls) {
-      expect(call.url).toBe(GEMINI_URL);
-      expect(call.body).not.toHaveProperty("generationConfig");
-      expect(call.body).not.toHaveProperty("thinkingConfig");
+      assert.equal(call.url, GEMINI_URL);
+      assert.ok(!("generationConfig" in call.body));
+      assert.ok(!("thinkingConfig" in call.body));
     }
-    expect(toolOf(calls[1]!.body).exaAiSearch.api_key).toBe(TEST_KEYS.exa);
-    expect(toolOf(calls[1]!.body).exaAiSearch.customConfigs.type).toBe("fast");
-    expect(toolOf(calls[1]!.body).exaAiSearch.customConfigs.numResults).toBe(5);
-    expect(toolOf(calls[1]!.body).exaAiSearch.customConfigs.contents.highlights.maxCharacters).toBe(2000);
-    expect(result.details.answerProvider).toBe("gemini-exa-grounding");
-    expect(result.details.fallbackUsed).toBe(true);
-    expect(result.details.fallbackFrom).toBe("parallel");
-    expect(result.details.attemptProviders).toEqual(["gemini-parallel-grounding", "gemini-exa-grounding"]);
-    expect(result.content[0].text).toContain("Exa grounded answer [0].");
+    assert.equal(toolOf(calls[1]!.body).exaAiSearch.api_key, TEST_KEYS.exa);
+    assert.equal(toolOf(calls[1]!.body).exaAiSearch.customConfigs.type, "fast");
+    assert.equal(toolOf(calls[1]!.body).exaAiSearch.customConfigs.numResults, 5);
+    assert.equal(toolOf(calls[1]!.body).exaAiSearch.customConfigs.contents.highlights.maxCharacters, 2000);
+    assert.equal(result.details.answerProvider, "gemini-exa-grounding");
+    assert.equal(result.details.fallbackUsed, true);
+    assert.equal(result.details.fallbackFrom, "parallel");
+    assert.deepEqual(result.details.attemptProviders, ["gemini-parallel-grounding", "gemini-exa-grounding"]);
+    assert.ok(result.content[0].text.includes("Exa grounded answer [0]."));
   });
 
   it("uses the larger Exa budget for deep depth", async () => {
@@ -140,69 +139,71 @@ describe("web_search grounding orchestration", () => {
     ]);
     await run({ depth: "deep" });
 
-    expect(calls).toHaveLength(2);
+    assert.equal(calls.length, 2);
     for (const call of calls) {
-      expect(call.url).toBe(GEMINI_URL);
-      expect(call.body).not.toHaveProperty("generationConfig");
-      expect(call.body).not.toHaveProperty("thinkingConfig");
+      assert.equal(call.url, GEMINI_URL);
+      assert.ok(!("generationConfig" in call.body));
+      assert.ok(!("thinkingConfig" in call.body));
     }
     const customConfigs = toolOf(calls[1]!.body).exaAiSearch.customConfigs;
-    expect(customConfigs.type).toBe("fast");
-    expect(customConfigs.numResults).toBe(10);
-    expect(customConfigs.contents.highlights.maxCharacters).toBe(4000);
+    assert.equal(customConfigs.type, "fast");
+    assert.equal(customConfigs.numResults, 10);
+    assert.equal(customConfigs.contents.highlights.maxCharacters, 4000);
   });
 
-  it.each(["auto", "fast"])("forwards only fast for configured Exa type %s at both depths", async (type) => {
-    const configured = testConfig({
-      cacheDir,
-      webSearch: configFromRaw({
-        webSearch: {
-          exaGrounding: {
-            standard: { type, numResults: 3, maxHighlightCharacters: 900 },
-            deep: { type, numResults: 20, maxHighlightCharacters: 8000 },
+  for (const type of ["auto", "fast"]) {
+    it(`forwards only fast for configured Exa type ${JSON.stringify(type)} at both depths`, async () => {
+      const configured = testConfig({
+        cacheDir,
+        webSearch: configFromRaw({
+          webSearch: {
+            exaGrounding: {
+              standard: { type, numResults: 3, maxHighlightCharacters: 900 },
+              deep: { type, numResults: 20, maxHighlightCharacters: 8000 },
+            },
           },
-        },
-      }).webSearch,
-    });
-    install([
-      jsonResponse(googleErrorBody("upstream unavailable", 503, "UNAVAILABLE")),
-      jsonResponse(cleanGroundingBody()),
-      jsonResponse(googleErrorBody("upstream unavailable", 503, "UNAVAILABLE")),
-      jsonResponse(cleanGroundingBody()),
-    ]);
-
-    for (const depth of ["standard", "deep"] as const) {
-      const result = await executeWebSearch({ query: "How does Gemini use Exa grounding?", depth }, undefined, {
-        config: configured,
+        }).webSearch,
       });
-      expect(result.details.answerProvider).toBe("gemini-exa-grounding");
-    }
+      install([
+        jsonResponse(googleErrorBody("upstream unavailable", 503, "UNAVAILABLE")),
+        jsonResponse(cleanGroundingBody()),
+        jsonResponse(googleErrorBody("upstream unavailable", 503, "UNAVAILABLE")),
+        jsonResponse(cleanGroundingBody()),
+      ]);
 
-    expect(calls).toHaveLength(4);
-    for (const call of calls) {
-      expect(call.url).toBe(GEMINI_URL);
-      expect(call.body).not.toHaveProperty("generationConfig");
-      expect(call.body).not.toHaveProperty("thinkingConfig");
-    }
-    expect(toolOf(calls[1]!.body).exaAiSearch.customConfigs).toEqual({
-      type: "fast",
-      numResults: 3,
-      contents: { highlights: { maxCharacters: 900 } },
+      for (const depth of ["standard", "deep"] as const) {
+        const result = await executeWebSearch({ query: "How does Gemini use Exa grounding?", depth }, undefined, {
+          config: configured,
+        });
+        assert.equal(result.details.answerProvider, "gemini-exa-grounding");
+      }
+
+      assert.equal(calls.length, 4);
+      for (const call of calls) {
+        assert.equal(call.url, GEMINI_URL);
+        assert.ok(!("generationConfig" in call.body));
+        assert.ok(!("thinkingConfig" in call.body));
+      }
+      assert.deepEqual(toolOf(calls[1]!.body).exaAiSearch.customConfigs, {
+        type: "fast",
+        numResults: 3,
+        contents: { highlights: { maxCharacters: 900 } },
+      });
+      assert.deepEqual(toolOf(calls[3]!.body).exaAiSearch.customConfigs, {
+        type: "fast",
+        numResults: 20,
+        contents: { highlights: { maxCharacters: 8000 } },
+      });
     });
-    expect(toolOf(calls[3]!.body).exaAiSearch.customConfigs).toEqual({
-      type: "fast",
-      numResults: 20,
-      contents: { highlights: { maxCharacters: 8000 } },
-    });
-  });
+  }
 
   it("does not treat a non-empty answer without sources as grounded success", async () => {
     install([jsonResponse(answerWithoutSources()), jsonResponse(cleanGroundingBody("Exa grounded answer."))]);
     const result = await run();
 
-    expect(calls).toHaveLength(2);
-    expect(result.details.answerProvider).toBe("gemini-exa-grounding");
-    expect(result.details.fallbackReason).toBe("Gemini+Parallel returned no usable grounding sources.");
+    assert.equal(calls.length, 2);
+    assert.equal(result.details.answerProvider, "gemini-exa-grounding");
+    assert.equal(result.details.fallbackReason, "Gemini+Parallel returned no usable grounding sources.");
   });
 
   it("retries the Exa empty-query failure exactly once inside the flow", async () => {
@@ -213,10 +214,10 @@ describe("web_search grounding orchestration", () => {
     ]);
     const result = await run();
 
-    expect(calls).toHaveLength(3);
-    expect(result.details.answerProvider).toBe("gemini-exa-grounding");
-    expect(result.details.attemptCount).toBe(3);
-    expect(result.content[0].text).toContain("Recovered answer [0].");
+    assert.equal(calls.length, 3);
+    assert.equal(result.details.answerProvider, "gemini-exa-grounding");
+    assert.equal(result.details.attemptCount, 3);
+    assert.ok(result.content[0].text.includes("Recovered answer [0]."));
   });
 
   it("does not start the Exa grounding attempt after an abort", async () => {
@@ -225,19 +226,19 @@ describe("web_search grounding orchestration", () => {
     controller.abort();
     const result = await run({}, controller.signal);
 
-    expect(calls).toHaveLength(1);
-    expect(result.details.fallbackUsed).toBe(false);
-    expect(result.details.answerProvider).toBeNull();
+    assert.equal(calls.length, 1);
+    assert.equal(result.details.fallbackUsed, false);
+    assert.equal(result.details.answerProvider, null);
   });
 
   it("does not switch grounding partners after a prompt safety block", async () => {
     install([jsonResponse(safetyBlockedBody())]);
     const result = await run();
 
-    expect(calls).toHaveLength(1);
-    expect(result.details.fallbackUsed).toBe(false);
-    expect(result.details.answerProvider).toBeNull();
-    expect(result.content[0].text).toContain("Web search could not produce usable results");
+    assert.equal(calls.length, 1);
+    assert.equal(result.details.fallbackUsed, false);
+    assert.equal(result.details.answerProvider, null);
+    assert.ok(result.content[0].text.includes("Web search could not produce usable results"));
   });
 
   it("does not preflight-throw on a missing Google credential and skips both Gemini stages", async () => {
@@ -246,17 +247,17 @@ describe("web_search grounding orchestration", () => {
     const result = await run();
 
     // Only the Tavily call is made; both Gemini stages are recorded as skips.
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.url).toBe(TAVILY_URL);
-    expect(result.details.attemptProviders).toEqual([
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.url, TAVILY_URL);
+    assert.deepEqual(result.details.attemptProviders, [
       "gemini-parallel-grounding",
       "gemini-exa-grounding",
       "tavily-search",
     ]);
-    expect(result.details.failureCategories).toEqual(["skipped_missing_credentials"]);
-    expect(result.details.answerProvider).toBe("tavily-search");
-    expect(result.details.fallbackUsed).toBe(true);
-    expect(result.content[0].text).toContain("## Search results");
+    assert.deepEqual(result.details.failureCategories, ["skipped_missing_credentials"]);
+    assert.equal(result.details.answerProvider, "tavily-search");
+    assert.equal(result.details.fallbackUsed, true);
+    assert.ok(result.content[0].text.includes("## Search results"));
   });
 
   it("records a skipped Exa attempt when only the Exa key is missing", async () => {
@@ -264,13 +265,13 @@ describe("web_search grounding orchestration", () => {
     install([jsonResponse(googleErrorBody("upstream unavailable", 503, "UNAVAILABLE")), jsonResponse(cleanTavilyBody())]);
     const result = await run();
 
-    expect(calls).toHaveLength(2);
-    expect(result.details.attemptProviders).toEqual([
+    assert.equal(calls.length, 2);
+    assert.deepEqual(result.details.attemptProviders, [
       "gemini-parallel-grounding",
       "gemini-exa-grounding",
       "tavily-search",
     ]);
-    expect(result.details.answerProvider).toBe("tavily-search");
+    assert.equal(result.details.answerProvider, "tavily-search");
   });
 
   it("keeps provider failures out of model-visible output when both partners fail", async () => {
@@ -281,15 +282,15 @@ describe("web_search grounding orchestration", () => {
     const result = await run();
     const text = result.content[0].text;
 
-    expect(text).not.toContain("429");
-    expect(text).not.toContain("500");
-    expect(text).not.toContain("test-google-key");
-    expect(text).not.toContain("test-exa-key");
-    expect(text).not.toContain("test-tavily-key");
-    expect(text).toContain("Web search could not produce usable results");
+    assert.ok(!text.includes("429"));
+    assert.ok(!text.includes("500"));
+    assert.ok(!text.includes("test-google-key"));
+    assert.ok(!text.includes("test-exa-key"));
+    assert.ok(!text.includes("test-tavily-key"));
+    assert.ok(text.includes("Web search could not produce usable results"));
     // Parallel 429, Exa 500, then the Tavily skip: three attempts, one skip.
-    expect(result.details.attemptCount).toBe(3);
-    expect(result.details.failureCategories).toEqual(["http_429", "http_500", "skipped_missing_credentials"]);
+    assert.equal(result.details.attemptCount, 3);
+    assert.deepEqual(result.details.failureCategories, ["http_429", "http_500", "skipped_missing_credentials"]);
   });
 
   it("redacts all five credentials from the stored record", async () => {
@@ -300,18 +301,18 @@ describe("web_search grounding orchestration", () => {
     const result = await run();
 
     const stored = await readFile(responsePath(cacheDir, result.details.responseId as string), "utf8");
-    expect(stored).not.toContain(TEST_KEYS.google);
-    expect(stored).not.toContain(TEST_KEYS.parallel);
-    expect(stored).not.toContain(TEST_KEYS.exa);
-    expect(stored).not.toContain(TEST_KEYS.firecrawl);
-    expect(stored).not.toContain(TEST_KEYS.tavily);
+    assert.ok(!stored.includes(TEST_KEYS.google));
+    assert.ok(!stored.includes(TEST_KEYS.parallel));
+    assert.ok(!stored.includes(TEST_KEYS.exa));
+    assert.ok(!stored.includes(TEST_KEYS.firecrawl));
+    assert.ok(!stored.includes(TEST_KEYS.tavily));
     const record = JSON.parse(stored);
-    expect(record.schemaVersion).toBe(3);
-    expect(record.tool).toBe("web_search");
-    expect(record.depth).toBe("standard");
-    expect(record.selectedProvider).toBe("gemini-parallel-grounding");
-    expect(record.selectedResult.provider).toBe("gemini-parallel-grounding");
-    expect(record.attempts[0].rawRequest.headers["x-goog-api-key"]).toBe("[REDACTED_WSE_TEST_GOOGLE_KEY]");
-    expect(JSON.stringify(record.attempts[0].rawRequest.body)).toContain("[REDACTED_WSE_TEST_PARALLEL_KEY]");
+    assert.equal(record.schemaVersion, 3);
+    assert.equal(record.tool, "web_search");
+    assert.equal(record.depth, "standard");
+    assert.equal(record.selectedProvider, "gemini-parallel-grounding");
+    assert.equal(record.selectedResult.provider, "gemini-parallel-grounding");
+    assert.equal(record.attempts[0].rawRequest.headers["x-goog-api-key"], "[REDACTED_WSE_TEST_GOOGLE_KEY]");
+    assert.ok(JSON.stringify(record.attempts[0].rawRequest.body).includes("[REDACTED_WSE_TEST_PARALLEL_KEY]"));
   });
 });

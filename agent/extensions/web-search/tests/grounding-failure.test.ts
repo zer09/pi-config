@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
 import {
   classifyPrimaryFailure,
   fallbackReasonFromGrounding,
@@ -53,38 +54,38 @@ describe("grounding failure classification", () => {
       bodyText: googleErrorBodyText(EXA_EMPTY_QUERY_MESSAGE),
       bodyJson: googleErrorBody(EXA_EMPTY_QUERY_MESSAGE),
     });
-    expect(classifyPrimaryFailure(attempt)).toBe("EXA_EMPTY_QUERY");
+    assert.equal(classifyPrimaryFailure(attempt), "EXA_EMPTY_QUERY");
   });
 
   it("classifies from body text when parsed JSON is unavailable", () => {
     const bodyText = googleErrorBodyText(EXA_EMPTY_QUERY_MESSAGE);
-    expect(bodyText).toContain("\\u003e=1 characters");
-    expect(classifyPrimaryFailure(makeAttempt("exa", { bodyText }))).toBe("EXA_EMPTY_QUERY");
+    assert.ok(bodyText.includes("\\u003e=1 characters"));
+    assert.equal(classifyPrimaryFailure(makeAttempt("exa", { bodyText })), "EXA_EMPTY_QUERY");
   });
 
   it("tolerates whitespace and escaped-quote differences", () => {
     const message =
       'Exa AI API returned  bad request error.\n Please check your request. {"error":"Invalid request body | Validation error: Too small: expected string to have >= 1 characters at \\\\\\"query\\\\\\""}';
-    expect(classifyPrimaryFailure(makeAttempt("exa", { bodyJson: googleErrorBody(message) }))).toBe("EXA_EMPTY_QUERY");
+    assert.equal(classifyPrimaryFailure(makeAttempt("exa", { bodyJson: googleErrorBody(message) })), "EXA_EMPTY_QUERY");
   });
 
   it("does not classify a different field whose name starts with query", () => {
     for (const field of ["queryType", "queryParams", "query_rewrites"]) {
       const message = `Exa AI API returned bad request error. Please check your request. {"error":"Invalid request body | Validation error: Too small: expected string to have >=1 characters at \\"${field}\\""}`;
-      expect(classifyPrimaryFailure(makeAttempt("exa", { bodyJson: googleErrorBody(message) }))).toBeUndefined();
-      expect(classifyPrimaryFailure(makeAttempt("exa", { bodyText: googleErrorBodyText(message) }))).toBeUndefined();
+      assert.equal(classifyPrimaryFailure(makeAttempt("exa", { bodyJson: googleErrorBody(message) })), undefined);
+      assert.equal(classifyPrimaryFailure(makeAttempt("exa", { bodyText: googleErrorBodyText(message) })), undefined);
     }
   });
 
   it("classifies an unquoted query field location", () => {
     const message =
       "Exa AI API returned bad request error. Please check your request. Validation error: Too small: expected string to have >=1 characters at query";
-    expect(classifyPrimaryFailure(makeAttempt("exa", { bodyJson: googleErrorBody(message) }))).toBe("EXA_EMPTY_QUERY");
+    assert.equal(classifyPrimaryFailure(makeAttempt("exa", { bodyJson: googleErrorBody(message) })), "EXA_EMPTY_QUERY");
   });
 
   it("does not classify an unrelated HTTP 400", () => {
     const message = "Invalid JSON payload received. Unknown name \"exaAiSearch\" at 'tools[0]'.";
-    expect(classifyPrimaryFailure(makeAttempt("exa", { bodyJson: googleErrorBody(message) }))).toBeUndefined();
+    assert.equal(classifyPrimaryFailure(makeAttempt("exa", { bodyJson: googleErrorBody(message) })), undefined);
   });
 
   it("does not classify an HTTP 429 that mentions query", () => {
@@ -94,66 +95,58 @@ describe("grounding failure classification", () => {
       statusText: "Too Many Requests",
       bodyJson: googleErrorBody(message, "RESOURCE_EXHAUSTED", 429),
     });
-    expect(classifyPrimaryFailure(attempt)).toBeUndefined();
+    assert.equal(classifyPrimaryFailure(attempt), undefined);
   });
 
   it("does not classify an Exa authentication or quota error", () => {
     const message =
       'Exa AI API returned bad request error. Please check your request. {"error":"Invalid API key","tag":"UNAUTHORIZED"}';
-    expect(classifyPrimaryFailure(makeAttempt("exa", { bodyJson: googleErrorBody(message) }))).toBeUndefined();
+    assert.equal(classifyPrimaryFailure(makeAttempt("exa", { bodyJson: googleErrorBody(message) })), undefined);
   });
 });
 
 describe("grounding usability and fallback eligibility", () => {
   it("accepts a 2xx clean STOP answer with sources", () => {
     const attempt = makeAttempt("parallel", { status: 200, bodyJson: {} }, cleanNormalized());
-    expect(isUsableGroundingAttempt(attempt)).toBe(true);
+    assert.equal(isUsableGroundingAttempt(attempt), true);
   });
 
   it("rejects a non-empty answer with no usable source as grounded success", () => {
     const attempt = makeAttempt("parallel", { status: 200, bodyJson: {} }, cleanNormalized({ sources: [] }));
-    expect(isUsableGroundingAttempt(attempt)).toBe(false);
+    assert.equal(isUsableGroundingAttempt(attempt), false);
   });
 
   it("rejects non-2xx, unparsed, empty-answer, and safety-blocked attempts", () => {
-    expect(isUsableGroundingAttempt(makeAttempt("parallel", { status: 500, bodyJson: {} }, cleanNormalized()))).toBe(false);
-    expect(isUsableGroundingAttempt(makeAttempt("parallel", { status: 200, bodyJson: undefined }))).toBe(false);
-    expect(
-      isUsableGroundingAttempt(makeAttempt("parallel", { status: 200, bodyJson: {} }, cleanNormalized({ answer: "", cleanSuccess: false }))),
-    ).toBe(false);
-    expect(
-      isUsableGroundingAttempt(makeAttempt("parallel", { status: 200, bodyJson: {} }, cleanNormalized({ promptBlockReason: "SAFETY" }))),
-    ).toBe(false);
+    assert.equal(isUsableGroundingAttempt(makeAttempt("parallel", { status: 500, bodyJson: {} }, cleanNormalized())), false);
+    assert.equal(isUsableGroundingAttempt(makeAttempt("parallel", { status: 200, bodyJson: undefined })), false);
+    assert.equal(isUsableGroundingAttempt(makeAttempt("parallel", { status: 200, bodyJson: {} }, cleanNormalized({ answer: "", cleanSuccess: false }))), false);
+    assert.equal(isUsableGroundingAttempt(makeAttempt("parallel", { status: 200, bodyJson: {} }, cleanNormalized({ promptBlockReason: "SAFETY" }))), false);
   });
 
   it("prevents fallback after abort or a prompt safety block", () => {
     const blocked = makeAttempt("parallel", { status: 200, bodyJson: {} }, cleanNormalized({ promptBlockReason: "SAFETY" }));
-    expect(isGroundingFallbackAllowed(blocked)).toBe(false);
+    assert.equal(isGroundingFallbackAllowed(blocked), false);
 
     const controller = new AbortController();
     controller.abort();
-    expect(isGroundingFallbackAllowed(makeAttempt("parallel", { status: 500, bodyJson: {} }), controller.signal)).toBe(false);
-    expect(isGroundingFallbackAllowed(makeAttempt("parallel", { status: 500, bodyJson: {} }))).toBe(true);
+    assert.equal(isGroundingFallbackAllowed(makeAttempt("parallel", { status: 500, bodyJson: {} }), controller.signal), false);
+    assert.equal(isGroundingFallbackAllowed(makeAttempt("parallel", { status: 500, bodyJson: {} })), true);
   });
 });
 
 describe("fallback reason strings", () => {
   it("reports the empty-query failure explicitly", () => {
     const attempt = makeAttempt("exa", { bodyJson: googleErrorBody(EXA_EMPTY_QUERY_MESSAGE) });
-    expect(fallbackReasonFromGrounding(attempt)).toBe(
-      "Gemini native Exa grounding sent Exa an empty search query.",
-    );
+    assert.equal(fallbackReasonFromGrounding(attempt), "Gemini native Exa grounding sent Exa an empty search query.");
   });
 
   it("labels the Parallel partner in generic status handling", () => {
     const attempt = makeAttempt("parallel", { status: 429, statusText: "Too Many Requests", bodyText: "{}" });
-    expect(fallbackReasonFromGrounding(attempt)).toBe(
-      "Gemini+Parallel returned HTTP 429; quota or rate limiting prevented a clean primary answer.",
-    );
+    assert.equal(fallbackReasonFromGrounding(attempt), "Gemini+Parallel returned HTTP 429; quota or rate limiting prevented a clean primary answer.");
   });
 
   it("reports a missing-sources rejection for a 2xx STOP answer", () => {
     const attempt = makeAttempt("parallel", { status: 200, bodyJson: {} }, cleanNormalized({ sources: [] }));
-    expect(fallbackReasonFromGrounding(attempt)).toBe("Gemini+Parallel returned no usable grounding sources.");
+    assert.equal(fallbackReasonFromGrounding(attempt), "Gemini+Parallel returned no usable grounding sources.");
   });
 });
