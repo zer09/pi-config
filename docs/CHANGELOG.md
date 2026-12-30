@@ -1,5 +1,9 @@
 # Changelog
 
+## Verify the Node migration on openSUSE
+
+[Final verification](changelogs/node-test-migration-dec-2026.md#final-verification) passed 2,235 Node tests, the three CommonJS extension scripts and both strict type checks. The active agent tree no longer references Bun.
+
 ## Run the offline suites with npm test
 
 The new private [root package](../package.json) groups the three migrated suites and npm lookup checks in one command. See [how to run the checks](changelogs/node-test-migration-dec-2026.md#run-the-checks). No package installation is needed.

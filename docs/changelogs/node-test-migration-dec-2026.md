@@ -57,3 +57,19 @@ The npm package records in the [Linear](../skills/linear-cli-update-process.md#n
 ## Root test command
 
 The private ESM package defines only the test script and Node baseline. `npm test` passed all 490 cases in the empty, offline home with no project dependencies. This includes 459 search, 16 theme, 12 Linear and three npm host tests. Node 26.15.1 emits an experimental API warning when the Linear fixture calls `stripTypeScriptTypes`.
+
+## Final verification
+
+The checks ran on openSUSE with Node 26.15.1, npm 12.2.3 and Pi 1.10.0. The test sandbox had networking disabled and a disposable home. Bun was absent. The package-dependent checks used verified temporary copies. No dependency was installed into the checkout or globally.
+
+| Checks | Passed |
+| --- | ---: |
+| Root `npm test` | 490 |
+| `npm --prefix agent/extensions/github-ci test` | 78 |
+| `npm --prefix agent/extensions/delegated-pi-loop test` with the target SDK | 1,653 |
+| Discovery, tool guidance, session lifecycle and browser policy | 14 |
+| Total, excluding reruns | 2,235 |
+
+The three migrated suites retained all 487 cases and 1,882 assertion sites. The three CommonJS scripts for Fastlane, footer and Codex aliases passed separately. Both strict type checks passed with the separate compiler directory. All 41 skills passed validation. The active `agent/` tree, root package and README contain no Bun references. The historical migration and package records and archived research under `findings/` retain their original context.
+
+A final `npm test` ran directly against the read-only checkout. A separate Pi RPC startup check used a temporary copy of the agent configuration with the root manifest and verified packages. It returned the expected commands and left settings unchanged. The empty offline profile still produced the [three model warnings](opensuse-migration-dec-2026.md#offline-verification) from the original openSUSE check. Live provider access was outside these tests.
