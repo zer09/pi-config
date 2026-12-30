@@ -1,5 +1,9 @@
 # Changelog
 
+## Run the offline suites with npm test
+
+The new private [root package](../package.json) groups the three migrated suites and npm lookup checks in one command. See [how to run the checks](changelogs/node-test-migration-dec-2026.md#run-the-checks). No package installation is needed.
+
 ## Update skill maintenance for openSUSE
 
 The Live guide uses an npm example. The [maintenance notes](changelogs/node-test-migration-dec-2026.md#skill-maintenance) record the native Linear and Notion executable locations separately from the prior WSL installation history.
