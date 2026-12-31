@@ -24,7 +24,7 @@ function requirePiDependency(name) {
 }
 
 const { createJiti } = requirePiDependency("jiti");
-const { visibleWidth } = require("@earendil-works/pi-tui");
+const { colorToHex, visibleWidth } = require("@earendil-works/pi-tui");
 if (process.env.PI_TEST_NODE_MODULES) {
 	assert.ok(fs.realpathSync(require.resolve("@earendil-works/pi-tui")).startsWith(globalNodeModules + path.sep));
 }
@@ -98,6 +98,11 @@ async function createFooter(options = {}) {
 	const themeName = options.themeName ?? "dark";
 	const colorCalls = [];
 	const theme = {
+		appearance: themeName,
+		style(text, { fg }) {
+			colorCalls.push({ color: colorToHex(fg), text });
+			return text;
+		},
 		fg(color, text) {
 			colorCalls.push({ color, text });
 			return `\x1b[2m${text}\x1b[0m`;
@@ -340,8 +345,10 @@ async function runTests() {
 		}
 	}
 
-	{
-		const footer = await createFooter({ thinkingLevel: "off" });
+	for (const mode of ["light", "dark"]) {
+		const footer = await createFooter({ themeName: mode, thinkingLevel: "off" });
+		const archive = path.join(__dirname, "../../../archive/themes", mode + ".json");
+		const expected = JSON.parse(fs.readFileSync(archive, "utf8")).colors;
 		for (const [level, glyph] of [
 			["off", "○"],
 			["minimal", "·"],
@@ -353,7 +360,16 @@ async function runTests() {
 		]) {
 			footer.setThinkingLevel(level);
 			assert.match(footer.renderPlain(), new RegExp(`${glyph}$`), `${level} thinking should use ${glyph}`);
+			const token = "thinking" + level[0].toUpperCase() + level.slice(1);
+			assert.ok(
+				footer.getColorCalls().some((call) => call.color === expected[token] && call.text === glyph),
+				`${mode} ${level} indicator should match the archived border color`,
+			);
 		}
+		footer.setThinkingLevel("unknown");
+		footer.render();
+		assert.ok(footer.getColorCalls().some((call) => call.color === "thinkingText" && call.text === "●"));
+		await footer.emit("session_shutdown");
 	}
 
 
@@ -380,8 +396,8 @@ async function runTests() {
 		footer.emitFastlaneState({ active: true });
 		assert.match(footer.renderPlain(), /✦✦✦$/, "active Fastlane should repeat the max thinking glyph three times");
 		assert.ok(
-			footer.getColorCalls().some((call) => call.color === "thinkingMax" && call.text === "✦✦✦"),
-			"max thinking should use the explicit thinkingMax theme color",
+			footer.getColorCalls().some((call) => call.color === "#ff5555" && call.text === "✦✦✦"),
+			"all three Fastlane glyphs should use the dark Max border color",
 		);
 	}
 

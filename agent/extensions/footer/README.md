@@ -11,6 +11,7 @@ Custom Pi footer extension for a compact local status line.
   - Pending work uses `\uf46c queued`.
   - Experimental Pi features use a red `\uf00d` marker when `PI_EXPERIMENTAL=1`.
   - Thinking uses Unicode-only shapes for every level: `○` off, `·` minimal, `◦` low, `◇` medium, `◆` high, `●` xhigh, and `✦` max.
+  - The icon and input border share the [thinking colors](../thinking-border/colors.ts) and follow Pi’s light or dark appearance. In Bash mode the border uses Pi’s Bash color and the icon still shows the thinking level.
   - When the local `fastlane` extension reports active state, the thinking glyph is repeated three times, for example `●●●`. No `fast` text indicator is shown.
 - No extra npm packages are required. The extension uses Pi-provided packages and Node built-ins.
 

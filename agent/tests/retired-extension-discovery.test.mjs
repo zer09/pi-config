@@ -15,7 +15,7 @@ const disabledEntries = [
 ];
 const activeEntries = [
   "fastlane/index.ts", "footer/index.ts", "github-ci/index.ts",
-  "openai-codex-aliases/index.ts", "web-search/index.ts",
+  "openai-codex-aliases/index.ts", "thinking-border/index.ts", "web-search/index.ts",
 ];
 const json = (path) => JSON.parse(fs.readFileSync(path, "utf8"));
 

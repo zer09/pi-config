@@ -5,7 +5,8 @@
  * active thinking level. These glyphs intentionally do not require Nerd Font.
  */
 
-import type { Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
+import type { Theme } from "@earendil-works/pi-coding-agent";
+import { styleThinking } from "../thinking-border/colors";
 
 /**
  * Format the thinking-level indicator glyph.
@@ -16,28 +17,7 @@ import type { Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
  * @returns The themed thinking shape segment.
  */
 export function formatThinkingDot(level: string, theme: Theme, glyphCount = 1): string {
-	return theme.fg(thinkingColor(level), thinkingGlyph(level).repeat(glyphCount));
-}
-
-function thinkingColor(level: string): ThemeColor {
-	switch (level) {
-		case "off":
-			return "thinkingOff";
-		case "minimal":
-			return "thinkingMinimal";
-		case "low":
-			return "thinkingLow";
-		case "medium":
-			return "thinkingMedium";
-		case "high":
-			return "thinkingHigh";
-		case "xhigh":
-			return "thinkingXhigh";
-		case "max":
-			return "thinkingMax";
-		default:
-			return "thinkingText";
-	}
+	return styleThinking(level, theme, thinkingGlyph(level).repeat(glyphCount));
 }
 
 function thinkingGlyph(level: string): string {
