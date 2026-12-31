@@ -1,5 +1,9 @@
 # Changelog
 
+## Use Gemini Helium for Blackhole's Google fallback
+
+The [Blackhole workers](../README.md#pi-blackhole-config-and-local-patches) now use `google/gemini-helium` instead of `google/gemini-4-hydrogen`. The fallback order and reasoning levels are unchanged. Run `/reload` in open Pi sessions.
+
 ## Verify first startup on native openSUSE
 
 The [first-run checks](changelogs/opensuse-migration-dec-2026.md#first-run-checks) cover an empty package cache and a checkout linked as `~/.pi` with verified packages. Start with `pi --offline` before installing or restoring package repairs.

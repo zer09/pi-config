@@ -45,7 +45,7 @@ for (const stage of ["observer", "reflector", "dropper"]) {
   workers[stage] = module[`run${stage[0].toUpperCase()}${stage.slice(1)}`];
 }
 const sourceConfigPath = new URL("./pi-blackhole-config.json", import.meta.url);
-assert.equal(hash(sourceConfigPath), "1514750bb751b336ec17891ac3c5b9c7570be98658c4a491a1d28ae2807fbe89");
+assert.equal(hash(sourceConfigPath), "e25832398a973adb499eeff1a41f9e9a87e45d8e754a3518eebe02266b32c26c");
 const sourceConfig = json(sourceConfigPath);
 const configDir = join(process.env.PI_CODING_AGENT_DIR, "pi-blackhole");
 assert.ok(!existsSync(join(configDir, "pi-blackhole-config.json")), "use a fresh disposable agent directory");
@@ -115,6 +115,11 @@ test("worker configuration loads without changing budgets, quiet settings or per
 for (const stage of ["observer", "reflector", "dropper"]) {
   test(`${stage}: retry the same model on Codex before Google and the session model`, async () => {
     const modelRuntime = await pi.ModelRuntime.create({ credentials: new ai.InMemoryCredentialStore(), modelsPath: null, allowModelNetwork: false, refreshOnCreate: false });
+    // Helium arrived in Pi's refreshed catalog after the offline 1.10.0 snapshot.
+    modelRuntime.registerProvider("google", {
+      models: [{ id: "gemini-helium", reasoning: true, contextWindow: 1_048_576, thinkingLevelMap: { low: "low", medium: "medium" } }],
+    });
+    await modelRuntime.refresh({ allowNetwork: false });
     const registry = new pi.ModelRegistry(modelRuntime);
     const modelRegistry = {
       find: (provider, id) => registry.find(provider, id),
@@ -129,7 +134,7 @@ for (const stage of ["observer", "reflector", "dropper"]) {
     for (const [provider, expectedId, level] of [
       ["openai", id, thinking],
       ["openai-codex", id, thinking],
-      ["google", "gemini-4-hydrogen", stage === "reflector" ? "medium" : "low"],
+      ["google", "gemini-helium", stage === "reflector" ? "medium" : "low"],
     ]) {
       const resolved = await resolve(stage);
       assert.equal(resolved.source, "candidate");

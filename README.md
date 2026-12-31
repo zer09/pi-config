@@ -208,6 +208,8 @@ pi-blackhole config lives in:
 agent/pi-blackhole/pi-blackhole-config.json
 ```
 
+The observer, reflector and dropper try `google/gemini-helium` after OpenAI and Codex, before the session model. This fallback uses Pi's Google credential or `GEMINI_API_KEY`, not the web-search extension's `gcloud` login.
+
 Blackhole 0.5.20 reads `showPreCompactionMessage: false` from this file. Leave `PI_BLACKHOLE_SHOW_PRE_COMPACTION_MESSAGE` unset in the shell to use the tracked preference.
 
 Local package patches are documented in:

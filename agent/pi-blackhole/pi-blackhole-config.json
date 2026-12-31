@@ -23,7 +23,7 @@
     },
     {
       "provider": "google",
-      "id": "gemini-4-hydrogen",
+      "id": "gemini-helium",
       "thinking": "low",
       "cooldownHours": 1,
       "contextWindow": 1000000
@@ -46,7 +46,7 @@
     },
     {
       "provider": "google",
-      "id": "gemini-4-hydrogen",
+      "id": "gemini-helium",
       "thinking": "medium",
       "cooldownHours": 1,
       "contextWindow": 1000000
@@ -69,7 +69,7 @@
     },
     {
       "provider": "google",
-      "id": "gemini-4-hydrogen",
+      "id": "gemini-helium",
       "thinking": "low",
       "cooldownHours": 1,
       "contextWindow": 1000000
