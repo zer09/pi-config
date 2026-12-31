@@ -18,6 +18,7 @@ The tracked config root is `agent/`, which maps to the local Pi agent config dir
 | `agent/extensions/`        | Local TypeScript Pi extensions.                                                                                      |
 | `agent/skills/`            | Local runtime skills, references, scripts, and agent metadata.                                                       |
 | `agent/prompts/`           | Slash-command prompt templates.                                                                                      |
+| [`agent/themes/`](agent/themes/) | Active Latte and Mocha palettes for Pi’s automatic switching. |
 | `archive/themes/`          | Inactive palettes outside Pi discovery.                                                                                 |
 | `agent/pi-blackhole/`      | pi-blackhole config, local patch notes, and patch reapply helpers.                                                   |
 | `agent/pi-btw/`            | Local pi-btw patch helper, notes, and offline regression tests.                                                     |
@@ -103,7 +104,7 @@ Local extensions normally live under `agent/extensions/`. The [browser policy](a
 | `web-search/`      | `web_search` uses Gemini Helium with Parallel, then Exa, then direct Tavily search. It supports an API key or an [isolated Google Cloud login across projects](agent/extensions/web-search/README.md#isolated-google-cloud-login). `web_code_search` uses Firecrawl Developer and Exa Code. `fetch_contents` uses Firecrawl Scrape with Exa Contents as fallback. |
 | `github-ci/`       | Read-only GitHub Actions run checks through `github_ci_wait`. |
 | `footer/`          | Custom compact Pi TUI footer with git state, cwd, extension status, user-prompt waiting state, wall-clock timer, token/context usage, model, thinking glyph, and Fastlane indicator. |
-| [`thinking-border/`](agent/extensions/thinking-border/) | Matches the input border and footer icon to the thinking level. Both follow the terminal’s light or dark appearance. Bash keeps its own border color. |
+| [`thinking-border/`](agent/extensions/thinking-border/) | Disabled. The active Pi theme supplies the input border and footer indicator colors. |
 | `fastlane/`        | Session toggle for eligible Codex Fast mode via `/fastlane`; publishes active state consumed by `footer`. Delegated children use runtime-only `--fastlane` when `delegate_run.fastlane` is explicitly true, with child-owned eligibility and protected tiers; parent/footer state stays unchanged.                                             |
 | `openai-codex-aliases/` | Config-driven native provider aliases that keep separate Codex accounts, credentials, histories, and cached WebSocket identity. |
 | `claude-bridge-provider/` | Delegated-child entry (`delegate-entry.ts`) that loads the installed `pi-claude-bridge` package so `claude-bridge/*` routes exist in delegates. Forwards only provider and hook registration (AskClaude never reaches a child), commits nothing if activation fails, and skips the bridge in repositories with a project `.pi/claude-bridge.json`. Claude Code still loads project `.claude/` settings and hooks, so use `claude-bridge/*` delegate routes in trusted repositories only (ADR 0010). Not auto-discovered: the parent loads the package through `agent/settings.json`. |
@@ -129,9 +130,18 @@ Extension-specific docs live inside the extension directories where available. R
 
 ## Themes
 
-Run `pi` directly. Pi 1.10.0 defaults to `system`, which follows the terminal colors. This repository sets neither a theme nor a theme pair. The [previous palettes](archive/themes/) stay outside the agent directory, and [theme-overrides](agent/extensions/theme-overrides/) is disabled.
+Run `pi` directly. The [`latte/mocha` setting](agent/settings.json) selects the light theme first and the dark theme second. Pi follows Kitty’s appearance changes automatically. On this desktop, **Super + Shift + T** switches between the two modes.
 
-For a one-run preview of Pi's [terminal-based switching](https://docs.earendil.com/pi/latest/themes), use `pi --use-theme light/dark`. The light theme comes first. This command leaves settings unchanged.
+| Kitty appearance | Pi theme | Text | Terminal background |
+| --- | --- | --- | --- |
+| Light | [Latte](agent/themes/latte.json) | `#654735` | `#f9f5d7` |
+| Dark | [Mocha](agent/themes/mocha.json) | `#b7ab90` | `#1d2021` |
+
+Pi uses Kitty’s default foreground for plain replies and Markdown table borders. For styled text, edit `vars.text` in the matching Pi theme. Keep that value in sync with `foreground` in Kitty’s corresponding `light-theme.auto.conf` or `dark-theme.auto.conf` in SetupScripts. Pi stores its accent colors and tinted message and tool backgrounds in the JSON files.
+
+The input border and [footer indicator](agent/extensions/footer/README.md) use the same seven thinking colors from `thinkingOff` through `thinkingMax`. **Shift + Tab** cycles the levels available for the current model. Bash mode uses its own border color and keeps the thinking indicator. Both `thinking-border` and `theme-overrides` remain disabled. The [archived palettes](archive/themes/) supply the expected thinking colors for the tests.
+
+Run `/reload` in an existing session after restoring the files. To preview Pi’s generated colors for one run, use `pi --use-theme system`.
 
 ## Prompt templates
 

@@ -12,7 +12,7 @@ The wrapper tests and the synthetic Windows launcher case in the Pi 1.5.2 checks
 
 ## Use the default theme
 
-Pi 1.10.0 defaults to `system` and uses terminal colors. It also supports an optional light and dark pair. This configuration leaves the choice unset. The [retained extension](../../agent/extensions/theme-overrides/) has no discoverable entry point. The exclusion also protects installs with a leftover `index.ts`. For a previous installation, move old custom `dark.json` and `light.json` files out of the active themes directory.
+The initial migration left the theme unset so Pi 1.10.0 used `system` and the terminal colors. The current configuration uses [Latte and Mocha](../../README.md#themes) and follows the terminal’s appearance. The [retained extension](../../agent/extensions/theme-overrides/) has no discoverable entry point. The exclusion also protects installs with a leftover `index.ts`. For a previous installation, move old custom `dark.json` and `light.json` files out of the active themes directory.
 
 The discovery check now uses the existing delegated-loop exclusion and verifies that a stale theme entry cannot load. The earlier check expected a delegated loop even though settings already disabled it.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Follow Kitty with native Latte and Mocha themes
+
+Pi now switches between [Latte and Mocha](../README.md#themes) with the terminal. The Mocha foreground is `#b7ab90`, matching Kitty’s softer text. The footer reads the active theme’s thinking border color for all seven levels. The dedicated border extension is disabled. Run `/reload` in open Pi sessions after restoring this configuration.
+
 ## Use Gemini Helium for Blackhole's Google fallback
 
 The [Blackhole workers](../README.md#pi-blackhole-config-and-local-patches) now use `google/gemini-helium` instead of `google/gemini-4-hydrogen`. The fallback order and reasoning levels are unchanged. Run `/reload` in open Pi sessions.

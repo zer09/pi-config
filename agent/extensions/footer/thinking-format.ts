@@ -6,7 +6,16 @@
  */
 
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { styleThinking } from "../thinking-border/colors";
+
+const glyphs = {
+	off: "○",
+	minimal: "·",
+	low: "◦",
+	medium: "◇",
+	high: "◆",
+	xhigh: "●",
+	max: "✦",
+};
 
 /**
  * Format the thinking-level indicator glyph.
@@ -17,27 +26,7 @@ import { styleThinking } from "../thinking-border/colors";
  * @returns The themed thinking shape segment.
  */
 export function formatThinkingDot(level: string, theme: Theme, glyphCount = 1): string {
-	return styleThinking(level, theme, thinkingGlyph(level).repeat(glyphCount));
+	if (!Object.hasOwn(glyphs, level)) return theme.fg("thinkingText", "●".repeat(glyphCount));
+	const key = level as keyof typeof glyphs;
+	return theme.getThinkingBorderColor(key)(glyphs[key].repeat(glyphCount));
 }
-
-function thinkingGlyph(level: string): string {
-	switch (level) {
-		case "off":
-			return "○";
-		case "minimal":
-			return "·";
-		case "low":
-			return "◦";
-		case "medium":
-			return "◇";
-		case "high":
-			return "◆";
-		case "xhigh":
-			return "●";
-		case "max":
-			return "✦";
-		default:
-			return "●";
-	}
-}
-
