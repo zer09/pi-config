@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const filename = fileURLToPath(import.meta.url);
 const repository = resolve(dirname(filename), "../..");
 const disabledEntries = [
-  "codegraph/index.ts", "context-mode/src/index.ts", "delegated-pi-loop/index.ts", "theme-overrides/index.ts", "thinking-border/index.ts",
+  "codegraph/index.ts", "context-mode/src/index.ts", "delegated-pi-loop/index.ts",
 ];
 const activeEntries = [
   "fastlane/index.ts", "footer/index.ts", "github-ci/index.ts",
@@ -57,7 +57,7 @@ async function runFixture(root, piRoot) {
     const value = path instanceof URL ? fileURLToPath(path) : String(path);
     const entry = relative(join(agentDir, "extensions"), value).split(sep).join("/");
     // Discovery may read manifests, but it must not import any retired source.
-    if (/^(?:codegraph|context-mode|delegated-pi-loop|theme-overrides|thinking-border)\//.test(entry) && /\.[cm]?[jt]s$/.test(entry)) {
+    if (/^(?:codegraph|context-mode|delegated-pi-loop)\//.test(entry) && /\.[cm]?[jt]s$/.test(entry)) {
       attemptedImports.push(entry);
       throw new Error("Retired extension import attempted");
     }
@@ -77,7 +77,6 @@ async function runFixture(root, piRoot) {
     assert.deepEqual(attemptedImports, [], "disabled source must never reach the extension importer");
     assert.deepEqual(loader.getThemes().diagnostics, []);
     assert.deepEqual(loader.getThemes().themes.map(theme => theme.name).sort(), ["latte", "mocha"]);
-    assert.ok(loaded.extensions.every(extension => !extension.commands.has("theme-sync")));
     const tools = loaded.extensions.flatMap((extension) => [...extension.tools.keys()]).sort();
     assert.deepEqual(tools, [
       "fetch_contents", "github_ci_wait", "web_code_search", "web_search",
@@ -116,8 +115,7 @@ if (process.argv[2] === "--fixture") {
     assert.equal(Object.hasOwn(settings, "prompts"), false);
     assert.equal(settings.theme, "latte/mocha");
     assert.equal(Object.hasOwn(settings, "themes"), false);
-    assert.equal(fs.existsSync(join(repository, "agent/extensions/theme-overrides/index.ts")), false);
-    for (const entry of ["codegraph/index.ts", "context-mode/src/index.ts", "delegated-pi-loop/index.ts"]) {
+    for (const entry of disabledEntries) {
       assert.ok(fs.statSync(join(repository, "agent/extensions", entry)).isFile());
     }
     assert.equal(fs.existsSync(join(repository, "agent/prompts/codegraph-upgrade.md")), false);
@@ -139,8 +137,6 @@ if (process.argv[2] === "--fixture") {
       fs.mkdirSync(dirname(join(root, path)), { recursive: true });
       fs.copyFileSync(join(repository, path), join(root, path));
     }
-    // An overlay on an older install can leave the old entry point behind.
-    fs.writeFileSync(join(root, "agent/extensions/theme-overrides/index.ts"), "throw Error('stale theme entry loaded')", { flag: "wx" });
     // The project can expose the same instructions through a second path.
     fs.symlinkSync(join(root, "agent/AGENTS.md"), join(root, "cwd/AGENTS.md"));
     const settings = json(join(repository, "agent/settings.json"));

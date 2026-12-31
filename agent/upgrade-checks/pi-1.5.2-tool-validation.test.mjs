@@ -166,7 +166,7 @@ test("active registrations and unsupported-feature audit stay bounded to active 
   assert.deepEqual(schemas, [], "Active parameter schemas use no custom or standard format assertions");
   const paths = [];
   const roots = [
-    ...["delegated-pi-loop", "claude-bridge-provider", "web-search", "github-ci", "fastlane", "footer", "theme-overrides", "openai-codex-aliases"].map(name => join(repository, "agent/extensions", name)),
+    ...["delegated-pi-loop", "claude-bridge-provider", "web-search", "github-ci", "fastlane", "footer", "openai-codex-aliases"].map(name => join(repository, "agent/extensions", name)),
     ...["pi-blackhole", "pi-btw", "pi-browser-harness", "pi-claude-bridge"].map(name => join(modules, name)),
   ];
   function visit(root) {

@@ -84,7 +84,7 @@ After adding or editing formatter files, run `/reload` in Pi.
 
 ```sh
 node agent/extensions/footer/test.cjs
-node --test agent/tests/thinking-border.test.mjs
+node --test agent/tests/native-theme-switching.test.mjs
 ```
 
 The second check switches from Latte to Mocha and back in one editor session. It compares the input border, single glyph and three Fastlane glyphs with the archived colors for all seven levels.

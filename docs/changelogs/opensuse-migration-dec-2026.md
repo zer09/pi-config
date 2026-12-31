@@ -10,11 +10,11 @@ Blackhole 0.5.20 reads [the existing preference](../../agent/pi-blackhole/pi-bla
 
 The wrapper tests and the synthetic Windows launcher case in the Pi 1.5.2 checks retired with the script. The remaining historical upgrade checks still require their original fixtures.
 
-## Use the default theme
+## Use native themes
 
-The initial migration left the theme unset so Pi 1.10.0 used `system` and the terminal colors. The current configuration uses [Latte and Mocha](../../README.md#themes) and follows the terminal’s appearance. The [retained extension](../../agent/extensions/theme-overrides/) has no discoverable entry point. The exclusion also protects installs with a leftover `index.ts`. For a previous installation, move old custom `dark.json` and `light.json` files out of the active themes directory.
+The initial migration left the theme unset so Pi 1.10.0 used `system` and the terminal colors. The current configuration uses [Latte and Mocha](../../README.md#themes) and follows the terminal’s appearance. When restoring over a previous installation, remove the [obsolete theme extensions](../CHANGELOG.md#remove-the-two-legacy-theme-extensions) and move old custom `dark.json` and `light.json` files out of the active themes directory.
 
-The discovery check now uses the existing delegated-loop exclusion and verifies that a stale theme entry cannot load. The earlier check expected a delegated loop even though settings already disabled it.
+The discovery check verifies both active palettes and the exact set of enabled local extensions.
 
 ## Browser access
 
@@ -43,7 +43,7 @@ At `a7dc805`, 44 tracked files under `agent/` mention Bun. The current Pi launch
 | Location under `agent/` | Use |
 | --- | --- |
 | [extensions/web-search](../../agent/extensions/web-search/) | `package.json` and `README.md` call `bun test`. All 21 `tests/*.test.ts` files plus `tests/helpers.ts` and `tests/pi-tui-mock.ts` import `bun:test`. |
-| [extensions/theme-overrides/index.test.ts](../../agent/extensions/theme-overrides/index.test.ts) | Uses Bun mocks to test the inactive implementation. |
+| Former theme extension tests | Used Bun mocks before the Node migration. The extension and its tests have since been removed. |
 | [skills/linear-cli/scripts/generate-docs.test.ts](../../agent/skills/linear-cli/scripts/generate-docs.test.ts) | Imports `bun:test` and uses `Bun.Transpiler`. The documentation generator itself uses Deno. |
 
 ### Node checks and optional compatibility

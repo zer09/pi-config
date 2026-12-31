@@ -22,9 +22,7 @@
     "-builtin:tool-search",
     "-extensions/codegraph/index.ts",
     "-extensions/context-mode/src/index.ts",
-    "-extensions/delegated-pi-loop/index.ts",
-    "-extensions/theme-overrides/index.ts",
-    "-extensions/thinking-border/index.ts"
+    "-extensions/delegated-pi-loop/index.ts"
   ],
   "enabledModels": [
     "openai-codex/gpt-6.2-sol",

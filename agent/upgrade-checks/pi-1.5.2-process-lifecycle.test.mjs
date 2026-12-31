@@ -307,17 +307,15 @@ for (const mode of ["timeout", "abort"]) {
   }
 }
 
-test("consumers: actual GitHub CI and theme helpers safely reject real target failure results without new budgets", async t => {
+test("GitHub CI queries reject real target failures without adding output limits", async t => {
   const { createJiti } = await import(pathToFileURL(join(modules, "jiti/lib/jiti.mjs")));
   const jiti = createJiti(import.meta.url, { alias: { typebox: join(modules, "typebox/build/index.mjs") }, fsCache: false, moduleCache: false });
   const { createQueries } = await jiti.import(join(repository, "agent/extensions/github-ci/github.ts"));
-  const { execOutput } = await jiti.import(join(repository, "agent/extensions/theme-overrides/system-commands.ts"));
   const payload = JSON.stringify({ status: "completed", conclusion: "success", attempt: 1, jobs: [] });
   const success = (await execute(`process.stdout.write(${JSON.stringify(payload)});`)).result;
   const control = createQueries({ exec: async () => success });
   assert.equal((await control.queryRun("owner/repo", 42, new AbortController().signal)).status, "completed");
   assert.deepEqual(await control.queryFailureSummary("owner/repo", 42, new AbortController().signal), { jobs: [], omittedJobs: 0 });
-  assert.deepEqual(await execOutput({ exec: async () => success }, "synthetic-theme-probe", []), { stdout: payload, stderr: "", code: 0 });
   const nonzero = (await execute(`process.stdout.write(${JSON.stringify(payload)}); process.exitCode = 23;`)).result;
   const controller = new AbortController();
   const killed = (await execute(`process.on('SIGTERM', () => process.exit(0)); process.stdout.write(${JSON.stringify(payload)}); setInterval(() => {}, 1000);`, { signal: controller.signal }, async record => {
@@ -336,14 +334,13 @@ test("consumers: actual GitHub CI and theme helpers safely reject real target fa
   })).result;
   for (const result of [nonzero, killed, truncated]) assert.equal(result.stdout, success.stdout, "Valid identical JSON must fail because of execution flags, not JSON parsing");
   assert.deepEqual([nonzero.code, killed.code, killed.killed, truncated.truncated], [23, 0, true, true]);
-  assert.deepEqual(await execOutput({ exec: async () => nonzero }, "synthetic-theme-probe", [], { allowNonZero: true }), { stdout: payload, stderr: "", code: 23 });
   const failures = results.filter(result => result.code !== 0 || result.killed);
   assert.ok(failures.some(result => result.killed && result.code === 0));
   assert.ok(failures.some(result => result.truncated));
   assert.ok(failures.some(result => result.stderr.includes("ENOENT")));
   for (const result of failures) {
     const exec = async (command, _args, options) => {
-      assert.ok(["gh", "synthetic-theme-probe"].includes(command));
+      assert.equal(command, "gh");
       assert.equal(options.maxBuffer, undefined, "Do not add production output budgets");
       return result;
     };
@@ -351,11 +348,8 @@ test("consumers: actual GitHub CI and theme helpers safely reject real target fa
     for (const query of [queries.queryRun, queries.queryFailureSummary]) {
       await assert.rejects(query("owner/repo", 42, new AbortController().signal), error => error.message === "github_ci_wait: gh query failed.");
     }
-    assert.equal(await execOutput({ exec }, "synthetic-theme-probe", []), undefined);
-    // The existing opt-in is intentional: even it must reject killed results.
-    if (result.killed) assert.equal(await execOutput({ exec }, "synthetic-theme-probe", [], { allowNonZero: true }), undefined);
   }
-  t.diagnostic(`${failures.length} real failure results replayed through both production consumers; no gh or OS appearance probe executed`);
+  t.diagnostic(`${failures.length} real failure results replayed through GitHub CI queries without running gh`);
 });
 
 // Keep the CLI fixture inline. Generated extensions, guard, HOME and sessions

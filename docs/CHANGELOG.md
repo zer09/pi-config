@@ -1,5 +1,11 @@
 # Changelog
 
+## Remove the two legacy theme extensions
+
+Removed `agent/extensions/thinking-border/` and `agent/extensions/theme-overrides/`, their settings exclusions and the old manual theme command. If you copy this configuration over an older install, remove those two directories from the destination as well. Pi discovers leftover extension entry points automatically.
+
+[Latte and Mocha](../README.md#themes) keep all seven thinking colors. The [native switching test](../agent/tests/native-theme-switching.test.mjs) checks the input border and footer glyphs in both modes. The [palette test](../agent/tests/theme-palettes.test.mjs) runs under `npm test` without the Pi SDK.
+
 ## Follow Kitty with native Latte and Mocha themes
 
 Pi now switches between [Latte and Mocha](../README.md#themes) with the terminal. The Mocha foreground is `#b7ab90`, matching Kitty’s softer text. The footer reads the active theme’s thinking border color for all seven levels. The dedicated border extension is disabled. Run `/reload` in open Pi sessions after restoring this configuration.
@@ -58,7 +64,7 @@ All 21 [web search test files](../agent/extensions/web-search/README.md#tests) n
 
 ## Move theme override tests to Node
 
-The [inactive theme extension](../agent/extensions/theme-overrides/README.md#offline-tests) now uses Node mocks for its command, operating system and Pi fixtures. Its discovery settings are unchanged.
+The former theme extension used Node mocks for its command, operating system and Pi fixtures. The [native theme checks](../agent/extensions/footer/README.md#testing) supersede that suite.
 
 ## Run the Linear documentation tests under Node
 

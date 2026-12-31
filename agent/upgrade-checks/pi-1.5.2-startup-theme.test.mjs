@@ -63,15 +63,11 @@ async function fixture(t, before = () => {}) {
   const starts = [], errors = [], frames = [], held = [];
   const loader = new pi.DefaultResourceLoader({ cwd, agentDir, settingsManager, noExtensions: true, noSkills: true,
     noPromptTemplates: true, noContextFiles: true, noThemes: true,
-    additionalExtensionPaths: [join(repository, "agent/extensions/footer/index.ts"), join(repository, "agent/extensions/theme-overrides/manual.ts")],
+    additionalExtensionPaths: [join(repository, "agent/extensions/footer/index.ts")],
     extensionFactories: [extension => { extension.on("before_agent_start", async (event, ctx) => { starts.push(structuredClone(event)); await before(event, ctx); }); }],
   });
   await loader.reload();
   assert.deepEqual(loader.getExtensions().errors, []);
-  const themeExtension = loader.getExtensions().extensions.find(extension => extension.path.endsWith("theme-overrides/manual.ts"));
-  assert.ok(themeExtension);
-  assert.deepEqual([...themeExtension.commands.keys()], ["theme-sync"]);
-  assert.equal(themeExtension.handlers.size, 0, "the real loader must not add startup hooks or polling");
   const { session } = await pi.createAgentSession({ cwd, agentDir, resourceLoader: loader, settingsManager, modelRuntime,
     sessionManager: pi.SessionManager.inMemory(cwd), model: faux.getModel(), thinkingLevel: "off", tools: ["read"] });
   pi.initTheme("dark", false);
@@ -116,18 +112,17 @@ function queue(f, count) {
   assert.equal(f.line().includes("\uf46c queued"), count > 0);
 }
 
-test("native target bindings and strict production theme/ExecResult fixture contracts", async () => {
+test("native target bindings and strict ExecResult contract", async () => {
   assert.equal(pi.VERSION, "1.5.2"); assert.equal(catalogBindings, 1); assert.equal(ai.Type, undefined);
   assert.equal(pi.ModelRuntime, (await native("core/model-runtime.js")).ModelRuntime);
   const view = await native("core/extensions/pi-ai-extension-view.js");
   assert.equal(typeof view.Type.Object, "function");
   assert.equal(view.createAssistantMessageEventStream, ai.createAssistantMessageEventStream);
   const ts = require(join(compiler, "typescript"));
-  const filename = join(tmpdir(), "pi-152-theme-contract.ts");
-  const fixtureText = fs.readFileSync(join(repository, "agent/extensions/theme-overrides/index.test.ts"), "utf8");
-  const helper = fixtureText.match(/function validLightResult\(\): ExecResult \{[\s\S]*?\n\}/)?.[0];
-  assert.ok(helper, "Compile the ExecResult fixture used by the Node tests");
-  const text = 'import type { ExecResult, ExtensionAPI } from "@earendil-works/pi-coding-agent";\n' + helper + '\nexport const exec: ExtensionAPI["exec"] = async () => validLightResult();';
+  const filename = join(tmpdir(), "pi-152-exec-contract.ts");
+  const text = `import type { ExecResult, ExtensionAPI } from "@earendil-works/pi-coding-agent";
+export const result: ExecResult = { stdout: "", stderr: "", code: 0, killed: false, truncated: false };
+export const exec: ExtensionAPI["exec"] = async () => result;`;
   const options = { noEmit: true, allowImportingTsExtensions: true, strict: true, noUnusedLocals: true, noUnusedParameters: true, skipLibCheck: true,
     target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
     types: ["node"], typeRoots: [join(compiler, "@types")], paths: {
@@ -135,16 +130,15 @@ test("native target bindings and strict production theme/ExecResult fixture cont
       "@earendil-works/pi-ai": [join(modules, "@earendil-works/pi-ai/dist/index.d.ts")],
       "@earendil-works/pi-tui": [join(modules, "@earendil-works/pi-tui/dist/index.d.ts")],
     } };
-  const production = ["manual.ts", "apply-override.ts", "system-appearance.ts", "system-commands.ts", "theme-state.ts"].map(file => join(repository, "agent/extensions/theme-overrides", file));
-  function check(source, files) {
+  function check(source) {
     const host = ts.createCompilerHost(options), original = host.getSourceFile.bind(host);
     host.getSourceFile = (file, language, ...args) => file === filename ? ts.createSourceFile(file, source, language) : original(file, language, ...args);
-    const program = ts.createProgram(files, options, host);
+    const program = ts.createProgram([filename], options, host);
     for (const path of [join(root, "dist/index.d.ts"), join(compiler, "@types/node/index.d.ts")]) assert.ok(program.getSourceFiles().some(file => file.fileName === path));
     return ts.getPreEmitDiagnostics(program).map(d => ({ code: d.code, message: ts.flattenDiagnosticMessageText(d.messageText, "\n") }));
   }
-  assert.deepEqual(check(text, [...production, filename]), []);
-  const missing = check(text + '\nexport const missing: ExecResult = { stdout: "", stderr: "", code: 0, killed: false };', [filename]);
+  assert.deepEqual(check(text), []);
+  const missing = check(text + '\nexport const missing: ExecResult = { stdout: "", stderr: "", code: 0, killed: false };');
   assert.equal(missing.length, 1); assert.equal(missing[0].code, 2741); assert.match(missing[0].message, /truncated/);
 });
 

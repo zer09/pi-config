@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "npm --prefix agent/extensions/web-search test && node --test agent/extensions/theme-overrides/index.test.ts agent/skills/linear-cli/scripts/generate-docs.test.ts agent/tests/npm-host.test.mjs"
+    "test": "npm --prefix agent/extensions/web-search test && node --test agent/tests/theme-palettes.test.mjs agent/skills/linear-cli/scripts/generate-docs.test.ts agent/tests/npm-host.test.mjs"
   },
   "engines": {
     "node": ">=22.19.0"
