@@ -30,6 +30,17 @@ Base planning, implementation, and review on approved requirements, applicable o
 - For each required review fix, cite the violated requirement or invariant and show how the code violates it. Report unverified risks as open questions, not defects or blockers.
 - Enforce explicit safety requirements and demonstrable correctness invariants even without a production incident.
 
+### Document implementation decisions
+
+For significant implementation choices, preserve why we chose an approach, not just how it works.
+
+- Explain the problem, what we chose, which alternatives we considered and why we preferred this approach.
+- State the tradeoffs and limitations we accepted and what would justify revisiting the decision.
+- Follow the project's documentation conventions. Prefer a **Design decisions** section in the relevant existing guide.
+- Keep explanations concise and grounded in evidence. Do not invent past reasoning or claim we evaluated an alternative without evidence.
+- Update the reasoning when the implementation changes. Skip trivial changes, routine fixes and self-explanatory decisions.
+- Respect the task's scope. Do not edit documentation during read-only tasks or when documentation changes are outside the approved scope.
+
 ## Language and wording
 
 Apply these rules to natural-language prose authored by the agent. This includes chat responses, documentation, code comments, commit messages, and delegate prompts.
