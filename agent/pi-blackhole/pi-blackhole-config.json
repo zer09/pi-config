@@ -1,5 +1,5 @@
 {
-  "_comment": "Blackhole workers try the paid OpenAI API first, then Codex, then Google, then the active session model.",
+  "_comment": "Blackhole workers try Codex first, then Google, then the active session model.",
   "compaction": "auto",
   "compactionEngine": "blackhole",
   "tailBehavior": "pi-default",
@@ -7,20 +7,13 @@
   "memory": true,
   "fullFoldAlways": true,
   "observerModel": {
-    "provider": "openai",
+    "provider": "openai-codex",
     "id": "gpt-6.1-terra",
     "thinking": "high",
     "cooldownHours": 0,
-    "contextWindow": 272000
+    "contextWindow": 500000
   },
   "observerFallbackModels": [
-    {
-      "provider": "openai-codex",
-      "id": "gpt-6.1-terra",
-      "thinking": "high",
-      "cooldownHours": 0,
-      "contextWindow": 500000
-    },
     {
       "provider": "google",
       "id": "gemini-helium",
@@ -30,20 +23,13 @@
     }
   ],
   "reflectorModel": {
-    "provider": "openai",
+    "provider": "openai-codex",
     "id": "gpt-6.1-terra",
     "thinking": "high",
     "cooldownHours": 0,
-    "contextWindow": 272000
+    "contextWindow": 500000
   },
   "reflectorFallbackModels": [
-    {
-      "provider": "openai-codex",
-      "id": "gpt-6.1-terra",
-      "thinking": "high",
-      "cooldownHours": 0,
-      "contextWindow": 500000
-    },
     {
       "provider": "google",
       "id": "gemini-helium",
@@ -53,20 +39,13 @@
     }
   ],
   "dropperModel": {
-    "provider": "openai",
+    "provider": "openai-codex",
     "id": "gpt-6-luna",
     "thinking": "max",
     "cooldownHours": 0,
     "contextWindow": 272000
   },
   "dropperFallbackModels": [
-    {
-      "provider": "openai-codex",
-      "id": "gpt-6-luna",
-      "thinking": "max",
-      "cooldownHours": 0,
-      "contextWindow": 272000
-    },
     {
       "provider": "google",
       "id": "gemini-helium",
@@ -105,9 +84,8 @@
     "retainedToolOutputMaxTokens and recallResponseMaxChars are explicitly 0 to preserve the previous provider-visible tool-output and recall-output policies.",
     "reflectionsPoolMaxTokens is explicitly 0 to preserve the previously uncapped reflection pool; showPreCompactionMessage, statusBar, and showWorkerNotifications are false to avoid new display surfaces and a second footer writer.",
     "dropperPressureThreshold is 1 to disable 0.5.9's newly effective pool-pressure trigger without disabling normal dropper cadence or adding provider calls by default.",
-    "Terra has a 272K window on the OpenAI API and 500K on Codex. Luna has 272K on both. The largest worker input cap remains 160K.",
+    "On Codex, Terra has a 500K context window and Luna has 272K. The largest worker input cap remains 160K.",
     "Historical GPT-5.6 Luna observer comparison: a three-sample comparison found it preserved the user's request in 3/3 chunks while cursor/grok-4.5 low missed it in 3/3, and Luna max was about 1.95x slower with 22% more memory output. The earlier dropper selection used a three-sample, six-model comparison for conservative pruning under low budget pressure.",
-    "Both OpenAI routes use cooldownHours 0. A failed API request can fall back to the same model on Codex without disabling either route for later stages.",
     "2026-06-12: Disabled debug/debugLog after transient Cursor proxy debugging; worker/fallback cooldownHours remain 1 hour.",
     "2026-10-16: Terra worker primaries use cooldownHours 0. Codex WebSocket drops are transport failures, not model faults, so a failure skips Terra only for the rest of that stage instead of benching it for an hour. Removed opencode-go/deepseek-v4-pro fallbacks; Google Gemini Flash Lite was then the only non-Codex fallback before the session model.",
     "LOCAL PATCH 2026-08-09: preserve Pi 0.84.1 nullable ProviderHeaders for worker requests so null deletion markers remain effective."

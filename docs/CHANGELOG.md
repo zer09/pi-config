@@ -1,5 +1,9 @@
 # Changelog
 
+## Restore Codex as the primary provider for Blackhole workers
+
+The [Blackhole workers](../README.md#pi-blackhole-config-and-local-patches) use `openai-codex` again instead of the paid OpenAI API. They still fall back to Gemini Helium and then the active session model. Models and reasoning levels are unchanged. Run `/reload` in open Pi sessions.
+
 ## Remove the two legacy theme extensions
 
 Removed `agent/extensions/thinking-border/` and `agent/extensions/theme-overrides/`, their settings exclusions and the old manual theme command. If you copy this configuration over an older install, remove those two directories from the destination as well. Pi discovers leftover extension entry points automatically.
